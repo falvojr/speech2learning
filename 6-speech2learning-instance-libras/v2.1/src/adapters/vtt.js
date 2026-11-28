@@ -15,6 +15,34 @@ const cleanCueText = (lines) =>
     .replace(/\s+/g, ' ')
     .trim();
 
+const pad = (n, size = 2) => String(n).padStart(size, '0');
+
+/**
+ * Tempo no formato do WebVTT: 00:01:05.250.
+ * @param {number} seconds
+ */
+export function formatVttTime(seconds) {
+  const total = Math.max(0, Math.round(Number(seconds) * 1000));
+  const millis = total % 1000;
+  const secs = Math.floor(total / 1000) % 60;
+  const minutes = Math.floor(total / 60000) % 60;
+  const hours = Math.floor(total / 3600000);
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}.${pad(millis, 3)}`;
+}
+
+// No texto de um trecho, &, < e > têm significado no WebVTT, e o leitor (parseVtt) desfaz esse escape.
+const escapeCueText = (text) => String(text).replace(/\s+/g, ' ').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/**
+ * Monta um arquivo WebVTT a partir de trechos { start, end, text }, o inverso de parseVtt.
+ * @param {Array<{ start: number, end: number, text: string }>} segments
+ * @returns {string}
+ */
+export function formatVtt(segments) {
+  const cues = segments.map(({ start, end, text }) => `${formatVttTime(start)} --> ${formatVttTime(end)}\n${escapeCueText(text)}`);
+  return `WEBVTT\n\n${cues.join('\n\n')}\n`;
+}
+
 /**
  * Converte o texto de um arquivo WebVTT em trechos { start, end, text }.
  * Ignora o cabeçalho, as notas, os estilos e os trechos sem texto.

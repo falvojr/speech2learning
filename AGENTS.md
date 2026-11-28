@@ -36,7 +36,7 @@ Em uma frase: a S2L é uma arquitetura de software, adaptada da Clean Architectu
 ## Regras de trabalho
 
 1. **Nunca invente referências, DOIs, números, participantes ou resultados.** Use só o que está em [PUBLICATIONS.md](PUBLICATIONS.md), nos READMEs e nos PDFs do repositório. Se faltar algo, pergunte ao Venilton e deixe a lacuna sinalizada no texto.
-2. **Nada de dados de pesquisa com pessoas.** Não entram aqui gravações, transcrições de entrevistas, contatos, respostas de formulários, TCLEs assinados nem qualquer dado que identifique participantes. O que é público é o protocolo, não os dados.
+2. **Nada de dados de pesquisa com pessoas.** Não entram aqui gravações, transcrições de entrevistas, contatos, respostas de formulários, TCLEs assinados nem qualquer dado que identifique participantes. O que é público é o protocolo, não os dados. O gateway de transcrição (`npm run transcribe`) serve só a conteúdo público da galeria: áudio de entrevista nunca passa por ele.
 3. **Nada de dados pessoais ou segredos.** Não commite arquivos `.env`, chaves de API, comprovantes ou documentos com CPF, RG, endereço, telefone ou e-mail pessoal. Não leia nem imprima o conteúdo de arquivos `.env`.
 4. **Endereços públicos não mudam.** `docs/player/v1`, `docs/player/v2` e `docs/api` são citados em artigos. Só altere o conteúdo deles com cuidado e nunca renomeie ou mova essas pastas sem avisar.
 5. **Versão estável nas entrevistas.** Todas as pessoas entrevistadas devem avaliar a mesma versão do player. A v2.1 será congelada antes da primeira entrevista, com uma tag e o número da versão visível no rodapé. Depois disso, só correções registradas.

@@ -11,6 +11,7 @@
     "test": "node --test",
     "serve": "node tools/serve.mjs",
     "publish:preview": "node tools/publish.mjs",
-    "check:preview": "node tools/publish.mjs --check"
+    "check:preview": "node tools/publish.mjs --check",
+    "transcribe": "node tools/transcribe.mjs"
   }
 }

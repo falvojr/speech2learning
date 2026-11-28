@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseVtt } from '../src/adapters/vtt.js';
+import { formatVtt, formatVttTime, parseVtt } from '../src/adapters/vtt.js';
 
 test('lê trechos simples, ignorando o cabeçalho', () => {
   const vtt = `WEBVTT
@@ -52,6 +52,30 @@ invertido
 vale
 `;
   assert.deepEqual(parseVtt(vtt), [{ start: 6, end: 7, text: 'vale' }]);
+});
+
+test('formatVttTime escreve horas, minutos, segundos e milésimos', () => {
+  assert.equal(formatVttTime(0), '00:00:00.000');
+  assert.equal(formatVttTime(5.872), '00:00:05.872');
+  assert.equal(formatVttTime(65.25), '00:01:05.250');
+  assert.equal(formatVttTime(3723.5), '01:02:03.500');
+  assert.equal(formatVttTime(1.0004), '00:00:01.000');
+  assert.equal(formatVttTime(-3), '00:00:00.000');
+});
+
+test('formatVtt monta o arquivo e o parseVtt devolve os mesmos trechos', () => {
+  const segments = [
+    { start: 5.872, end: 14.08, text: 'Oi pessoal, tudo bem?' },
+    { start: 14.08, end: 19.586, text: '  Café &   pão <3  ' },
+  ];
+  const vtt = formatVtt(segments);
+  assert.ok(vtt.startsWith('WEBVTT\n\n00:00:05.872 --> 00:00:14.080\nOi pessoal, tudo bem?\n\n'));
+  assert.ok(vtt.includes('Café &amp; pão &lt;3'));
+  assert.ok(vtt.endsWith('\n'));
+  assert.deepEqual(parseVtt(vtt), [
+    { start: 5.872, end: 14.08, text: 'Oi pessoal, tudo bem?' },
+    { start: 14.08, end: 19.586, text: 'Café & pão <3' },
+  ]);
 });
 
 test('texto sem trechos devolve lista vazia', () => {

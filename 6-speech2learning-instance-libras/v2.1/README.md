@@ -24,7 +24,7 @@ A v2.0 segue preservada na [história do projeto](../v2/HISTORICO.md).
 | Entidades | Objeto de aprendizagem audível (o vídeo), seus metadados versionados (v0 gerado pela máquina, v1 revisado por uma pessoa) e a transcrição, com seus trechos | `src/core/entities.js` |
 | Interfaces dos gateways | Reconhecimento de fala, repositório de vídeos e avatar de Libras (esta última é uma extensão proposta) | `src/core/ports.js` |
 | Casos de uso | Listar e abrir vídeos, achar o trecho atual, ir a um trecho, preparar um trecho para a sinalização, criar a transcrição e revisá-la | `src/core/use-cases/` |
-| Adaptadores | Repositório de arquivos estáticos, leitor de VTT, gateway do VLibras e presenters (por exemplo, o horário por extenso para leitores de tela). O gateway do Whisper e o repositório REST (modo laboratório) ainda não existem | `src/adapters/` |
+| Adaptadores | Repositório de arquivos estáticos, leitor de VTT, gateway do VLibras e presenters (por exemplo, o horário por extenso para leitores de tela). O gateway do Whisper roda só na preparação do conteúdo e fica em `tools/speech-to-text/`. O repositório REST (modo laboratório) ainda não existe | `src/adapters/` |
 | Infraestrutura | Interface web (`src/index.html`, `src/styles.css`, `src/ui/`), GitHub Pages e o widget do VLibras | `src/` |
 
 O núcleo não importa nada de fora: nem framework, nem navegador, nem rede.
@@ -40,7 +40,9 @@ Endereços relativos nos contratos são resolvidos a partir do próprio arquivo.
 Um campo opcional, `transcriptVersion` (por exemplo `"v1"`), indica que o texto foi revisado por uma pessoa.
 Sem ele, a transcrição é tratada como v0, gerada pela máquina, e o player mostra isso na tela.
 
-O Whisper roda uma vez, na preparação do conteúdo.
+O Whisper roda uma vez, na preparação do conteúdo, no computador de quem prepara (faster-whisper com o modelo large-v3-turbo).
+Nenhum áudio sai da máquina, e não há chave de API nem custo por minuto.
+O motivo da escolha, com as fontes, está em [TRANSCRICAO.md](TRANSCRICAO.md).
 Uma pessoa revisa o texto (metadados v1) e os arquivos entram no repositório.
 Durante o uso, não há servidor nem chamada à API da OpenAI.
 
@@ -61,8 +63,37 @@ flowchart LR
   prep -->|"arquivos prontos"| uso
 ```
 
-Para incluir um vídeo, coloque o vídeo e a legenda VTT em `docs/api/videos/<id>/`, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`.
+Para incluir um vídeo, coloque o vídeo em `docs/api/videos/<id>/main.mp4` e gere a legenda como descrito em "Como preparar a transcrição de um vídeo novo", mais abaixo.
+Depois, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`.
 O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+
+## Como preparar a transcrição de um vídeo novo
+
+A transcrição automática (v0) é feita no seu computador, com o faster-whisper.
+Nenhum áudio sai da máquina, e não há chave de API nem custo por minuto.
+Use só com conteúdo público da galeria: áudio de entrevista não passa por aqui.
+
+Uma vez, instale o Python 3.10 ou mais novo e as dependências.
+O modelo `large-v3-turbo` é baixado na primeira execução, e o download é grande (cerca de 1,6 GB).
+As versões ficam fixas no `requirements.txt`, inclusive a do `av`, porque a 19.x quebra o faster-whisper 1.2.1:
+
+```bash
+python -m pip install -r tools/speech-to-text/requirements.txt
+```
+
+Para cada vídeo, rode (a pasta de trabalho é esta, `v2.1`):
+
+```bash
+npm run transcribe -- --input caminho/do/video.mp4 --id meu-video
+```
+
+O comando grava `docs/api/videos/meu-video/subtitle/pt-BR.vtt` e mostra os próximos passos.
+Eles são: revisar o texto (os tempos ficam como estão), criar o contrato, marcar `"transcriptVersion": "v1"` no idioma e acrescentar o vídeo ao catálogo.
+Em CPU, o vídeo de exemplo (3 min e 6 s) levou cerca de 1 min num notebook com Intel Core i7 de 11ª geração, sem contar o download do modelo.
+
+Ele não sobrescreve uma legenda que já existe, porque ela pode ter a revisão de uma pessoa.
+Use `--force` só quando quiser refazer do zero.
+Os nomes que o modelo errar (como "VLibras" e "Speech2Learning") se corrigem na revisão: não usamos `initial_prompt` nem `hotwords`, porque no `large-v3-turbo` eles causaram loop e trechos pulados em outro pipeline.
 
 ## Como rodar, testar e publicar
 
@@ -114,7 +145,7 @@ v2.1/
 │  ├─ adapters/      repositório estático, VTT, VLibras e presenters
 │  └─ ui/            a página: preferências, elementos e eventos
 ├─ tests/            testes com o executor do próprio Node
-├─ tools/            servidor local e publicação
+├─ tools/            servidor local, publicação e transcrição (gateway do Whisper)
 ├─ content/          roteiros de conteúdo para a galeria
 ├─ PRODUCT.md        para quem é o player e o que ele precisa fazer
 ├─ DESIGN.md         o sistema visual (cores, tipografia, espaço e estados)
@@ -134,7 +165,7 @@ v2.1/
 | Navegação por teclado, atalhos para pular ao vídeo e à transcrição, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
 | Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
-| Gateway do Whisper para preparar o conteúdo | Ainda não |
+| Gateway do Whisper para preparar o conteúdo | Pronto e testado com o vídeo de exemplo (motor local). Falta rodar com o vídeo final e ver como saem os nomes próprios |
 
 ## O que foi verificado
 

@@ -27,7 +27,7 @@ Em duas cópias arquivadas (somente leitura), com o histórico completo e a tag 
 
 ## O que veio depois
 
-A v2.0 é a base conceitual da [v2.1](../v2.1/), que muda a base tecnológica para seguir a arquitetura Speech2Learning de forma explícita. O que o player v2.0 mostrou e o que as avaliações apontaram orientam essa nova versão.
+A [v2.1](../v2.1/) é a evolução da v2.0. Ela parte do que o player mostrou e do que as avaliações apontaram, e reorganiza a implementação pelas camadas da arquitetura Speech2Learning.
 
 ## Crédito
 

@@ -6,9 +6,8 @@ Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de 
 
 | # | Decisão | Motivo |
 | --- | --- | --- |
-| 1 | Caminho híbrido: a v2.0 fica congelada e preservada como história, e a v2.1 é nova, escrita do zero neste repositório | A v2.0 continua disponível como plano B e como registro da história da Speech2Learning, e a v2.1 precisa seguir a arquitetura sem herdar código que não foi pensado para ela |
-| 1a | A v2.1 muda a base tecnológica e não reaproveita o código da v2.0 | A v2.0 é a base conceitual: o que ela mostrou e o que as avaliações apontaram orientam a v2.1. A tecnologia muda para seguir a arquitetura de forma explícita |
-| 2 | Cópias espelho independentes dos repositórios do Felipe, em vez de fork | Forks de repositório privado são apagados se o original for apagado ou o acesso for removido |
+| 1 | Caminho híbrido: a v2.0 fica congelada e preservada, e a v2.1 dá continuidade a ela neste repositório | A v2.0 continua disponível e registra a história da Speech2Learning. A v2.1 evolui o que ela mostrou e organiza a implementação pelas camadas da arquitetura, que fica explícita e testável |
+| 2 | Cópias espelho independentes dos repositórios do Felipe, em vez de fork | Uma cópia independente guarda a história da v2.0 neste projeto, onde quer que os repositórios originais estejam no futuro |
 | 3 | A API REST fica fora das entrevistas (modo laboratório, se sobrar tempo) | Evita custo e uma API pública com chave da OpenAI |
 | 4 | O player lê o contrato `mockV2.json` e o VLibras sob demanda continua como no v1 | O contrato já existe e já é usado. O avatar fica sob demanda por limitação do widget (sem API e sem poder mover o elemento) |
 | 5 | Site estático no GitHub Pages, na mesma URL `/player/v2` | Custo zero, sem servidor e sem quebrar os endereços citados em artigos |

@@ -22,7 +22,7 @@ O código foi publicado em dois repositórios, o cliente (React, Vite e Tailwind
 - `speech2learn-client`
 - `speech2learn-api`
 
-Por enquanto, as duas cópias são privadas. A v2.0 é a base conceitual da [v2.1](../v2.1/), que muda a base tecnológica, e o código dela fica arquivado como parte da história da Speech2Learning. A cronologia está em [HISTORICO.md](HISTORICO.md).
+Por enquanto, as duas cópias são privadas. O código da v2.0 fica arquivado como parte da história da Speech2Learning, e a [v2.1](../v2.1/) é a evolução dele. A cronologia está em [HISTORICO.md](HISTORICO.md).
 
 ## Como é publicado
 

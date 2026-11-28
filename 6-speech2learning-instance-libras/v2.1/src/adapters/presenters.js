@@ -1,0 +1,51 @@
+// Presenters: transformam dados do núcleo em texto para a interface, em português do Brasil.
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function parts(seconds) {
+  const total = Math.max(0, Math.floor(Number(seconds) || 0));
+  return { h: Math.floor(total / 3600), m: Math.floor((total % 3600) / 60), s: total % 60 };
+}
+
+/**
+ * Horário para ler na tela: 0:20, 1:05, 1:02:03.
+ * @param {number} seconds
+ */
+export function formatClock(seconds) {
+  const { h, m, s } = parts(seconds);
+  return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+}
+
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * Horário por extenso, para leitores de tela: "20 segundos", "1 minuto e 5 segundos".
+ * @param {number} seconds
+ */
+export function spokenTime(seconds) {
+  const { h, m, s } = parts(seconds);
+  const list = [];
+  if (h > 0) list.push(plural(h, 'hora', 'horas'));
+  if (m > 0) list.push(plural(m, 'minuto', 'minutos'));
+  if (s > 0 || list.length === 0) list.push(plural(s, 'segundo', 'segundos'));
+  if (list.length === 1) return list[0];
+  return `${list.slice(0, -1).join(', ')} e ${list[list.length - 1]}`;
+}
+
+/**
+ * Duração no formato ISO 8601, para o atributo datetime: PT1M5S.
+ * @param {number} seconds
+ */
+export function isoDuration(seconds) {
+  const { h, m, s } = parts(seconds);
+  return `PT${h ? `${h}H` : ''}${m ? `${m}M` : ''}${s || (!h && !m) ? `${s}S` : ''}`;
+}
+
+/**
+ * Nome acessível do botão que leva o vídeo a um trecho.
+ * Traz o horário escrito e por extenso, para não ser lido como um número solto.
+ * @param {number} seconds
+ */
+export function gotoLabel(seconds) {
+  return `${formatClock(seconds)}, ir para ${spokenTime(seconds)}`;
+}

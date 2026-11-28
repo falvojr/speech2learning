@@ -42,12 +42,17 @@ Em uma frase: a S2L é uma arquitetura de software, adaptada da Clean Architectu
 5. **Versão estável nas entrevistas.** Todas as pessoas entrevistadas devem avaliar a mesma versão do player. A v2.1 será congelada antes da primeira entrevista, com uma tag e o número da versão visível no rodapé. Depois disso, só correções registradas.
 6. **Escreva como uma pessoa escreveria.** Português do Brasil, frases curtas e naturais. Evite travessão longo e fórmulas de texto gerado por IA. Use termos em inglês só quando já são de uso comum (player, gateway).
 7. **Pergunte antes de apagar ou reescrever o histórico.** Remover arquivos é normal em pull request. Reescrever o histórico do git, não.
+8. **A prévia do player é gerada, não editada.** `docs/player/v2-preview` é cópia de `6-speech2learning-instance-libras/v2.1/src`. Mude o código em `src/` e rode `npm run publish:preview` dentro de `v2.1/`. Os testes e o CI recusam uma prévia desatualizada. A pasta `docs/player/v2` só muda na liberação da versão, e nunca sem confirmação.
+9. **O núcleo do player não conhece o mundo de fora.** Em `v2.1/src/core` não entram DOM, rede nem frameworks. Isso fica nos adaptadores (`src/adapters`) e na interface (`src/ui`), e a montagem acontece só em `src/main.js`.
+10. **Estilo do código e dos textos do player.** As linhas vão até 240 colunas (veja o `.editorconfig` de `v2.1`), mas a legibilidade vem antes do limite: use a indentação e as boas práticas da linguagem. Em comentários e documentos, cada frase fica em uma linha e termina com ponto final ou dois-pontos, sem quebrar uma frase no meio. Tabelas do Markdown podem passar do limite.
+11. **A interface segue PRODUCT.md e DESIGN.md.** Cores só pelos tokens de `styles.css`, todos em rem, e todo par de cores precisa passar no teste de contraste (`npm test`). Mudou algo visual? Confira também o axe, o reflow em 320 px com o texto em 150% e o uso só com teclado.
 
 ## Como trabalhar
 
 - Uma branch por assunto. Commits em português, no formato `tipo: descrição` (`feat`, `fix`, `docs`, `chore`).
 - Abra um pull request com uma descrição simples e preencha o checklist do modelo em [.github](.github/pull_request_template.md).
 - Se mexer em uma publicação, atualize [PUBLICATIONS.md](PUBLICATIONS.md) e [PUBLICATIONS.bib](PUBLICATIONS.bib) juntos.
+- Para o player v2.1, rode `npm test` dentro de `6-speech2learning-instance-libras/v2.1` (precisa de Node 20 ou mais novo e não instala nada). O `README.md` dessa pasta explica como servir e publicar.
 - Se um texto do repositório divergir de PUBLICATIONS.md ou da tese, a divergência é um erro a corrigir. Avise em vez de escolher um lado em silêncio.
 
 ## Glossário
@@ -70,7 +75,7 @@ Em uma frase: a S2L é uma arquitetura de software, adaptada da Clean Architectu
 
 ## Em andamento
 
-- Player v2.1, mais aderente à arquitetura e ao design universal.
+- Player v2.1, mais aderente à arquitetura e ao design universal. A primeira fatia está na prévia (`/player/v2-preview/`). Faltam validar o VLibras no endereço publicado, escolher os vídeos da galeria, revisar a transcrição e congelar a versão.
 - Coleta de entrevistas do protocolo aprovado na Emenda E3.
 
 Atualize esta lista quando algo mudar.

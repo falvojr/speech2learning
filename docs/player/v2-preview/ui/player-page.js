@@ -1,0 +1,291 @@
+import { assertPort, SIGN_AVATAR } from '../core/ports.js';
+import { listLearningObjects } from '../core/use-cases/list-learning-objects.js';
+import { openLearningObject } from '../core/use-cases/open-learning-object.js';
+import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
+import { goToSegment } from '../core/use-cases/go-to-segment.js';
+import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
+import { formatClock, gotoLabel } from '../adapters/presenters.js';
+import { h } from './dom.js';
+import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
+
+/**
+ * Liga a página (index.html) aos casos de uso.
+ * É a camada de interface: ela chama o núcleo e mostra o resultado, mas não tem regra de negócio.
+ */
+export function startPlayerPage({ document, window, repository, avatar, language = 'pt-BR' }) {
+  assertPort('SignAvatar', avatar, SIGN_AVATAR);
+
+  const $ = (id) => document.getElementById(id);
+  const el = {
+    video: $('player'),
+    titulo: $('video-titulo'),
+    videos: $('lista-videos'),
+    trechos: $('trechos'),
+    estado: $('transcricao-estado'),
+    descricao: $('descricao'),
+    avisos: $('avisos'),
+    visiveis: $('avisos-visiveis'),
+    versao: $('versao'),
+    menos: $('texto-menos'),
+    mais: $('texto-mais'),
+    valor: $('texto-valor'),
+    contraste: $('alto-contraste'),
+    seguir: $('seguir-video'),
+    pausar: $('pausar-trecho'),
+    legendas: $('legendas'),
+  };
+  const root = document.documentElement;
+  const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const prefs = loadPreferences(window);
+  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false };
+
+  // ---------- Avisos ----------
+
+  let announceTimer;
+  function announce(message) {
+    el.avisos.textContent = '';
+    clearTimeout(announceTimer);
+    announceTimer = setTimeout(() => { el.avisos.textContent = message; }, 50);
+  }
+
+  function showNotice(key, message) {
+    el.visiveis.querySelector(`[data-chave="${key}"]`)?.remove();
+    if (message) el.visiveis.append(h('p', { class: 'aviso', 'data-chave': key }, message));
+  }
+
+  function setStatus(message, { error = false } = {}) {
+    el.estado.setAttribute('role', error ? 'alert' : 'status');
+    el.estado.textContent = message;
+  }
+
+  // ---------- Preferências ----------
+
+  const persist = () => savePreferences(window, prefs);
+
+  function applyCaptions() {
+    const track = el.video.textTracks[0];
+    if (track) track.mode = prefs.captions ? 'showing' : 'disabled';
+  }
+
+  function applyPreferences() {
+    const percent = Math.round(prefs.textScale * 100);
+    root.style.fontSize = `${percent}%`;
+    el.valor.textContent = `${percent}%`;
+    root.dataset.contraste = prefs.highContrast ? 'alto' : 'normal';
+    el.contraste.checked = prefs.highContrast;
+    el.seguir.checked = prefs.follow;
+    el.pausar.checked = prefs.pauseAtEnd;
+    el.legendas.checked = prefs.captions;
+    el.menos.setAttribute('aria-disabled', String(prefs.textScale <= SCALE_MIN + 1e-9));
+    el.mais.setAttribute('aria-disabled', String(prefs.textScale >= SCALE_MAX - 1e-9));
+    applyCaptions();
+  }
+
+  function changeScale(delta) {
+    const next = Math.min(SCALE_MAX, Math.max(SCALE_MIN, Math.round((prefs.textScale + delta) * 1000) / 1000));
+    if (next === prefs.textScale) {
+      announce('Esse é o limite de tamanho do texto.');
+      return;
+    }
+    prefs.textScale = next;
+    persist();
+    applyPreferences();
+    announce(`Texto em ${Math.round(next * 100)}%.`);
+  }
+
+  el.menos.addEventListener('click', () => changeScale(-SCALE_STEP));
+  el.mais.addEventListener('click', () => changeScale(SCALE_STEP));
+  for (const [input, key] of [[el.contraste, 'highContrast'], [el.seguir, 'follow'], [el.pausar, 'pauseAtEnd'], [el.legendas, 'captions']]) {
+    input.addEventListener('change', () => {
+      prefs[key] = input.checked;
+      persist();
+      applyPreferences();
+    });
+  }
+
+  // Se a pessoa liga ou desliga a legenda pelo menu do próprio vídeo, o ajuste acompanha.
+  el.video.textTracks.addEventListener('change', () => {
+    const track = el.video.textTracks[0];
+    if (!track) return;
+    const on = track.mode === 'showing';
+    if (on !== prefs.captions) {
+      prefs.captions = on;
+      el.legendas.checked = on;
+      persist();
+    }
+  });
+
+  // ---------- Lista de vídeos e transcrição ----------
+
+  function renderGallery(items) {
+    el.videos.replaceChildren(...items.map((item) => h('li', {}, h('button', { type: 'button', 'data-id': item.id, onclick: () => select(item.id) }, item.title))));
+  }
+
+  function markCurrentVideo(id) {
+    for (const button of el.videos.querySelectorAll('button')) {
+      if (button.dataset.id === id) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    }
+  }
+
+  function renderSegments(transcript) {
+    el.trechos.replaceChildren(
+      ...transcript.segments.map((segment) => {
+        const textId = `trecho-texto-${segment.index}`;
+        return h(
+          'li',
+          { class: 'trecho', 'data-index': String(segment.index) },
+          h('button', { type: 'button', class: 'ir', 'data-acao': 'ir', 'aria-label': gotoLabel(segment.start) }, formatClock(segment.start)),
+          h('p', { class: 'texto', id: textId }, segment.text),
+          h('button', { type: 'button', class: 'sinalizar', 'data-acao': 'sinalizar', 'aria-describedby': textId }, 'Selecionar para o VLibras'),
+        );
+      }),
+    );
+  }
+
+  function setTrack(opened) {
+    el.video.querySelectorAll('track').forEach((track) => track.remove());
+    el.video.append(h('track', { kind: 'captions', srclang: opened.language, label: `Legendas (${opened.language})`, src: opened.subtitleUrl }));
+    applyCaptions();
+  }
+
+  async function select(id) {
+    setStatus('Carregando a transcrição…');
+    el.trechos.replaceChildren();
+    try {
+      const opened = await openLearningObject({ repository }, { id, language });
+      state.opened = opened;
+      state.active = -1;
+      state.pauseAt = null;
+      el.video.pause();
+      el.video.src = opened.object.videoUrl;
+      setTrack(opened);
+      el.titulo.textContent = opened.title;
+      el.descricao.textContent = opened.description;
+      document.title = `${opened.title} · Player acessível`;
+      renderSegments(opened.transcript);
+      markCurrentVideo(id);
+      const origin = opened.transcript.version === 'v0' ? 'gerada automaticamente' : 'revisada por uma pessoa';
+      setStatus(`${opened.transcript.segments.length} trechos. Transcrição ${origin} (${opened.transcript.version}).`);
+      announce(`Vídeo carregado: ${opened.title}.`);
+    } catch (error) {
+      state.opened = null;
+      setStatus(error?.message ?? 'Ocorreu um erro inesperado.', { error: true });
+    }
+  }
+
+  // ---------- Interação com a transcrição ----------
+
+  function setActive(index, { scroll = false } = {}) {
+    const items = el.trechos.children;
+    items[state.active]?.removeAttribute('aria-current');
+    state.active = index;
+    const item = items[index];
+    if (!item) return;
+    item.setAttribute('aria-current', 'true');
+    if (scroll && prefs.follow) item.scrollIntoView({ block: 'nearest', behavior: reduceMotion?.matches ? 'auto' : 'smooth' });
+  }
+
+  function markOwnSeek() {
+    state.ownSeek = true;
+    setTimeout(() => { state.ownSeek = false; }, 300);
+  }
+
+  // Para no fim do trecho e volta ao fim exato dele, para o destaque não pular para o próximo.
+  function stopAtEnd() {
+    const end = state.pauseAt;
+    state.pauseAt = null;
+    el.video.pause();
+    markOwnSeek();
+    el.video.currentTime = Math.max(0, end - 0.01);
+  }
+
+  // O evento timeupdate só dispara umas 4 vezes por segundo, então este laço para o vídeo com mais precisão.
+  function watchPause() {
+    if (state.pauseAt == null || el.video.paused) return;
+    if (el.video.currentTime >= state.pauseAt - 0.02) {
+      stopAtEnd();
+      return;
+    }
+    window.requestAnimationFrame(watchPause);
+  }
+
+  function goTo(index) {
+    const { seekTo, pauseAt } = goToSegment(state.opened.transcript, index, { pauseAtEnd: prefs.pauseAtEnd });
+    state.pauseAt = pauseAt;
+    markOwnSeek();
+    el.video.currentTime = seekTo;
+    el.video.play().catch(() => announce('Não foi possível iniciar o vídeo. Use o botão de reprodução.'));
+    setActive(index);
+    window.requestAnimationFrame(watchPause);
+  }
+
+  function selectForSigning(index) {
+    // Valida o trecho. A seleção é feita no próprio parágrafo, que é o que o VLibras lê.
+    prepareSegmentForSigning(state.opened.transcript, index);
+    const paragraph = el.trechos.children[index].querySelector('.texto');
+    const range = document.createRange();
+    range.selectNodeContents(paragraph);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    announce(avatar.isReady() ? 'Trecho selecionado. Use o VLibras para ver em Libras.' : 'Trecho selecionado, mas o VLibras não está disponível agora.');
+  }
+
+  el.trechos.addEventListener('click', (event) => {
+    const button = event.target.closest('button[data-acao]');
+    if (!button || !state.opened) return;
+    const index = Number(button.closest('li').dataset.index);
+    if (button.dataset.acao === 'ir') goTo(index);
+    else selectForSigning(index);
+  });
+
+  el.video.addEventListener('timeupdate', () => {
+    const time = el.video.currentTime;
+    if (state.pauseAt != null && time >= state.pauseAt - 0.05) stopAtEnd();
+    if (!state.opened) return;
+    const index = findActiveSegment(state.opened.transcript, time);
+    if (index !== state.active) setActive(index, { scroll: !el.video.paused });
+  });
+
+  el.video.addEventListener('seeked', () => {
+    if (state.ownSeek) state.ownSeek = false;
+    else state.pauseAt = null;
+  });
+
+  el.video.addEventListener('error', () => showNotice('video', 'Não foi possível carregar o vídeo. Verifique a conexão e tente de novo.'));
+
+  // ---------- Avatar e versão ----------
+
+  avatar.load().then(({ ready }) => {
+    // O botão do VLibras fica fixo à direita da tela, então reservamos espaço para ele não cobrir o texto.
+    if (ready) root.classList.add('com-vlibras');
+    else showNotice('avatar', 'O VLibras não carregou (pode ser a conexão ou um bloqueio). O vídeo e a transcrição continuam funcionando.');
+  });
+
+  fetch(new URL('version.json', document.baseURI), { cache: 'no-store' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((info) => {
+      if (!info?.version) return;
+      const commit = info.commit && info.commit !== 'desenvolvimento' ? ` (${info.commit})` : '';
+      el.versao.textContent = `versão ${info.version}${commit}`;
+    })
+    .catch(() => {});
+
+  // ---------- Início ----------
+
+  applyPreferences();
+  (async () => {
+    try {
+      const items = await listLearningObjects({ repository }, { language });
+      if (items.length === 0) {
+        setStatus('Nenhum vídeo disponível.', { error: true });
+        return;
+      }
+      renderGallery(items);
+      await select(items[0].id);
+    } catch (error) {
+      setStatus(error?.message ?? 'Ocorreu um erro inesperado.', { error: true });
+    }
+  })();
+}

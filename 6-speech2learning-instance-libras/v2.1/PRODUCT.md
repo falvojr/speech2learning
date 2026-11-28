@@ -1,0 +1,58 @@
+# Produto: player de vídeo acessível (v2.1)
+
+Este arquivo diz para quem o player é, o que ele precisa fazer e o que ele não promete.
+Serve para quem desenha, escreve código ou revisa a interface (inclusive agentes de IA) decidir com o mesmo critério.
+Os detalhes visuais estão em [DESIGN.md](DESIGN.md), e as decisões de projeto em [DECISIONS.md](DECISIONS.md).
+
+## Premissa: design universal
+
+O player tem um só desenho, que serve ao maior número possível de pessoas.
+Não existe um "modo acessível" separado: a transcrição navegável, o avatar de Libras sob demanda e os ajustes de leitura estão na mesma tela, para todo mundo.
+Quando uma decisão visual e uma decisão de acessibilidade entram em conflito, vale a acessibilidade.
+
+## Para quem é
+
+- Pessoas surdas usuárias de Libras, que são o público-alvo do projeto. A avaliação direta com elas ainda não foi feita e depende de uma nova emenda ao comitê de ética.
+- Pessoas com deficiência auditiva que preferem ler o que é dito.
+- Qualquer pessoa que não pode ou não quer ouvir o vídeo naquele momento, ou que precisa de texto maior, mais contraste ou navegação só por teclado.
+- Intérpretes de Libras e pessoas bilíngues, que avaliam o player nas entrevistas aprovadas pelo comitê de ética.
+
+## O que a pessoa precisa conseguir fazer
+
+1. Assistir a um vídeo e ler o que está sendo dito, com o trecho atual sempre destacado.
+2. Voltar a um trecho que não entendeu, escolhendo o horário dele, e ver o trecho com calma (o vídeo pode parar no fim do trecho).
+3. Ver um trecho em Libras quando precisar, com o avatar do VLibras.
+4. Ajustar a leitura (tamanho do texto, contraste) sem perder nada do conteúdo.
+
+## Onde roda
+
+- Web, como site estático no GitHub Pages, sem servidor.
+- Computador e celular, com teclado, mouse ou toque.
+- Leitores de tela (NVDA, VoiceOver e TalkBack ainda precisam ser testados com pessoas de verdade).
+
+## Restrições
+
+- Sem dependências, sem fontes externas e sem etapa de build, para o código publicado ser igual ao código-fonte.
+- O VLibras é um widget fechado: ele tem um botão fixo à direita, não tem API e só sinaliza o texto que a pessoa seleciona. A interface se organiza em torno disso.
+- A versão avaliada nas entrevistas é uma só, congelada antes da primeira. A interface precisa ficar estável a partir daí.
+- Português do Brasil.
+
+## Tom do texto na tela
+
+Calmo, direto e em frases curtas.
+Os rótulos dizem a ação ("Selecionar para o VLibras", "Pausar no fim do trecho"), sem jargão.
+Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
+
+## O que o player não promete
+
+- Não sincroniza o avatar com o vídeo, porque o widget do VLibras não permite.
+- Não esconde que a transcrição é automática: mostra se ela é v0 (gerada pela máquina) ou revisada por uma pessoa.
+- Não tem legendas fixas sobre o vídeo como padrão. Elas existem como opção, desligada de início.
+
+## Como saber se está bom
+
+- Dá para usar tudo só com o teclado, com o foco sempre visível.
+- Um leitor de tela lê cada controle com um nome claro (o horário é lido por extenso).
+- A página não tem rolagem horizontal em 320 px, nem com o texto em 150%.
+- O contraste passa do nível AA da WCAG 2.2 nos três temas (claro, escuro e alto contraste), e isso é conferido por teste automático.
+- O axe-core não encontra violações na página (o widget do VLibras fica de fora da medição, porque não é nosso código).

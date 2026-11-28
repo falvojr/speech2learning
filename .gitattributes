@@ -1,0 +1,5 @@
+# O código do player e a prévia publicada têm sempre a mesma quebra de linha (LF),
+# em qualquer sistema. Sem isso, a checagem "prévia em dia" falharia entre Windows e Linux.
+6-speech2learning-instance-libras/v2.1/** text eol=lf
+docs/player/v2-preview/** text eol=lf
+docs/api/catalog.json text eol=lf

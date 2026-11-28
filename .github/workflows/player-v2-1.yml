@@ -1,0 +1,36 @@
+name: Player v2.1
+
+on:
+  pull_request:
+    paths:
+      - '6-speech2learning-instance-libras/v2.1/**'
+      - 'docs/player/v2-preview/**'
+      - 'docs/api/**'
+      - '.github/workflows/player-v2-1.yml'
+  push:
+    branches: [main]
+    paths:
+      - '6-speech2learning-instance-libras/v2.1/**'
+      - 'docs/player/v2-preview/**'
+      - 'docs/api/**'
+      - '.github/workflows/player-v2-1.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    name: Testes e prévia em dia
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: 6-speech2learning-instance-libras/v2.1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Testes
+        run: npm test
+      - name: A prévia publicada está igual ao código
+        run: npm run check:preview

@@ -1,0 +1,31 @@
+# Speech2Learning
+
+> Arquitetura de software baseada em reconhecimento de fala para tornar acessíveis objetos de aprendizagem audíveis, como videoaulas. Tem duas instâncias (legendas automáticas e player de vídeo com avatar de Libras). É o repositório do doutorado de Venilton FalvoJr (ICMC-USP) e das iniciações científicas associadas.
+
+Antes de citar qualquer artigo ou número, confira em PUBLICATIONS.md. Não há dados de participantes de pesquisa neste repositório.
+
+## Comece por aqui
+
+- [README](https://github.com/falvojr/speech2learning/blob/main/README.md): visão geral, mapa do repositório e linha do tempo
+- [AGENTS.md](https://github.com/falvojr/speech2learning/blob/main/AGENTS.md): regras de trabalho, fatos que não mudam e glossário
+- [Publicações](https://github.com/falvojr/speech2learning/blob/main/PUBLICATIONS.md): artigos, tese e relatórios de IC, com DOI
+
+## Tese e arquitetura
+
+- [Tese de doutorado](https://doi.org/10.11606/T.55.2024.tde-15012025-095523): a arquitetura Speech2Learning e os dois estudos de caso
+- [A arquitetura em uma página](https://github.com/falvojr/speech2learning/blob/main/4-speech2learning-architecture/README.md): camadas e interfaces
+- [Mapeamento sistemático](https://github.com/falvojr/speech2learning/blob/main/2-systematic-mapping-study/README.md): base da arquitetura
+
+## Player de vídeo com avatar de Libras
+
+- [Visão geral da instância](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/README.md): v1, v2.0 e v2.1
+- [Player v1](https://falvojr.github.io/speech2learning/player/v1/): primeira versão publicada
+- [Player v2](https://falvojr.github.io/speech2learning/player/v2): segunda geração
+- [Contrato de dados de um vídeo](https://falvojr.github.io/speech2learning/api/mockV2.json): exemplo usado pelos players
+- [Protocolo de entrevista](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/interview-protocol/README.md): versão aprovada pelo comitê de ética
+- [Decisões de projeto da v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/DECISIONS.md)
+
+## Optional
+
+- [Instância 1: legendas automáticas](https://github.com/falvojr/speech2learning/blob/main/5-speech2learning-instance-stt/README.md)
+- [Referências em BibTeX](https://github.com/falvojr/speech2learning/blob/main/PUBLICATIONS.bib)

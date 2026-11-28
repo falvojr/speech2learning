@@ -31,7 +31,7 @@ Em uma frase: a S2L é uma arquitetura de software, adaptada da Clean Architectu
 - Avaliação direta com pessoas surdas é trabalho futuro e depende de nova emenda ao comitê de ética.
 - O mapeamento sistemático tem três versões com números diferentes (46, 139 e 185 estudos), cada uma de um artigo. Veja [PUBLICATIONS.md](PUBLICATIONS.md) antes de citar qualquer um.
 - A pesquisa com pessoas é regida pelo CAAE 78381524.3.0000.5390 (CEP/EACH-USP), com as emendas E1, E2 e E3 aprovadas.
-- O VLibras é um widget fechado do governo federal. Ele não tem API para comandar a sinalização, quebra se o elemento dele for movido no DOM e só sinaliza sob demanda, a partir do texto selecionado pela pessoa. Com o painel do avatar aberto, ele intercepta os cliques da página, então todo botão, link e rótulo do player leva a classe `vlibras-links`. O player foi desenhado a partir dessas limitações.
+- O VLibras é um widget fechado do governo federal. Ele não tem API para comandar a sinalização, quebra se o elemento dele for movido no DOM e só sinaliza sob demanda, a partir do texto selecionado pela pessoa. Com o painel do avatar aberto, ele intercepta os cliques da página, então todo botão, link e rótulo do player leva a classe `vlibras-links`. A tradução depende de a rede deixar passar a chamada ao serviço do VLibras: com uma VPN ligada ela falhou e o avatar só soletrou, e sem a VPN funcionou. O player foi desenhado a partir dessas limitações.
 
 ## Regras de trabalho
 

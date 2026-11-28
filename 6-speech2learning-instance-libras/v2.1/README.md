@@ -127,7 +127,7 @@ v2.1/
 | --- | --- |
 | Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
-| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização em si depende do serviço de tradução do VLibras, que falhou nos testes (veja "Problemas conhecidos") |
+| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
 | Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
@@ -141,6 +141,7 @@ v2.1/
 - 52 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, contraste das cores nos três temas, controles do HTML e adaptador do VLibras).
 - Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o "Selecionar para o VLibras" funcionam (cliques reais, no Chromium).
   O painel não cobre mais o texto em telas de 800 a 1920 px.
+- A tradução e a sinalização foram vistas funcionando no endereço publicado, no Chrome e no navegador embutido do app (Chromium), com o avatar mostrando palavras inteiras com o sinal e soletrando só o que não tem sinal.
 - O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos temas claro, escuro e de alto contraste.
   O widget do VLibras fica fora da medição: ele cria um elemento direto no `body`, que não pode ser movido, e o axe aponta que esse elemento está fora de uma região da página.
 - Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
@@ -148,15 +149,24 @@ v2.1/
 
 ## Problemas conhecidos
 
-- **A tradução do VLibras falha.**
-  No Chrome, a chamada a `traducao2.vlibras.gov.br/translate` falha no preflight de CORS, inclusive no site oficial gov.br, e o avatar soletra as palavras letra por letra em vez de sinalizar.
-  O que está em aberto é se o problema é o serviço, a rede ou o navegador.
-  A página não consegue corrigir isso.
+- **A tradução do VLibras depende da rede.**
+  Com uma VPN ligada, a chamada a `traducao2.vlibras.gov.br/translate` falhou no preflight de CORS (inclusive no site oficial gov.br), e o avatar soletrou as palavras letra por letra.
+  Sem a VPN, a mesma chamada passou (HTTP 200) e o avatar passou a sinalizar, no Chrome e no navegador embutido do app.
+  A página não consegue corrigir isso, então avisa em "Como usar".
+- **Só foi visto em navegadores Chromium.**
+  Faltam o Firefox, o Safari e um celular de verdade, que também têm mecanismos próprios de bloqueio e de CORS.
 - **O avatar depende de detalhes do widget.**
   A classe `vlibras-links` e o clique no parágrafo vêm do código do widget (versão 7.12) e não estão no manual.
   Eles precisam ser conferidos quando o widget for atualizado.
 - **Telas estreitas.**
   Abaixo de 48rem (cerca de 768 px) a página reserva espaço só para o botão do VLibras, e o painel aberto cobre parte do texto.
+
+## Antes de uma sessão com o avatar
+
+1. Desligue VPN e proxy, ou peça isso a quem vai participar.
+2. Abra a página, abra o painel do VLibras (o botão flutuante à direita) e clique no texto de um trecho.
+3. Confira se o avatar faz sinais. Se ele só soletrar as palavras, letra por letra, a rede está bloqueando o serviço de tradução.
+4. Se o widget perguntar se pode coletar dados anônimos de uso, a resposta é de quem está usando a página. O player não responde por ela.
 
 ## O que fica de fora por enquanto
 

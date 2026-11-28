@@ -33,13 +33,13 @@ Atualize quando algo mudar.
 | 19 | O botão "Selecionar para o VLibras" seleciona o texto do trecho e clica no parágrafo | O widget lê o texto selecionado no momento de um clique, e uma seleção feita só por código não dispara a tradução. Isso também deixa o recurso utilizável pelo teclado |
 | 20 | Com o painel do avatar aberto, a página reserva a largura dele, em telas de 48rem ou mais | O painel é fixo à direita, tem 300 px e cobria até 216 px do texto em telas de laptop. A página mede o painel (um shadow DOM aberto do widget) e reserva só o que falta. Se o widget mudar, a reserva volta a ser só a do botão |
 | 21 | O rodapé mostra a versão e a data da publicação, sem o commit | O `version.json` faz parte do commit que publica, então o hash disponível na hora era sempre o do commit anterior |
+| 22 | A página avisa, em "Como usar", que uma VPN ou um proxy pode bloquear a tradução do VLibras, e o README traz uma lista para conferir antes de uma sessão | Com uma VPN ligada, a chamada de tradução falhou por CORS e o avatar só soletrou. Sem a VPN, a mesma página passou a sinalizar. A página não consegue corrigir isso, mas pode ajudar quem participa a descobrir o motivo |
 
 ## Em aberto
 
-- **A tradução do VLibras falha.**
-  A chamada a `traducao2.vlibras.gov.br/translate` falha no preflight de CORS no Chrome, inclusive no site oficial gov.br, e sem ela o avatar soletra as palavras letra por letra.
-  Falta testar em outra rede e em outro navegador e, se persistir, relatar aos mantenedores do VLibras.
-  Isso decide se a avaliação da sinalização (Fase 3) é viável.
+- **A tradução do VLibras em outros navegadores.**
+  Ela funcionou no Chrome e no navegador embutido do app (Chromium), sem VPN.
+  Falta ver no Firefox, no Safari e em um celular de verdade antes da Fase 3.
 - Data do congelamento (depende da data da primeira entrevista).
 - Quais vídeos de uso livre vão para a galeria. O candidato é um vídeo de apresentação da pesquisa gravado por Venilton, com roteiro em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
 - Qual trecho será a referência da Fase 3 do protocolo (o roteiro do vídeo sugere um).

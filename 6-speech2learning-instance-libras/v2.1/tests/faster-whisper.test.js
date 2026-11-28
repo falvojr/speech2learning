@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertPort, SPEECH_TO_TEXT } from '../src/core/ports.js';
@@ -84,6 +84,16 @@ test('transcribe apaga a pasta temporária, com sucesso ou com erro', async () =
   await new FasterWhisperSpeechToText({ run }).transcribe({ audio: 'a.wav', language: 'pt' });
   await assert.rejects(new FasterWhisperSpeechToText({ run: fakeRun(undefined, { code: 1 }).run }).transcribe({ audio: 'a.wav', language: 'pt' }));
   assert.ok(seen.every((dir) => !existsSync(dir)));
+});
+
+test('as dependências do motor local têm todas a versão fixa, inclusive o av', () => {
+  const lines = readFileSync(new URL('../tools/speech-to-text/requirements.txt', import.meta.url), 'utf8')
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line && !line.startsWith('#'));
+  assert.ok(lines.every((line) => /^[A-Za-z0-9_.-]+==\d+(\.\d+)*$/.test(line)), `versão sem fixar: ${lines.join(', ')}`);
+  const names = lines.map((line) => line.split('==')[0]);
+  for (const name of ['faster-whisper', 'ctranslate2', 'av']) assert.ok(names.includes(name), `falta ${name}`);
 });
 
 // Confere o script de verdade, sem precisar do faster-whisper: o --help só lê os argumentos.

@@ -39,8 +39,8 @@ Atualize quando algo mudar.
 ## Em aberto
 
 - **A qualidade da transcrição automática.**
-  O gateway do Whisper tem testes, mas nenhuma transcrição real foi rodada ainda, porque o faster-whisper não estava instalado e o modelo não tinha sido baixado.
-  Falta rodar com o vídeo final e ver o tempo e a qualidade em português do Brasil.
+  O gateway foi testado com o vídeo de exemplo: 3 min de áudio em cerca de 1 min, com texto quase igual ao da legenda que já existia.
+  O nome do autor saiu como "V. Newton", então vale um glossário de correções na geração do v0, e falta rodar com o vídeo final.
 - **A tradução do VLibras em outros navegadores.**
   Ela funcionou no Chrome e no navegador embutido do app (Chromium), sem VPN.
   Falta ver no Firefox, no Safari e em um celular de verdade antes da Fase 3.

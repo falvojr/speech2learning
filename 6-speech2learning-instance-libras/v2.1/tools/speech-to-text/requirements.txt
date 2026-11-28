@@ -1,2 +1,7 @@
+# Todas as versões ficam fixas, para a transcrição ser reproduzível.
+# O av (PyAV) precisa ser fixado: o faster-whisper 1.2.1 só pede "av>=11", e o pip escolhe a versão mais nova.
+# A 19.0.2 não aceita mais um argumento que o faster-whisper usa e quebra com "unexpected keyword argument 'metadata_errors'".
+# As versões 15.1.0, 16.1.0, 17.0.0 e 18.0.0 foram testadas e funcionam.
 faster-whisper==1.2.1
 ctranslate2==4.9.1
+av==15.1.0

@@ -84,7 +84,8 @@ O gateway de reconhecimento de fala usa o faster-whisper, com o modelo `large-v3
 - **Independência.** Sem chave de API, sem custo por minuto e sem enviar áudio a terceiros.
 - **Configuração conhecida.** CPU com int8, em lote, em português, sem `initial_prompt` nem `hotwords`. Com esses dois parâmetros, o `large-v3-turbo` entrou em loop e pulou trechos em outro pipeline de transcrição.
 
-O custo é a execução: em CPU a transcrição é lenta (o tempo depende do computador), e a primeira execução baixa o modelo, um arquivo grande (na ordem de 1,5 GB para o `large-v3-turbo`, valor aproximado).
+O custo é o download do modelo na primeira execução (o `model.bin` do `large-v3-turbo` tem cerca de 1,6 GB) e o tempo de CPU.
+No teste, 3 min e 6 s de áudio levaram 59 s num Intel Core i7-1165G7.
 
 Alternativas que ficaram de fora:
 
@@ -96,14 +97,26 @@ Alternativas que ficaram de fora:
 
 Verificado:
 
-- As páginas citadas foram lidas em 28/11/2026. Em partes longas, a leitura veio resumida, então confira nas fontes antes de citar em artigo.
-- O adaptador, a linha de comando e o formatador de WebVTT têm testes automáticos, com um motor de mentira. O script Python abre e descreve os argumentos.
+- As páginas citadas foram lidas em 28/11/2026.
+  Em partes longas, a leitura veio resumida, então confira nas fontes antes de citar em artigo.
+- O adaptador, a linha de comando e o formatador de WebVTT têm testes automáticos, com um motor de mentira.
+- **Uma transcrição real foi rodada em 28/11/2026**, no vídeo de exemplo da galeria (3 min e 6 s), com o faster-whisper 1.2.1, o modelo `large-v3-turbo`, CPU com int8, em um Intel Core i7-1165G7 (4 núcleos).
+  Saíram 35 trechos, em 59 s no total, com o modelo já em cache.
+  O download do modelo é um custo à parte (o `model.bin` tem cerca de 1,6 GB).
+- A legenda nova foi comparada com a que já existe para esse vídeo, que também é automática: 359 contra 360 palavras e 12 diferenças por palavra (3,3%).
+  A maior parte é de normalização ("D.I.O." contra "DIO", "co-criarmos" contra "cocriarmos").
+  A diferença que importa é o nome do autor: "Venilton" saiu como "V. Newton" nas três vezes em que aparece.
+  Nenhuma das duas é gabarito, então isso não é um WER.
+- Esse teste achou um defeito: o `faster-whisper` 1.2.1 pede só `av>=11`, e o PyAV 19.0.2 quebra a leitura do áudio (`unexpected keyword argument 'metadata_errors'`).
+  Por isso o `av` está fixado em 15.1.0 no `requirements.txt`, e um teste exige versão fixa em todas as dependências.
 
 Não verificado:
 
-- **Nenhuma transcrição real foi rodada ainda.** O faster-whisper não estava instalado no computador onde o gateway foi escrito, e o modelo não tinha sido baixado.
-- A qualidade do `large-v3-turbo` neste vídeo, em português do Brasil, e o tempo que ele leva.
+- A qualidade em outros vídeos, com áudio ruidoso ou com outras vozes, e o tempo em outros computadores.
 - Se o `gpt-transcribe` devolve tempos de alguma forma que a documentação não descreve. Só um teste com chave de API responderia.
+
+Consequência prática: nomes próprios e siglas saem errados com alguma frequência, como "Venilton" e "VLibras" tendem a sair.
+A revisão (v1) corrige, e um glossário de correções aplicado na geração do v0 reduziria o trabalho.
 
 ## Quando reavaliar
 

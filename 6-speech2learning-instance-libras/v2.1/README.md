@@ -74,7 +74,8 @@ Nenhum áudio sai da máquina, e não há chave de API nem custo por minuto.
 Use só com conteúdo público da galeria: áudio de entrevista não passa por aqui.
 
 Uma vez, instale o Python 3.10 ou mais novo e as dependências.
-O modelo `large-v3-turbo` é baixado na primeira execução, e o download é grande (na ordem de 1,5 GB):
+O modelo `large-v3-turbo` é baixado na primeira execução, e o download é grande (cerca de 1,6 GB).
+As versões ficam fixas no `requirements.txt`, inclusive a do `av`, porque a 19.x quebra o faster-whisper 1.2.1:
 
 ```bash
 python -m pip install -r tools/speech-to-text/requirements.txt
@@ -88,7 +89,7 @@ npm run transcribe -- --input caminho/do/video.mp4 --id meu-video
 
 O comando grava `docs/api/videos/meu-video/subtitle/pt-BR.vtt` e mostra os próximos passos.
 Eles são: revisar o texto (os tempos ficam como estão), criar o contrato, marcar `"transcriptVersion": "v1"` no idioma e acrescentar o vídeo ao catálogo.
-Em CPU a transcrição é lenta, e o tempo depende do computador.
+Em CPU, o vídeo de exemplo (3 min e 6 s) levou cerca de 1 min num notebook com Intel Core i7 de 11ª geração, sem contar o download do modelo.
 
 Ele não sobrescreve uma legenda que já existe, porque ela pode ter a revisão de uma pessoa.
 Use `--force` só quando quiser refazer do zero.
@@ -164,7 +165,7 @@ v2.1/
 | Navegação por teclado, atalhos para pular ao vídeo e à transcrição, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
 | Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
-| Gateway do Whisper para preparar o conteúdo | Pronto (motor local, com testes). Falta rodar com o vídeo final |
+| Gateway do Whisper para preparar o conteúdo | Pronto e testado com o vídeo de exemplo (motor local). Falta rodar com o vídeo final e ver como saem os nomes próprios |
 
 ## O que foi verificado
 

@@ -1,6 +1,7 @@
 # Decisões do player v2.1
 
-Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de IA) entenda o porquê. Atualize quando algo mudar.
+Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de IA) entenda o porquê.
+Atualize quando algo mudar.
 
 ## Decididas
 
@@ -25,6 +26,9 @@ Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de 
 | 12 | O horário leva ao trecho, e o texto do trecho fica livre para seleção, com um botão "Selecionar para o VLibras" | O VLibras sinaliza o texto selecionado. Separar as duas ações reduz o risco do conflito de clique apontado no piloto. Falta validar no endereço publicado |
 | 13 | Mostrar na tela se a transcrição é automática (v0) ou revisada (v1) | Transparência para quem avalia a transcrição na Fase 3 |
 | 14 | Não mover o botão do VLibras. Quando ele carrega, a página reserva espaço à direita | O widget desenha o botão em um shadow DOM, fixo à direita, e não aceita ser movido |
+| 15 | Linhas de até 240 colunas, com `.editorconfig`, e comentários com uma frase por linha, sempre terminada em ponto final ou dois-pontos. A legibilidade vem antes do limite | Pedido do Venilton. Aproveita melhor as telas de hoje, deixa o código mais organizado e evita frases quebradas no meio |
+| 16 | Visual com tokens em três temas (claro, escuro pelo sistema e alto contraste), escala tipográfica, trecho atual marcado por fundo e contorno, e linha do trecho que empilha quando a coluna estreita. Detalhes em [DESIGN.md](DESIGN.md) | Telas mais limpas e mais acessíveis. O contraste dos tokens é conferido por teste, e a interface passa no axe e no reflow de 320 px com o texto em 150% |
+| 17 | O widget do VLibras fica fora da medição do axe | Ele cria um elemento direto no `body`, que não pode ser movido sem quebrar o widget, e o axe aponta esse elemento como fora de uma região da página. É uma limitação do widget, que não é nosso código |
 
 ## Em aberto
 

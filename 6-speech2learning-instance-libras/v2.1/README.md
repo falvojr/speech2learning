@@ -1,12 +1,21 @@
 # Player v2.1
 
-Evolução do player v2.0, feita neste repositório. O objetivo é ter a versão mais aderente à arquitetura Speech2Learning e a mais acessível possível para pessoas com deficiência, em especial pessoas surdas usuárias de Libras.
+Evolução do player v2.0, feita neste repositório.
+O objetivo é ter a versão mais aderente à arquitetura Speech2Learning e a mais acessível possível para pessoas com deficiência, em especial pessoas surdas usuárias de Libras.
 
-**Situação (28/11/2026):** a primeira fatia está pronta e publicada como prévia em `https://falvojr.github.io/speech2learning/player/v2-preview/` (a página fica no ar depois que este código entra na `main`). Ela já abre um vídeo, mostra a transcrição navegável e carrega o VLibras. Falta validar o avatar no endereço publicado, escolher os vídeos da galeria e revisar a transcrição. As decisões já tomadas e as que estão em aberto estão em [DECISIONS.md](DECISIONS.md).
+**Situação (28/11/2026):** a primeira fatia está pronta e publicada como prévia em `https://falvojr.github.io/speech2learning/player/v2-preview/` (a página fica no ar depois que este código entra na `main`).
+Ela já abre um vídeo, mostra a transcrição navegável e carrega o VLibras.
+Falta validar o avatar no endereço publicado, escolher os vídeos da galeria e revisar a transcrição.
+As decisões já tomadas e as que estão em aberto estão em [DECISIONS.md](DECISIONS.md).
+Para quem o player é e como a interface é desenhada, veja [PRODUCT.md](PRODUCT.md) e [DESIGN.md](DESIGN.md).
 
 ## O ponto de partida
 
-A [v2.0](../v2/) é o ponto de partida. Ela mostrou, na prática, a transcrição como texto navegável, o avatar de Libras sob demanda e os controles de acessibilidade. Isso, junto com o que as avaliações apontaram, orienta esta versão. A v2.1 dá continuidade a esse trabalho: reorganiza a implementação pelas camadas da arquitetura e passa a rodar como um site estático. A v2.0 segue preservada na [história do projeto](../v2/HISTORICO.md).
+A [v2.0](../v2/) é o ponto de partida.
+Ela mostrou, na prática, a transcrição como texto navegável, o avatar de Libras sob demanda e os controles de acessibilidade.
+Isso, junto com o que as avaliações apontaram, orienta esta versão.
+A v2.1 dá continuidade a esse trabalho: reorganiza a implementação pelas camadas da arquitetura e passa a rodar como um site estático.
+A v2.0 segue preservada na [história do projeto](../v2/HISTORICO.md).
 
 ## Como a v2.1 segue a arquitetura
 
@@ -18,15 +27,22 @@ A [v2.0](../v2/) é o ponto de partida. Ela mostrou, na prática, a transcriçã
 | Adaptadores | Repositório de arquivos estáticos, leitor de VTT, gateway do VLibras e presenters (por exemplo, o horário por extenso para leitores de tela). O gateway do Whisper e o repositório REST (modo laboratório) ainda não existem | `src/adapters/` |
 | Infraestrutura | Interface web (`src/index.html`, `src/styles.css`, `src/ui/`), GitHub Pages e o widget do VLibras | `src/` |
 
-O núcleo não importa nada de fora: nem framework, nem navegador, nem rede. A montagem das peças acontece em um só lugar, `src/main.js`.
+O núcleo não importa nada de fora: nem framework, nem navegador, nem rede.
+A montagem das peças acontece em um só lugar, `src/main.js`.
 
 ## Como os dados chegam ao player
 
-O player lê o mesmo contrato que o [player v1](../v1/) já usa, em [`docs/api/mockV2.json`](../../docs/api/mockV2.json): `id`, `url` e, por idioma, `name`, `description` e `subtitleUrl`. O texto navegável vem do arquivo de legenda VTT, que já traz a marcação de tempo e é um formato padrão. A lista de vídeos fica em [`docs/api/catalog.json`](../../docs/api/catalog.json).
+O player lê o mesmo contrato que o [player v1](../v1/) já usa, em [`docs/api/mockV2.json`](../../docs/api/mockV2.json): `id`, `url` e, por idioma, `name`, `description` e `subtitleUrl`.
+O texto navegável vem do arquivo de legenda VTT, que já traz a marcação de tempo e é um formato padrão.
+A lista de vídeos fica em [`docs/api/catalog.json`](../../docs/api/catalog.json).
 
-Endereços relativos nos contratos são resolvidos a partir do próprio arquivo. Um campo opcional, `transcriptVersion` (por exemplo `"v1"`), indica que o texto foi revisado por uma pessoa. Sem ele, a transcrição é tratada como v0, gerada pela máquina, e o player mostra isso na tela.
+Endereços relativos nos contratos são resolvidos a partir do próprio arquivo.
+Um campo opcional, `transcriptVersion` (por exemplo `"v1"`), indica que o texto foi revisado por uma pessoa.
+Sem ele, a transcrição é tratada como v0, gerada pela máquina, e o player mostra isso na tela.
 
-O Whisper roda uma vez, na preparação do conteúdo. Uma pessoa revisa o texto (metadados v1) e os arquivos entram no repositório. Durante o uso, não há servidor nem chamada à API da OpenAI.
+O Whisper roda uma vez, na preparação do conteúdo.
+Uma pessoa revisa o texto (metadados v1) e os arquivos entram no repositório.
+Durante o uso, não há servidor nem chamada à API da OpenAI.
 
 ```mermaid
 flowchart LR
@@ -45,13 +61,16 @@ flowchart LR
   prep -->|"arquivos prontos"| uso
 ```
 
-Para incluir um vídeo: coloque o vídeo e a legenda VTT em `docs/api/videos/<id>/`, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`. O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+Para incluir um vídeo, coloque o vídeo e a legenda VTT em `docs/api/videos/<id>/`, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`.
+O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
 
 ## Como rodar, testar e publicar
 
-Precisa de Node 20 ou mais novo. Não há dependências para instalar. Os comandos rodam dentro desta pasta.
+Precisa de Node 20 ou mais novo.
+Não há dependências para instalar.
+Os comandos rodam dentro desta pasta.
 
-Testes do núcleo, dos adaptadores e das ferramentas:
+Testes do núcleo, dos adaptadores, das ferramentas e do contraste das cores:
 
 ```bash
 npm test
@@ -63,7 +82,8 @@ Servidor local, que serve a pasta `docs/` como o GitHub Pages faz (a prévia abr
 npm run serve
 ```
 
-Publicar a prévia (copia `src/` para `docs/player/v2-preview/`). Rode depois de qualquer mudança em `src/` e inclua o resultado no commit:
+Publicar a prévia (copia `src/` para `docs/player/v2-preview/`).
+Rode depois de qualquer mudança em `src/` e inclua o resultado no commit:
 
 ```bash
 npm run publish:preview
@@ -75,7 +95,15 @@ Conferir se a prévia publicada está igual a `src/` (os testes e o CI fazem iss
 npm run check:preview
 ```
 
-O endereço oficial `/player/v2` só é trocado na liberação, depois do congelamento da versão, com `node tools/publish.mjs --release --yes`. Sem essa confirmação, o comando recusa.
+O endereço oficial `/player/v2` só é trocado na liberação, depois do congelamento da versão, com `node tools/publish.mjs --release --yes`.
+Sem essa confirmação, o comando recusa.
+
+## Estilo do código
+
+O limite é de 240 colunas por linha, configurado em [.editorconfig](.editorconfig), o que aproveita melhor as telas de hoje.
+A legibilidade vem antes do limite: use a indentação e as boas práticas da linguagem, e quebre a linha quando isso deixar o código mais claro.
+Em comentários e documentos, cada frase fica em uma linha e termina com ponto final ou dois-pontos, sem quebrar uma frase no meio.
+Tabelas do Markdown podem passar do limite, porque não dá para quebrar a linha de uma tabela.
 
 ## Estrutura
 
@@ -87,7 +115,10 @@ v2.1/
 │  └─ ui/            a página: preferências, elementos e eventos
 ├─ tests/            testes com o executor do próprio Node
 ├─ tools/            servidor local e publicação
-└─ content/          roteiros de conteúdo para a galeria
+├─ content/          roteiros de conteúdo para a galeria
+├─ PRODUCT.md        para quem é o player e o que ele precisa fazer
+├─ DESIGN.md         o sistema visual (cores, tipografia, espaço e estados)
+└─ DECISIONS.md      decisões de projeto
 ```
 
 ## O que a prévia já faz
@@ -98,6 +129,7 @@ v2.1/
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
 | Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto. Falta validar a sinalização no endereço publicado |
 | Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
+| Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
 | Navegação por teclado, atalhos para pular ao vídeo e à transcrição, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
@@ -106,26 +138,26 @@ v2.1/
 
 ## O que foi verificado
 
-- 37 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório e publicação).
-- O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos modos normal e de alto contraste.
-- Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal e as colunas empilham.
+- 40 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação e contraste das cores nos três temas).
+- O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos temas claro, escuro e de alto contraste.
+  O widget do VLibras fica fora da medição: ele cria um elemento direto no `body`, que não pode ser movido, e o axe aponta que esse elemento está fora de uma região da página.
+- Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## O que fica de fora por enquanto
 
-- Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso; como exige uma API com custo, fica para um modo de laboratório)
-- Glossário para termos técnicos
-- Sincronia automática entre o avatar e o vídeo: o widget do VLibras não permite, e isso exigiria outra pilha tecnológica
-- Tema escuro pela preferência do sistema (por ora há o tema normal e o de alto contraste)
+- Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso, mas como exige uma API com custo, fica para um modo de laboratório).
+- Glossário para termos técnicos.
+- Sincronia automática entre o avatar e o vídeo: o widget do VLibras não permite, e isso exigiria outra pilha tecnológica.
 
 ## Critérios de acessibilidade
 
-- WCAG 2.2, nível AA
-- Uso completo só com teclado, com foco visível
-- Leitura correta por leitor de tela, inclusive as marcações de tempo
-- Texto ampliável até 200% sem perda de conteúdo
-- Contraste adequado, modo de alto contraste e respeito à preferência de movimento reduzido
-- Verificação automática (axe), revisão manual com teclado e leitor de tela, e as entrevistas como validação com pessoas
+- WCAG 2.2, nível AA.
+- Uso completo só com teclado, com foco visível.
+- Leitura correta por leitor de tela, inclusive as marcações de tempo.
+- Texto ampliável até 200% sem perda de conteúdo.
+- Contraste adequado, modo de alto contraste e respeito à preferência de movimento reduzido.
+- Verificação automática (axe e contraste), revisão manual com teclado e leitor de tela, e as entrevistas como validação com pessoas.
 
 ## Regras de versão
 

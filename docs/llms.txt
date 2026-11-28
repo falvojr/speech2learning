@@ -26,6 +26,8 @@ Antes de citar qualquer artigo ou número, confira em PUBLICATIONS.md. Não há 
 - [Contrato de dados de um vídeo](https://falvojr.github.io/speech2learning/api/mockV2.json): exemplo usado pelos players
 - [Protocolo de entrevista](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/interview-protocol/README.md): versão aprovada pelo comitê de ética
 - [Decisões de projeto da v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/DECISIONS.md)
+- [Produto e público do player v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/PRODUCT.md): premissa de design universal, para quem é e o que o player promete
+- [Design visual do player v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/DESIGN.md): cores, tipografia, espaço e estados
 
 ## Optional
 

@@ -1,60 +1,80 @@
 # Roteiro: vídeo de apresentação da pesquisa
 
-Vídeo de 2 a 3 minutos, gravado por Venilton FalvoJr, para ser o conteúdo da galeria do player nas entrevistas. Ele resume a pesquisa e, ao mesmo tempo, serve de material para a pessoa explorar a transcrição e o avatar de Libras.
-
-Texto para ler: cerca de 340 palavras, ou 2 minutos e 30 segundos em ritmo natural, com pausas curtas entre os blocos.
+Vídeo gravado por Venilton FalvoJr para ser o conteúdo da galeria do player.
+Ele apresenta a pesquisa e, ao mesmo tempo, recebe a pessoa que vai participar de uma entrevista.
+Explica o que vai acontecer, deixa claro que o player é que está sendo avaliado e já serve de material para explorar a transcrição e o avatar de Libras.
+O texto abaixo tem cerca de 430 palavras, o que dá entre 3 e 3,5 minutos em ritmo natural, com pausas curtas entre as frases.
 
 ## Texto para gravar
 
-### 1. Abertura (0:00 a 0:15)
+Olá! Eu sou o Venilton, pesquisador da Universidade de São Paulo, em São Carlos.
+Obrigado por dedicar um tempo a esta conversa.
+Antes de tudo, uma coisa importante: quem está sendo avaliado aqui é o player, e não você.
+Não existem respostas certas ou erradas.
+A sua opinião sincera é justamente o que a gente precisa.
 
-Olá! Eu sou o Venilton, pesquisador da Universidade de São Paulo, em São Carlos. Neste vídeo, eu quero contar, de forma curta, o que a nossa pesquisa faz e por que ela existe.
+Muita coisa que a gente aprende hoje chega por áudio, como videoaulas, palestras e podcasts.
+Quando um conteúdo é só falado, algumas pessoas ficam de fora.
+Entre elas estão as pessoas surdas, e muitas têm a Libras como primeira língua.
+A Libras é uma língua completa, com gramática própria, e não é o português sinalizado.
 
-### 2. O problema (0:15 a 0:45)
+A nossa pesquisa se chama Speech2Learning.
+A ideia é transformar a fala em texto e, a partir do texto, criar outros recursos de acessibilidade: uma transcrição que dá para ler e navegar, legendas e um avatar que sinaliza em Libras.
+O player que você vai explorar reúne esses recursos.
 
-Muita coisa que a gente aprende hoje chega por áudio: videoaulas, palestras, podcasts. Quando um conteúdo é só falado, algumas pessoas ficam de fora. Entre elas, as pessoas surdas, e muitas usam a Libras como primeira língua. A Libras é uma língua completa, com gramática própria. Ela não é o português sinalizado.
+Ele funciona assim.
+Cada trecho da transcrição tem um horário, e ao escolher esse horário o vídeo vai direto para aquele ponto.
+Para ver um trecho em Libras, ative o VLibras, que é o botão flutuante na lateral da tela, e use o botão "Selecionar para o VLibras" no trecho que você quiser.
+O avatar sinaliza o texto que foi selecionado.
 
-### 3. A ideia (0:45 a 1:25)
+Na nossa conversa, vou pedir três coisas.
+Primeiro, que você explore o player do seu jeito e vá comentando em voz alta o que pensa, o que achou fácil e o que confundiu.
+Depois, que você veja a sinalização do avatar em um trecho e conte se ela faz sentido para você.
+Por fim, vamos conversar sobre para quem este player funciona bem e para quem ele ainda deixa a desejar.
 
-A nossa pesquisa se chama Speech2Learning. A ideia é simples: transformar a fala em texto e, a partir do texto, criar outros recursos de acessibilidade. Por exemplo, uma transcrição que a pessoa pode ler e navegar, legendas e até um avatar que sinaliza em Libras. Criamos um player de vídeo que reúne esses recursos. Ao escolher um horário na transcrição, o vídeo vai direto para aquele trecho. E, para ver um trecho em Libras, o avatar do VLibras sinaliza o texto que você selecionar.
+**Os sistemas de reconhecimento de fala conseguem transcrever uma aula inteira, e essa transcrição alimenta a legenda e o avatar de Libras.**
+Nos nossos estudos, comparamos vários serviços de reconhecimento de fala, e um deles foi o mais preciso.
+Quanto melhor o texto, melhores as chances de o conteúdo chegar com qualidade a quem precisa.
 
-### 4. O que a inteligência artificial muda (1:25 a 2:05)
+É importante dizer que o avatar é um apoio e não substitui os intérpretes de Libras.
+E também que acessível não é o mesmo que inclusivo: tornar um conteúdo acessível é um passo, e a inclusão de verdade exige muito mais.
+Por isso a opinião de quem conhece a Libras é tão valiosa.
+Explore à vontade, diga o que funciona e o que não funciona, e lembre que você pode pular qualquer pergunta ou encerrar quando quiser.
+Obrigado, e vamos lá!
 
-O que mudou nos últimos anos foi a inteligência artificial. **[TRECHO DE REFERÊNCIA, início]** Hoje, os sistemas de reconhecimento de fala conseguem transcrever uma aula com muito mais precisão do que alguns anos atrás. **[fim]** Nos nossos estudos, comparamos vários serviços, e um deles foi o mais preciso. Uma boa transcrição é o ponto de partida, porque é ela que alimenta a legenda e o avatar. Quanto melhor o texto, melhores as chances de o conteúdo chegar com qualidade a quem precisa.
+## Notas para a equipe
 
-### 5. Os limites (2:05 a 2:30)
+Estas notas não são para ler no vídeo.
 
-É importante dizer: o avatar é um apoio e não substitui os intérpretes de Libras. Também sabemos que acessível não é o mesmo que inclusivo. Tornar um conteúdo acessível é um passo. A inclusão de verdade exige muito mais, e a tecnologia é só uma parte desse caminho.
+- A frase em negrito é o trecho de referência da Fase 3, igual para todas as pessoas, para as notas de coerência do VLibras serem comparáveis.
+  Ela tem termos técnicos ("reconhecimento de fala") e uma figura ("alimenta"), então é um teste honesto para o avatar.
+  A escolha final é da equipe.
+  Para ela virar um trecho próprio na transcrição, faça uma pausa de meio segundo antes e depois dela na gravação.
+- O vídeo não substitui a autorização de gravação nem a confirmação verbal do TCLE, que continuam na Fase 1 do protocolo.
+  Também não envie o link do player antes da chamada: o protocolo manda enviá-lo na Fase 2, para a pessoa explorar como se fosse a primeira vez.
+- O quarto parágrafo ("Ele funciona assim") explica como usar o player, o que ajuda todo mundo a começar do mesmo ponto.
+  O custo é que a observação da Fase 2, se a pessoa descobre sozinha os dois recursos centrais, fica prejudicada para quem ouvir esse trecho antes de explorar.
+  A página tem uma caixa "Como usar" que faz o mesmo.
+  Se a equipe preferir observar a descoberta, tire o parágrafo e a caixa.
+- O texto não apresenta resultados das entrevistas (ainda não há dados) nem as limitações do avatar encontradas no estudo com intérpretes, para não influenciar a avaliação.
+- Pessoas surdas participam de uma fase futura, com nova emenda ao CEP. O vídeo não promete nada a elas.
 
-### 6. Fechamento (2:30 a 2:45)
-
-Por isso a opinião de quem conhece a Libras é tão importante. Explore o player e diga o que funciona e o que não funciona. É assim que a gente aprende a melhorar. Obrigado!
-
-## Trecho de referência da Fase 3
-
-O protocolo pede um trecho igual para todas as pessoas, para as notas de coerência do VLibras serem comparáveis. A sugestão é a frase marcada no bloco 4:
-
-> Hoje, os sistemas de reconhecimento de fala conseguem transcrever uma aula com muito mais precisão do que alguns anos atrás.
-
-Ela tem termos técnicos ("reconhecimento de fala") e uma comparação ("muito mais... do que"), então é um teste honesto para o avatar. A escolha final é da equipe, e o trecho precisa ser o mesmo em todas as entrevistas.
-
-## De onde vem cada afirmação
+De onde vem cada afirmação do texto:
 
 | O que o vídeo diz | Fonte no repositório |
 | --- | --- |
 | A Speech2Learning transforma fala em texto e, dele, cria transcrição, legendas e sinalização em Libras | README da raiz e [4-speech2learning-architecture](../../../4-speech2learning-architecture/) |
-| O player reúne transcrição navegável e o avatar VLibras sob demanda | [v2.0](../../v2/) e [README da v2.1](../README.md) |
+| O player reúne transcrição navegável, o horário que leva ao trecho e o VLibras sob demanda | [v2.0](../../v2/) e [README da v2.1](../README.md) |
 | Foram comparados vários serviços de reconhecimento de fala, e um foi o mais preciso | Estudo de caso 1 da [tese](../../../7-phd-thesis/) |
-| O avatar é um apoio e não substitui intérpretes; pessoas surdas participam em fase futura | Formulário de triagem e [protocolo de entrevista](../../interview-protocol/) |
+| Cada pessoa explora o player comentando em voz alta, vê o VLibras em um trecho e conversa sobre acessibilidade, e pode pular perguntas ou encerrar quando quiser | Fases 1 a 4 do [protocolo de entrevista](../../interview-protocol/) |
+| O avatar é um apoio e não substitui intérpretes | Formulário de triagem e [protocolo de entrevista](../../interview-protocol/) |
 | Acessível não é o mesmo que inclusivo | Posição do autor, registrada na live de 17/11/2026 |
-
-O texto não apresenta resultados das entrevistas (ainda não há dados) nem as limitações do avatar encontradas no estudo com intérpretes, para não influenciar a avaliação da Fase 3.
-
-Se quiser incluir números sobre a população surda, confirme antes a fonte original (por exemplo, o IBGE). O resumo do artigo do SBIE 2020 cita 9,7 milhões de pessoas com deficiência auditiva no Brasil, mas é melhor citar a fonte primária.
+| Muitas pessoas surdas têm a Libras como primeira língua, e a Libras tem gramática própria | Contexto do projeto. Confirme a redação com a tese antes de gravar |
 
 ## Dicas de gravação
 
-Áudio (o que mais pesa, porque a transcrição automática parte dele):
+Áudio, que é o que mais pesa, porque a transcrição automática parte dele:
+
 - Sala silenciosa, sem eco, sem música e sem ventilador ligado.
 - Microfone perto da boca (15 a 20 cm). Fone com microfone ou microfone de lapela funcionam melhor que o do notebook.
 - Ritmo natural, sem pressa. Pause cerca de meio segundo ao fim de cada frase, o que também melhora a divisão da legenda.
@@ -62,11 +82,11 @@ Se quiser incluir números sobre a população surda, confirme antes a fonte ori
 - Fale "Speech2Learning" do jeito que costuma falar e "VLibras" como "vê-libras". A transcrição automática pode errar esses nomes, e a revisão corrige.
 
 Imagem:
+
 - Formato horizontal (16:9), com o rosto visível, boa luz de frente e fundo simples.
 - Sem legenda queimada, sem texto na tela e sem música. A transcrição e a legenda ficam por conta do player.
 
-Arquivo:
-- MP4 (H.264 com áudio AAC). Para ficar leve no GitHub Pages, comprima para cerca de 20 a 30 MB:
+Arquivo: MP4 (H.264 com áudio AAC). Para ficar leve no GitHub Pages, comprima para cerca de 20 a 30 MB:
 
 ```bash
 ffmpeg -i gravacao.mp4 -vf scale=-2:720 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart apresentacao.mp4

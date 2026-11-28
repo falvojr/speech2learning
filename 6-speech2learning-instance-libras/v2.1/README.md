@@ -127,7 +127,7 @@ v2.1/
 | --- | --- |
 | Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
-| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto. Falta validar a sinalização no endereço publicado |
+| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização em si depende do serviço de tradução do VLibras, que falhou nos testes (veja "Problemas conhecidos") |
 | Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
@@ -138,11 +138,25 @@ v2.1/
 
 ## O que foi verificado
 
-- 40 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação e contraste das cores nos três temas).
+- 52 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, contraste das cores nos três temas, controles do HTML e adaptador do VLibras).
+- Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o "Selecionar para o VLibras" funcionam (cliques reais, no Chromium).
+  O painel não cobre mais o texto em telas de 800 a 1920 px.
 - O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos temas claro, escuro e de alto contraste.
   O widget do VLibras fica fora da medição: ele cria um elemento direto no `body`, que não pode ser movido, e o axe aponta que esse elemento está fora de uma região da página.
 - Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
+
+## Problemas conhecidos
+
+- **A tradução do VLibras falha.**
+  No Chrome, a chamada a `traducao2.vlibras.gov.br/translate` falha no preflight de CORS, inclusive no site oficial gov.br, e o avatar soletra as palavras letra por letra em vez de sinalizar.
+  O que está em aberto é se o problema é o serviço, a rede ou o navegador.
+  A página não consegue corrigir isso.
+- **O avatar depende de detalhes do widget.**
+  A classe `vlibras-links` e o clique no parágrafo vêm do código do widget (versão 7.12) e não estão no manual.
+  Eles precisam ser conferidos quando o widget for atualizado.
+- **Telas estreitas.**
+  Abaixo de 48rem (cerca de 768 px) a página reserva espaço só para o botão do VLibras, e o painel aberto cobre parte do texto.
 
 ## O que fica de fora por enquanto
 

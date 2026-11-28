@@ -29,9 +29,17 @@ Atualize quando algo mudar.
 | 15 | Linhas de até 240 colunas, com `.editorconfig`, e comentários com uma frase por linha, sempre terminada em ponto final ou dois-pontos. A legibilidade vem antes do limite | Pedido do Venilton. Aproveita melhor as telas de hoje, deixa o código mais organizado e evita frases quebradas no meio |
 | 16 | Visual com tokens em três temas (claro, escuro pelo sistema e alto contraste), escala tipográfica, trecho atual marcado por fundo e contorno, e linha do trecho que empilha quando a coluna estreita. Detalhes em [DESIGN.md](DESIGN.md) | Telas mais limpas e mais acessíveis. O contraste dos tokens é conferido por teste, e a interface passa no axe e no reflow de 320 px com o texto em 150% |
 | 17 | O widget do VLibras fica fora da medição do axe | Ele cria um elemento direto no `body`, que não pode ser movido sem quebrar o widget, e o axe aponta esse elemento como fora de uma região da página. É uma limitação do widget, que não é nosso código |
+| 18 | Todo botão, link e rótulo da página leva a classe `vlibras-links` (o `h()` faz isso sozinho, e um teste confere o HTML estático) | Com o painel do avatar aberto, o widget captura os cliques no `body` e traduz o texto clicado, o que parava todos os controles. A classe vem do código do widget (versão 7.12) e não está no manual, então precisa ser conferida a cada atualização dele |
+| 19 | O botão "Selecionar para o VLibras" seleciona o texto do trecho e clica no parágrafo | O widget lê o texto selecionado no momento de um clique, e uma seleção feita só por código não dispara a tradução. Isso também deixa o recurso utilizável pelo teclado |
+| 20 | Com o painel do avatar aberto, a página reserva a largura dele, em telas de 48rem ou mais | O painel é fixo à direita, tem 300 px e cobria até 216 px do texto em telas de laptop. A página mede o painel (um shadow DOM aberto do widget) e reserva só o que falta. Se o widget mudar, a reserva volta a ser só a do botão |
+| 21 | O rodapé mostra a versão e a data da publicação, sem o commit | O `version.json` faz parte do commit que publica, então o hash disponível na hora era sempre o do commit anterior |
 
 ## Em aberto
 
+- **A tradução do VLibras falha.**
+  A chamada a `traducao2.vlibras.gov.br/translate` falha no preflight de CORS no Chrome, inclusive no site oficial gov.br, e sem ela o avatar soletra as palavras letra por letra.
+  Falta testar em outra rede e em outro navegador e, se persistir, relatar aos mantenedores do VLibras.
+  Isso decide se a avaliação da sinalização (Fase 3) é viável.
 - Data do congelamento (depende da data da primeira entrevista).
 - Quais vídeos de uso livre vão para a galeria. O candidato é um vídeo de apresentação da pesquisa gravado por Venilton, com roteiro em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
 - Qual trecho será a referência da Fase 3 do protocolo (o roteiro do vídeo sugere um).

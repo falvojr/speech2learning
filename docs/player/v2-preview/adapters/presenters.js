@@ -42,6 +42,16 @@ export function isoDuration(seconds) {
 }
 
 /**
+ * Data no formato do Brasil, a partir de uma data ISO (2026-11-28): 28/11/2026.
+ * Devolve texto vazio se a data não estiver nesse formato.
+ * @param {string} iso
+ */
+export function formatDate(iso) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso ?? ''));
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : '';
+}
+
+/**
  * Nome acessível do botão que leva o vídeo a um trecho.
  * Traz o horário escrito e por extenso, para não ser lido como um número solto.
  * @param {number} seconds

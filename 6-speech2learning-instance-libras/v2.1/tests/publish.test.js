@@ -15,9 +15,9 @@ function sandbox() {
 test('publish copia src e grava version.json', () => {
   const { base, srcDir, outDir } = sandbox();
   try {
-    publish({ srcDir, outDir, version: '9.9.9', commit: 'abc1234', date: '2026-11-28' });
+    publish({ srcDir, outDir, version: '9.9.9', date: '2026-11-28' });
     const info = JSON.parse(readFileSync(join(outDir, 'version.json'), 'utf8'));
-    assert.deepEqual(info, { version: '9.9.9', commit: 'abc1234', date: '2026-11-28' });
+    assert.deepEqual(info, { version: '9.9.9', date: '2026-11-28' });
     assert.ok(listFiles(outDir).includes('index.html'));
     assert.ok(listFiles(outDir).includes('core/entities.js'));
   } finally {
@@ -25,10 +25,10 @@ test('publish copia src e grava version.json', () => {
   }
 });
 
-test('checkInSync aceita cópia fiel, mesmo com outro commit e outra data', () => {
+test('checkInSync aceita cópia fiel, mesmo com outra data', () => {
   const { base, srcDir, outDir } = sandbox();
   try {
-    publish({ srcDir, outDir, version: '9.9.9', commit: 'aaaaaaa', date: '2020-01-01' });
+    publish({ srcDir, outDir, version: '9.9.9', date: '2020-01-01' });
     assert.deepEqual(checkInSync({ srcDir, outDir, version: '9.9.9' }), { ok: true, problems: [] });
   } finally {
     rmSync(base, { recursive: true, force: true });
@@ -38,7 +38,7 @@ test('checkInSync aceita cópia fiel, mesmo com outro commit e outra data', () =
 test('checkInSync aponta arquivo desatualizado, faltando, sobrando e versão diferente', () => {
   const { base, srcDir, outDir } = sandbox();
   try {
-    publish({ srcDir, outDir, version: '9.9.9', commit: 'x', date: 'y' });
+    publish({ srcDir, outDir, version: '9.9.9', date: 'y' });
     writeFileSync(join(outDir, 'styles.css'), '/* mudou */');
     rmSync(join(outDir, 'main.js'));
     writeFileSync(join(outDir, 'extra.txt'), 'sobra');

@@ -429,10 +429,19 @@ video {
 
 /* ---------- VLibras ---------- */
 
-/* O VLibras é um widget fechado: ele desenha o botão num shadow DOM, fixo à direita, e não pode ser movido. */
+/* O VLibras é um widget fechado: ele desenha o botão e o painel do avatar num shadow DOM, fixos à direita, e não pode ser movido. */
 /* Quando ele carrega, reservamos espaço à direita para o botão não cobrir o texto. */
 .com-vlibras main {
   padding-inline-end: 3.5rem;
+}
+
+/* Com o painel do avatar aberto, a página mede a largura dele (--avatar-largura, em px) e reserva só o que falta além da folga que já existe de cada lado do conteúdo. */
+/* A conta é: largura do painel + 1,5rem de respiro - folga lateral, que é metade do que sobra da tela depois dos 80rem do conteúdo. */
+/* Em telas estreitas (abaixo de 48rem) a reserva fica só no botão, porque o painel não deixaria espaço útil para o texto. */
+@media (min-width: 48rem) {
+  .com-vlibras main {
+    padding-inline-end: max(3.5rem, calc(var(--avatar-largura, 0px) + 1.5rem - max(0px, (100vw - 80rem) / 2)));
+  }
 }
 
 /* ---------- Preferências do sistema ---------- */

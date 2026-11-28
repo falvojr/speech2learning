@@ -6,7 +6,6 @@
 //                                      publica em docs/player/v2/, o que troca o endereço oficial do player, e só deve ser feito depois do congelamento da versão.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -26,19 +25,20 @@ export function listFiles(dir, base = dir) {
 }
 
 /**
- * Copia srcDir para outDir e grava version.json.
+ * Copia srcDir para outDir e grava version.json, com a versão e a data da publicação.
+ * Não grava o commit: o version.json faz parte do commit que publica, então o hash disponível na hora seria sempre o do commit anterior.
  * Atenção: apaga o conteúdo anterior de outDir.
  */
-export function publish({ srcDir = defaultSrc, outDir, version, commit, date }) {
+export function publish({ srcDir = defaultSrc, outDir, version, date }) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   cpSync(srcDir, outDir, { recursive: true });
-  writeFileSync(join(outDir, 'version.json'), `${JSON.stringify({ version, commit, date }, null, 2)}\n`);
+  writeFileSync(join(outDir, 'version.json'), `${JSON.stringify({ version, date }, null, 2)}\n`);
 }
 
 /**
  * Confere se outDir é cópia fiel de srcDir.
- * O commit e a data do version.json não contam, porque mudam a cada publicação.
+ * A data do version.json não conta, porque muda a cada publicação.
  * @returns {{ ok: boolean, problems: string[] }}
  */
 export function checkInSync({ srcDir = defaultSrc, outDir, version }) {
@@ -57,14 +57,6 @@ export function checkInSync({ srcDir = defaultSrc, outDir, version }) {
   if (!existsSync(versionFile)) problems.push('Falta version.json na prévia.');
   else if (JSON.parse(readFileSync(versionFile, 'utf8')).version !== version) problems.push(`A versão da prévia é diferente de ${version}.`);
   return { ok: problems.length === 0, problems };
-}
-
-function currentCommit() {
-  try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: projectDir, encoding: 'utf8' }).trim();
-  } catch {
-    return 'desenvolvimento';
-  }
 }
 
 function main(args) {
@@ -88,7 +80,7 @@ function main(args) {
     process.exit(1);
   }
 
-  publish({ outDir, version, commit: currentCommit(), date: new Date().toISOString().slice(0, 10) });
+  publish({ outDir, version, date: new Date().toISOString().slice(0, 10) });
   console.log(`Publicado em ${outDir} (versão ${version}).`);
 }
 

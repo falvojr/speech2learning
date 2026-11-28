@@ -64,6 +64,10 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
   Isso usa container query em `rem`, que acompanha o tamanho do texto.
 - Todas as colunas de grade usam `minmax(0, 1fr)`, para o conteúdo quebrar linha em vez de estourar a tela.
 - Quando o VLibras carrega, a página reserva 3,5 rem à direita, porque o botão dele é fixo e não pode ser movido.
+- Com o painel do avatar aberto (300 px), a página mede a largura dele (`--avatar-largura`) e reserva só o que passar da folga lateral do conteúdo, em telas de 48rem ou mais.
+  Entre 800 e 1920 px, a folga entre o texto e o painel fica entre 40 e 48 px.
+- Botões, links e rótulos levam a classe `vlibras-links`, para o widget não interceptar o clique neles.
+  O texto dos trechos fica sem a classe de propósito, porque clicar nele pede a tradução ao avatar.
 
 ## Componentes
 

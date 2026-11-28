@@ -4,7 +4,7 @@ import { openLearningObject } from '../core/use-cases/open-learning-object.js';
 import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
-import { formatClock, gotoLabel } from '../adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -37,7 +37,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const root = document.documentElement;
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const prefs = loadPreferences(window);
-  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false };
+  // avatarWidth é a largura que o painel do avatar ocupa (0 se estiver fechado) e fica null enquanto não for possível observar o painel.
+  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, avatarWidth: null };
 
   // ---------- Avisos ----------
 
@@ -220,16 +221,19 @@ export function startPlayerPage({ document, window, repository, avatar, language
     window.requestAnimationFrame(watchPause);
   }
 
+  // A mensagem para o leitor de tela depende de o avatar estar disponível e de o painel estar aberto.
+  function signingMessage(requested) {
+    if (!requested) return 'Trecho selecionado, mas o VLibras não está disponível agora.';
+    if (state.avatarWidth === 0) return 'Trecho selecionado. Abra o VLibras, no botão à direita da tela, para ver em Libras.';
+    if (state.avatarWidth > 0) return 'Trecho enviado ao VLibras.';
+    return 'Trecho selecionado. Use o VLibras para ver em Libras.';
+  }
+
   function selectForSigning(index) {
-    // Valida o trecho. A seleção é feita no próprio parágrafo, que é o que o VLibras lê.
+    // Valida o trecho e entrega o parágrafo ao avatar, que seleciona o texto e pede a sinalização.
     prepareSegmentForSigning(state.opened.transcript, index);
     const paragraph = el.trechos.children[index].querySelector('.texto');
-    const range = document.createRange();
-    range.selectNodeContents(paragraph);
-    const selection = window.getSelection();
-    selection.removeAllRanges();
-    selection.addRange(range);
-    announce(avatar.isReady() ? 'Trecho selecionado. Use o VLibras para ver em Libras.' : 'Trecho selecionado, mas o VLibras não está disponível agora.');
+    announce(signingMessage(avatar.sign(paragraph)));
   }
 
   el.trechos.addEventListener('click', (event) => {
@@ -257,6 +261,12 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   // ---------- Avatar e versão ----------
 
+  // O painel do avatar também fica fixo à direita e cobre o texto, então a página reserva a largura que ele ocupa (veja --avatar-largura no CSS).
+  avatar.observePanel((width) => {
+    state.avatarWidth = width;
+    root.style.setProperty('--avatar-largura', `${width}px`);
+  });
+
   avatar.load().then(({ ready }) => {
     // O botão do VLibras fica fixo à direita da tela, então reservamos espaço para ele não cobrir o texto.
     if (ready) root.classList.add('com-vlibras');
@@ -267,8 +277,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
     .then((response) => (response.ok ? response.json() : null))
     .then((info) => {
       if (!info?.version) return;
-      const commit = info.commit && info.commit !== 'desenvolvimento' ? ` (${info.commit})` : '';
-      el.versao.textContent = `versão ${info.version}${commit}`;
+      const date = formatDate(info.date);
+      el.versao.textContent = `versão ${info.version}${date ? `, publicada em ${date}` : ''}`;
     })
     .catch(() => {});
 

@@ -1,0 +1,198 @@
+/* Player acessível v2.1. Sem dependências e sem fontes externas. */
+
+:root {
+  --fundo: #ffffff;
+  --fundo-suave: #f4f6f8;
+  --texto: #1a1f24;
+  --suave: #44505c;
+  --realce: #0b57a4;
+  --realce-fundo: #e5f0fb;
+  --borda: #b9c3cd;
+  --foco: #0b57a4;
+  --aviso-fundo: #fff4d6;
+  --raio: 0.5rem;
+  color-scheme: light;
+}
+
+:root[data-contraste="alto"] {
+  --fundo: #000000;
+  --fundo-suave: #000000;
+  --texto: #ffffff;
+  --suave: #ffffff;
+  --realce: #ffe600;
+  --realce-fundo: #1f1f00;
+  --borda: #ffffff;
+  --foco: #ffe600;
+  --aviso-fundo: #000000;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 0.75rem; }
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+.pular {
+  position: absolute;
+  left: -999px;
+  top: 0.5rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--fundo);
+  color: var(--realce);
+  border: 2px solid var(--realce);
+  border-radius: var(--raio);
+}
+.pular:focus { left: 0.5rem; }
+
+.so-leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.topo, main, .rodape {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 1rem;
+}
+.topo { padding-bottom: 0; }
+.topo p { color: var(--suave); margin: 0; }
+
+section { margin-bottom: 1.5rem; }
+
+/* Botões e campos */
+button {
+  font: inherit;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  color: var(--realce);
+  background: var(--fundo);
+  border: 2px solid var(--realce);
+  border-radius: var(--raio);
+  cursor: pointer;
+}
+button:hover { background: var(--realce-fundo); }
+button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+input[type="checkbox"] {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--realce);
+}
+
+/* Ajustes de leitura */
+.ajustes {
+  padding: 0.75rem 1rem;
+  background: var(--fundo-suave);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.ajustes h2 { font-size: 1rem; }
+.ajustes-lista { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; }
+.tamanho { display: inline-flex; align-items: center; gap: 0.5rem; }
+.tamanho output { min-width: 3.5ch; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Lista de vídeos */
+.lista-videos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.lista-videos button[aria-current="true"] {
+  background: var(--realce);
+  color: var(--fundo);
+}
+
+/* Vídeo e transcrição */
+.palco { display: grid; gap: 2rem; }
+video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  border-radius: var(--raio);
+}
+.descricao { color: var(--suave); margin-top: 0.75rem; max-width: 70ch; }
+
+.como-usar {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+}
+.como-usar ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
+.como-usar li { margin-bottom: 0.4rem; max-width: 70ch; }
+
+.estado { color: var(--suave); }
+
+.trechos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.trecho {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas: "hora texto" "hora sinalizar";
+  gap: 0.25rem 0.75rem;
+  align-items: start;
+  padding: 0.75rem;
+  border: 1px solid var(--borda);
+  border-left-width: 0.35rem;
+  border-radius: var(--raio);
+  background: var(--fundo);
+}
+.trecho[aria-current="true"] {
+  background: var(--realce-fundo);
+  border-color: var(--realce);
+}
+.trecho .ir { grid-area: hora; font-variant-numeric: tabular-nums; }
+.trecho .texto { grid-area: texto; margin: 0; max-width: 70ch; }
+.trecho .sinalizar { grid-area: sinalizar; justify-self: start; }
+
+/* Avisos */
+.aviso {
+  padding: 0.75rem 1rem;
+  background: var(--aviso-fundo);
+  border: 2px solid var(--borda);
+  border-radius: var(--raio);
+}
+
+.rodape { color: var(--suave); border-top: 1px solid var(--borda); margin-top: 1rem; }
+
+/* Telas largas: vídeo fixo ao lado da transcrição. Em telas estreitas ou com zoom, empilha. */
+@media (min-width: 60rem) {
+  .palco { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .video-fixo { position: sticky; top: 1rem; }
+}
+
+/* O VLibras é um widget fechado: desenha o botão num shadow DOM, fixo à direita, e não pode ser
+   movido. Quando ele carrega, reservamos espaço à direita para o botão não cobrir o texto. */
+.com-vlibras main { padding-inline-end: 3.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+@media (forced-colors: active) {
+  .trecho[aria-current="true"] { outline: 3px solid Highlight; }
+}

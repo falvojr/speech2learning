@@ -1,15 +1,14 @@
-# Player Acessível com Suporte a Avatares de Línguas de Sinais
+# Player Acessível com Suporte a Avatares de Línguas de Sinais (v1)
 
-Este projeto integra a segunda instância da **_Arquitetura Speech2Learning_**, desenvolvida em parceria com os alunos de iniciação científica [@driicarvalho7](https://github.com/driicarvalho7) e [@motoki-yo](https://github.com/motoki-yo). Neste cenário, realizamos uma nova Prova de Conceito (PoC), também em colaboração com a EdTech DIO, com o objetivo de promover a acessibilidade em LIBRAS para seus conteúdos educacionais.
+Este projeto integra a segunda instância da **_Arquitetura Speech2Learning_**, desenvolvida em parceria com os alunos de iniciação científica [@driicarvalho7](https://github.com/driicarvalho7) (Adriano Carvalho) e [@motoki-yo](https://github.com/motoki-yo) (Melissa Motoki). Neste cenário, realizamos uma Prova de Conceito (PoC), também em colaboração com a EdTech DIO, com o objetivo de promover a acessibilidade em Libras para os conteúdos educacionais dela.
 
 ## Prova de Conceito (PoC)
 
-Construímos um player de vídeo com design acessível, especialmente projetado para atender às necessidades de usuários surdos ou com deficiência auditiva. Para tornar o conteúdo educacional mais inclusivo e acessível, implementamos a integração com avatares de língua de sinais. A singularidade desta abordagem reside no uso de texto para animar os avatares, uma diretriz central da **_Arquitetura Speech2Learning_** que enfatiza o uso de Speech-To-Text (STT) como ferramenta essencial para aprimorar a acessibilidade em Objetos de Aprendizagem (OAs).
+Construímos um player de vídeo com design acessível, pensado para as necessidades de usuários surdos ou com deficiência auditiva. Para tornar o conteúdo mais inclusivo, implementamos a integração com avatares de língua de sinais. A singularidade da abordagem está em usar o texto para animar os avatares, uma diretriz central da **_Arquitetura Speech2Learning_**, que enfatiza o uso de Speech-To-Text (STT) como ferramenta essencial para aprimorar a acessibilidade de Objetos de Aprendizagem (OAs).
 
-Esta PoC representa um marco fundamental para a **_Speech2Learning_**, pois estabelece as bases para futuros experimentos. Com ela, almejamos explorar a receptividade da comunidade surda em relação ao nosso player de vídeo, identificando pontos de melhoria e assegurando o alinhamento da solução com as necessidades do público.
+Esta PoC é um marco para a **_Speech2Learning_**, porque estabelece as bases para experimentos futuros. Com ela, buscamos explorar a receptividade da comunidade surda ao nosso player, identificar pontos de melhoria e garantir que a solução esteja alinhada às necessidades do público.
 
-Mais do que um avanço tecnológico, este projeto é um compromisso com a quebra de barreiras, a promoção da inclusão e a democratização do acesso à educação, independentemente das habilidades auditivas dos indivíduos. A participação dos alunos de iniciação científica [@driicarvalho7](https://github.com/driicarvalho7) e [@motoki-yo](https://github.com/motoki-yo) tem sido imprescindível, trazendo perspectivas únicas e enriquecedoras para o desenvolvimento do projeto.
-
+Mais do que um avanço tecnológico, o projeto é um compromisso com a quebra de barreiras, a inclusão e a democratização do acesso à educação, independentemente das habilidades auditivas das pessoas. A participação dos alunos de iniciação científica foi imprescindível para o desenvolvimento.
 
 ```mermaid
 sequenceDiagram
@@ -45,17 +44,34 @@ sequenceDiagram
     deactivate PlayerDeVideo
 ```
 
-## Experimento
+## Avaliação
 
-### Fase 1: Experimento Piloto
+Na tese, o player foi avaliado em um estudo de caso: um teste funcional com dois intérpretes de Libras, que deram feedback qualitativo e quantitativo. A integração com os avatares se mostrou tecnicamente viável, mas trouxe desafios ligados à complexidade cultural e linguística da Libras. As entrevistas foram reanalisadas com análise temática qualitativa no artigo do FIE 2026 (veja [PUBLICATIONS.md](../../PUBLICATIONS.md)).
 
-Nesta fase preliminar, buscamos estabelecer a viabilidade do experimento, avaliando as preferências da comunidade surda entre os avatares VLibras e Hand Talks, e identificando oportunidades de melhoria no design acessível do player [(Wohlin et al., 2012)](#referencias). Seguindo um design de within-subjects, cada participante interagiu com ambos os avatares, proporcionando feedback valioso para a otimização do experimento principal [(Juristo & Moreno, 2011)](#referencias).
+A avaliação direta com pessoas surdas continua como trabalho futuro.
 
-### Fase 2: Experimento Principal
+## Desenho experimental previsto na PoC
 
-O foco principal desta fase é avaliar a eficácia, eficiência e satisfação do usuário ao interagir com o Player de Vídeo enriquecido com features acessíveis, empregando um design between-subjects para uma análise comparativa robusta [(Wohlin et al., 2012; Juristo & Moreno, 2011)](#referencias). Através de um procedimento estruturado e análises qualitativas e quantitativas, buscamos responder às questões de pesquisa estabelecidas e garantir que o player atenda às necessidades da comunidade surda em termos de design acessível e satisfação do usuário [(Kitchenham & Pfleeger, 2001)](#referencias).
+Nesta fase da PoC, o plano previa dois experimentos com a comunidade surda. Eles ficam registrados aqui como o desenho original. O que foi relatado na tese é o estudo de caso com intérpretes, descrito acima.
+
+### Fase 1: experimento piloto
+
+Fase preliminar para estabelecer a viabilidade do experimento, avaliando as preferências da comunidade surda entre os avatares VLibras e Hand Talk e identificando oportunidades de melhoria no design acessível do player [(Wohlin et al., 2012)](#referências). O desenho era within-subjects: cada participante interagiria com os dois avatares [(Juristo & Moreno, 2011)](#referências).
+
+### Fase 2: experimento principal
+
+Fase para avaliar a eficácia, a eficiência e a satisfação do usuário com o player enriquecido com recursos acessíveis, em um desenho between-subjects, com análises qualitativas e quantitativas [(Wohlin et al., 2012; Juristo & Moreno, 2011; Kitchenham & Pfleeger, 2001)](#referências).
 
 ### Referências
+
 - Wohlin, C., Runeson, P., Höst, M., Ohlsson, M. C., Regnell, B., & Wesslén, A. (2012). Experimentation in Software Engineering. Springer.
 - Juristo, N., & Moreno, A. M. (2011). Basics of Software Engineering Experimentation. Springer.
 - Kitchenham, B. A., & Pfleeger, S. L. (2001). Principles of survey research: Part 1: Turning lemons into lemonade. ACM SIGSOFT Software Engineering Notes, 26(6), 16-18.
+
+## Arquivos
+
+| Arquivo | O que é |
+| --- | --- |
+| [1-poc-accessible-video-player](1-poc-accessible-video-player/) | Código-fonte do player (o publicado está em `docs/player/v1`) |
+| [files/ic_pibic_adriano.pdf](files/ic_pibic_adriano.pdf) | Proposta de IC no programa PIBIC |
+| [files/ic_pub_adriano.pdf](files/ic_pub_adriano.pdf) | Proposta de IC no programa PUB |

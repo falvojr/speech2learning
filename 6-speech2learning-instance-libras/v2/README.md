@@ -22,7 +22,7 @@ O código foi publicado em dois repositórios, o cliente (React, Vite e Tailwind
 - `speech2learn-client`
 - `speech2learn-api`
 
-Por enquanto, as duas cópias são privadas.
+Por enquanto, as duas cópias são privadas. O código da v2.0 não é reaproveitado na [v2.1](../v2.1/): ele fica preservado como parte da história da Speech2Learning.
 
 ## Como é publicado
 

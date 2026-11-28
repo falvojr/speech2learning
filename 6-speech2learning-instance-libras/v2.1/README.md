@@ -6,7 +6,7 @@ Nova implementação do player, feita neste repositório. O objetivo é ter a ve
 
 ## O ponto de partida
 
-A [v2.0](../v2/) é a base: ela já mostra a transcrição como texto navegável, deixa o avatar de Libras sob demanda e traz controles de acessibilidade. A v2.1 refaz essa base seguindo as camadas da arquitetura e roda como um site estático.
+A [v2.0](../v2/) é a referência: ela já mostra a transcrição como texto navegável, deixa o avatar de Libras sob demanda e traz controles de acessibilidade. A v2.1 é escrita do zero, seguindo as camadas da arquitetura, sem reaproveitar o código da v2.0, e roda como um site estático. O código da v2.0 fica preservado como parte da história do projeto.
 
 ## Como a v2.1 segue a arquitetura
 

@@ -6,7 +6,8 @@ Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de 
 
 | # | Decisão | Motivo |
 | --- | --- | --- |
-| 1 | Caminho híbrido: a v2.0 fica congelada e citada, e a v2.1 é nova, neste repositório | A v2.0 precisa continuar disponível como plano B, e a v2.1 precisa seguir a arquitetura sem herdar código que não foi pensado para ela |
+| 1 | Caminho híbrido: a v2.0 fica congelada e preservada como história, e a v2.1 é nova, escrita do zero neste repositório | A v2.0 continua disponível como plano B e como registro da história da Speech2Learning, e a v2.1 precisa seguir a arquitetura sem herdar código que não foi pensado para ela |
+| 1a | A v2.1 não reaproveita o código da v2.0 | O que se leva da v2.0 são os requisitos e o que as avaliações mostraram, não o código |
 | 2 | Cópias espelho independentes dos repositórios do Felipe, em vez de fork | Forks de repositório privado são apagados se o original for apagado ou o acesso for removido |
 | 3 | A API REST fica fora das entrevistas (modo laboratório, se sobrar tempo) | Evita custo e uma API pública com chave da OpenAI |
 | 4 | O player lê o contrato `mockV2.json` e o VLibras sob demanda continua como no v1 | O contrato já existe e já é usado. O avatar fica sob demanda por limitação do widget (sem API e sem poder mover o elemento) |
@@ -25,5 +26,5 @@ Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de 
 
 - Data do congelamento (depende da data da primeira entrevista).
 - Quais vídeos de uso livre vão para a galeria.
-- Autorização escrita de Felipe e licença das cópias do código dele antes de torná-las públicas.
+- Se as cópias da v2.0 forem abertas ao público como arquivo histórico, o Felipe precisa autorizar e a licença precisa ser registrada. Enquanto isso, ficam privadas.
 - Como o conteúdo revisado (metadados v1) será versionado e citado.

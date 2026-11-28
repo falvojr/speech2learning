@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, gotoLabel, isoDuration, spokenTime } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, spokenTime } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -30,6 +30,13 @@ test('isoDuration segue o formato ISO 8601', () => {
   assert.equal(isoDuration(65), 'PT1M5S');
   assert.equal(isoDuration(3600), 'PT1H');
   assert.equal(isoDuration(3723), 'PT1H2M3S');
+});
+
+test('formatDate escreve a data no formato do Brasil e ignora o que não for data ISO', () => {
+  assert.equal(formatDate('2026-11-28'), '28/11/2026');
+  assert.equal(formatDate('2026-1-5'), '');
+  assert.equal(formatDate('hoje'), '');
+  assert.equal(formatDate(undefined), '');
 });
 
 test('gotoLabel traz o horário escrito e por extenso', () => {

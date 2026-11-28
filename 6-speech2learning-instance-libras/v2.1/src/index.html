@@ -10,8 +10,9 @@
   <script type="module" src="main.js"></script>
 </head>
 <body>
-  <a class="pular" href="#video">Pular para o vídeo</a>
-  <a class="pular" href="#transcricao">Pular para a transcrição</a>
+  <!-- A classe vlibras-links impede o widget do VLibras de interceptar o clique nos nossos controles (veja VLIBRAS_IGNORE_CLASS no gateway). -->
+  <a class="pular vlibras-links" href="#video">Pular para o vídeo</a>
+  <a class="pular vlibras-links" href="#transcricao">Pular para a transcrição</a>
 
   <header class="topo">
     <h1>Player acessível</h1>
@@ -27,14 +28,14 @@
       <div class="ajustes-lista">
         <div class="tamanho" role="group" aria-labelledby="tamanho-rotulo">
           <span id="tamanho-rotulo">Tamanho do texto</span>
-          <button type="button" id="texto-menos" aria-label="Diminuir o texto">A−</button>
+          <button type="button" class="vlibras-links" id="texto-menos" aria-label="Diminuir o texto">A−</button>
           <output id="texto-valor">100%</output>
-          <button type="button" id="texto-mais" aria-label="Aumentar o texto">A+</button>
+          <button type="button" class="vlibras-links" id="texto-mais" aria-label="Aumentar o texto">A+</button>
         </div>
-        <label><input type="checkbox" id="alto-contraste"> Alto contraste</label>
-        <label><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
-        <label><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
-        <label><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
+        <label class="vlibras-links"><input type="checkbox" id="alto-contraste"> Alto contraste</label>
+        <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
+        <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
+        <label class="vlibras-links"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
       </div>
     </section>
 

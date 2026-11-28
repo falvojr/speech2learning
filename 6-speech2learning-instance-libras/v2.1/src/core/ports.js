@@ -18,8 +18,10 @@ export const SPEECH_TO_TEXT = ['transcribe'];
  * Avatar de Libras (extensão proposta, ver DECISIONS.md).
  * - load(): prepara o avatar e devolve { ready: boolean, reason?: string }.
  * - isReady(): informa se o avatar está disponível.
+ * - sign(target): pede ao avatar que sinalize o texto de target, que é o que o adaptador precisa para achar o texto na página. Devolve se o pedido foi enviado.
+ * - observePanel(onChange): avisa a largura que o avatar ocupa na tela (0 se estiver fechado) e devolve uma função que encerra a observação.
  */
-export const SIGN_AVATAR = ['load', 'isReady'];
+export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel'];
 
 /**
  * Garante, na hora de montar a aplicação, que a implementação cumpre a interface.

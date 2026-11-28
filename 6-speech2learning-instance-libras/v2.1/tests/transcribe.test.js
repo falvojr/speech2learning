@@ -4,7 +4,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseVtt } from '../src/adapters/vtt.js';
-import { transcribeVideo } from '../tools/transcribe.mjs';
+import { createGlossary } from '../src/core/use-cases/apply-glossary.js';
+import { chooseGlossaryFile, loadGlossary, summarizeChanges, transcribeVideo } from '../tools/transcribe.mjs';
 
 function sandbox() {
   const base = mkdtempSync(join(tmpdir(), 'v21-transcribe-'));
@@ -32,6 +33,61 @@ test('transcribeVideo grava a legenda v0 em videos/<id>/subtitle/<idioma>.vtt', 
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
+});
+
+test('transcribeVideo aplica o glossário antes de gravar a legenda e devolve as correções', async () => {
+  const { base, input, apiDir } = sandbox();
+  try {
+    const speechToText = engine([{ start: 0, end: 3, text: 'Oi, eu sou o V. Newton.' }, { start: 3, end: 6, text: 'Tudo bem?' }]);
+    const glossary = createGlossary({ corrigir: { Venilton: ['V. Newton'] } });
+    const { target, transcript, changes } = await transcribeVideo({ input, id: 'aula-1', speechToText, glossary, apiDir });
+
+    assert.equal(transcript.version, 'v0', 'continua sendo a transcrição automática');
+    assert.deepEqual(changes, [{ index: 0, wrong: 'V. Newton', correct: 'Venilton' }]);
+    assert.deepEqual(parseVtt(readFileSync(target, 'utf8')).map((cue) => cue.text), ['Oi, eu sou o Venilton.', 'Tudo bem?']);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('loadGlossary lê o arquivo, mesmo com BOM, e explica o que está errado', () => {
+  const { base } = sandbox();
+  try {
+    const good = join(base, 'glossario.json');
+    writeFileSync(good, '﻿{ "corrigir": { "Venilton": ["V. Newton"] } }');
+    assert.equal(loadGlossary(good).length, 1);
+
+    const broken = join(base, 'quebrado.json');
+    writeFileSync(broken, '{ isto não é json');
+    assert.throws(() => loadGlossary(broken), /Não consegui ler o glossário/);
+    assert.throws(() => loadGlossary(join(base, 'nao-existe.json')), /Não consegui ler o glossário/);
+
+    const wrongShape = join(base, 'formato.json');
+    writeFileSync(wrongShape, '{ "corrigir": { "A": "B" } }');
+    assert.throws(() => loadGlossary(wrongShape), { code: 'GLOSSARIO_INVALIDO' });
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('chooseGlossaryFile usa o pedido, depois o do projeto, e respeita --no-glossary', () => {
+  const { base } = sandbox();
+  try {
+    const project = join(base, 'projeto.json');
+    writeFileSync(project, '{}');
+    assert.equal(chooseGlossaryFile({}, project), project);
+    assert.equal(chooseGlossaryFile({ glossary: 'outro.json' }, project), join(process.cwd(), 'outro.json'));
+    assert.equal(chooseGlossaryFile({ 'no-glossary': true, glossary: 'outro.json' }, project), null);
+    assert.equal(chooseGlossaryFile({}, join(base, 'nao-existe.json')), null);
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
+});
+
+test('summarizeChanges junta as correções repetidas', () => {
+  const changes = [{ wrong: 'V. Newton', correct: 'Venilton' }, { wrong: 'V. Newton', correct: 'Venilton' }, { wrong: 'Vê Libras', correct: 'VLibras' }, { wrong: 'V. Newton', correct: 'Venilton' }];
+  assert.deepEqual(summarizeChanges(changes), ['V. Newton → Venilton (3)', 'Vê Libras → VLibras']);
+  assert.deepEqual(summarizeChanges([]), []);
 });
 
 test('transcribeVideo não sobrescreve uma legenda existente sem --force', async () => {

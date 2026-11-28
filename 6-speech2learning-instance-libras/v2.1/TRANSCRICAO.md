@@ -115,8 +115,10 @@ Não verificado:
 - A qualidade em outros vídeos, com áudio ruidoso ou com outras vozes, e o tempo em outros computadores.
 - Se o `gpt-transcribe` devolve tempos de alguma forma que a documentação não descreve. Só um teste com chave de API responderia.
 
-Consequência prática: nomes próprios e siglas saem errados com alguma frequência, como "Venilton" e "VLibras" tendem a sair.
-A revisão (v1) corrige, e um glossário de correções aplicado na geração do v0 reduziria o trabalho.
+Consequência prática: nomes próprios e siglas saem errados com alguma frequência (o nome do autor saiu como "V. Newton").
+Por isso o gateway aplica um glossário de correções (`content/glossario-transcricao.json`) antes de gravar a legenda.
+Aplicado à transcrição real, ele corrigiu os três "V. Newton" e deixou os tempos como estavam.
+A revisão (v1) continua necessária, porque o glossário só cobre os erros já conhecidos, e as variantes de VLibras e de Speech2Learning ainda não foram vistas numa transcrição real.
 
 ## Quando reavaliar
 

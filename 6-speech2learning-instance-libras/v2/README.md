@@ -17,12 +17,12 @@ O VLibras é um widget fechado do governo federal: não há API para comandar a 
 
 ## Onde está o código
 
-O código foi publicado em dois repositórios, o cliente (React, Vite e Tailwind) e a API de transcrição (Node e Express). Cópias independentes, com o histórico completo, estão na conta do autor deste repositório, marcadas com a tag `v2.0`:
+O código foi publicado em dois repositórios, o cliente (React, Vite e Tailwind) e a API de transcrição (Node e Express). Cópias independentes, com o histórico completo, arquivadas (somente leitura) e marcadas com a tag `v2.0`, estão na conta do autor deste repositório:
 
 - `speech2learn-client`
 - `speech2learn-api`
 
-Por enquanto, as duas cópias são privadas. O código da v2.0 não é reaproveitado na [v2.1](../v2.1/): ele fica preservado como parte da história da Speech2Learning.
+Por enquanto, as duas cópias são privadas. A v2.0 é a base conceitual da [v2.1](../v2.1/), que muda a base tecnológica, e o código dela fica arquivado como parte da história da Speech2Learning. A cronologia está em [HISTORICO.md](HISTORICO.md).
 
 ## Como é publicado
 

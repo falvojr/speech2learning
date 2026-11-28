@@ -17,10 +17,10 @@ Em um desenho, as setas mostram quem depende de quem:
 
 ```mermaid
 flowchart TB
-  infra["Infraestrutura<br/>web, interface, bancos de dados, integrações"]
+  infra["Infraestrutura<br/>web, interface, bancos de dados"]
   adap["Adaptadores<br/>controllers, presenters, gateways"]
   app["Aplicação<br/>casos de uso"]
-  ent["Entidades<br/>OA, OA audíveis, metadados, interfaces dos gateways"]
+  ent["Entidades<br/>OA, metadados, interfaces dos gateways"]
   infra -->|depende de| adap
   adap -->|depende de| app
   app -->|depende de| ent

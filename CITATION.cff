@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "Se você usar este material, cite a tese e este repositório."
+title: "Speech2Learning: arquitetura de software baseada em reconhecimento de fala, instâncias e players"
+type: software
+authors:
+  - family-names: "Falvo Júnior"
+    given-names: "Venilton"
+repository-code: "https://github.com/falvojr/speech2learning"
+license: CC-BY-4.0
+keywords:
+  - acessibilidade digital
+  - reconhecimento automático de fala
+  - arquitetura de software
+  - objetos de aprendizagem
+  - Libras
+preferred-citation:
+  type: thesis
+  authors:
+    - family-names: "Falvo Júnior"
+      given-names: "Venilton"
+  title: "Speech2Learning: Uma Arquitetura de Software Baseada em Reconhecimento de Fala para Promover a Acessibilidade de Objetos de Aprendizagem"
+  thesis-type: "Tese (Doutorado)"
+  institution:
+    name: "Instituto de Ciências Matemáticas e de Computação, Universidade de São Paulo"
+    city: "São Carlos"
+    country: BR
+  year: 2024
+  doi: "10.11606/T.55.2024.tde-15012025-095523"

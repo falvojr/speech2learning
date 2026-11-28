@@ -28,19 +28,19 @@ O Whisper roda uma vez, na preparação do conteúdo. Uma pessoa revisa o texto 
 
 ```mermaid
 flowchart LR
-  subgraph prep["Preparação do conteúdo (uma vez)"]
-    direction LR
+  subgraph prep["1. Preparação (uma vez)"]
+    direction TB
     V["Vídeo de uso livre"] --> W["Whisper gera o texto (v0)"]
     W --> R["Pessoa revisa o texto (v1)"]
-    R --> F["Repositório: vídeo, contrato JSON e legenda VTT"]
+    R --> F["Repositório guarda vídeo, JSON e VTT"]
   end
-  subgraph uso["Uso (sem servidor)"]
-    direction LR
+  subgraph uso["2. Uso (sem servidor)"]
+    direction TB
     P["Pessoa abre o player no GitHub Pages"] --> L["Player lê os arquivos"]
-    L --> T["Texto navegável com marcação de tempo"]
-    T -->|"pessoa seleciona um trecho"| A["VLibras sinaliza"]
+    L --> T["Texto navegável com tempo"]
+    T --> A["VLibras sinaliza o trecho escolhido"]
   end
-  F --> L
+  prep -->|"arquivos prontos"| uso
 ```
 
 ## Hospedagem

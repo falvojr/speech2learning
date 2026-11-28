@@ -36,11 +36,13 @@ Atualize quando algo mudar.
 | 22 | A página avisa, em "Como usar", que uma VPN ou um proxy pode bloquear a tradução do VLibras, e o README traz uma lista para conferir antes de uma sessão | Com uma VPN ligada, a chamada de tradução falhou por CORS e o avatar só soletrou. Sem a VPN, a mesma página passou a sinalizar. A página não consegue corrigir isso, mas pode ajudar quem participa a descobrir o motivo |
 | 23 | A transcrição automática (v0) dos vídeos é feita no computador, com o faster-whisper e o modelo `large-v3-turbo`, por um gateway que cumpre a interface de reconhecimento de fala (`tools/speech-to-text/` e `npm run transcribe`) | Em 28/11/2026 a documentação da OpenAI marca o `whisper-1` e os modelos `gpt-4o-transcribe` como descontinuados, com desligamento em 26/02/2027, e recomenda o `gpt-transcribe`, que não documenta tempos por trecho. O player precisa de trechos com tempo. O Whisper aberto devolve os tempos, não depende de chave nem de prazo de API e não envia áudio a ninguém. As fontes e os benchmarks estão em [TRANSCRICAO.md](TRANSCRICAO.md) |
 | 24 | O gateway não usa `initial_prompt` nem `hotwords`, e a legenda existente nunca é sobrescrita sem `--force` | Com esses parâmetros, o `large-v3-turbo` entrou em loop e pulou trechos em outro pipeline de transcrição. Os nomes errados se corrigem na revisão (v1), e a legenda existente pode ter a revisão de uma pessoa |
+| 25 | O gateway aplica um glossário de correções (`content/glossario-transcricao.json`, no formato do glossário da skill de transcrição) antes de gravar a legenda v0, por um caso de uso do núcleo (`applyGlossary`) | No teste real, o nome do autor saiu como "V. Newton" nas três vezes. Trocar os erros conhecidos de nomes na geração reduz o trabalho da revisão, sem usar `initial_prompt` nem `hotwords`, que causaram loop. A legenda continua sendo a v0, com os tempos intactos, e a revisão de uma pessoa continua necessária |
 ## Em aberto
 
 - **A qualidade da transcrição automática.**
   O gateway foi testado com o vídeo de exemplo: 3 min de áudio em cerca de 1 min, com texto quase igual ao da legenda que já existia.
-  O nome do autor saiu como "V. Newton", então vale um glossário de correções na geração do v0, e falta rodar com o vídeo final.
+  O nome do autor saiu como "V. Newton", e o glossário de correções (decisão 25) resolve esse caso.
+  Falta rodar com o vídeo final e ver quais outros erros aparecem, para acrescentá-los ao glossário.
 - **A tradução do VLibras em outros navegadores.**
   Ela funcionou no Chrome e no navegador embutido do app (Chromium), sem VPN.
   Falta ver no Firefox, no Safari e em um celular de verdade antes da Fase 3.

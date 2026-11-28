@@ -23,7 +23,7 @@ A v2.0 segue preservada na [história do projeto](../v2/HISTORICO.md).
 | --- | --- | --- |
 | Entidades | Objeto de aprendizagem audível (o vídeo), seus metadados versionados (v0 gerado pela máquina, v1 revisado por uma pessoa) e a transcrição, com seus trechos | `src/core/entities.js` |
 | Interfaces dos gateways | Reconhecimento de fala, repositório de vídeos e avatar de Libras (esta última é uma extensão proposta) | `src/core/ports.js` |
-| Casos de uso | Listar e abrir vídeos, achar o trecho atual, ir a um trecho, preparar um trecho para a sinalização, criar a transcrição e revisá-la | `src/core/use-cases/` |
+| Casos de uso | Listar e abrir vídeos, achar o trecho atual, ir a um trecho, preparar um trecho para a sinalização, criar a transcrição, aplicar o glossário de correções e revisá-la | `src/core/use-cases/` |
 | Adaptadores | Repositório de arquivos estáticos, leitor de VTT, gateway do VLibras e presenters (por exemplo, o horário por extenso para leitores de tela). O gateway do Whisper roda só na preparação do conteúdo e fica em `tools/speech-to-text/`. O repositório REST (modo laboratório) ainda não existe | `src/adapters/` |
 | Infraestrutura | Interface web (`src/index.html`, `src/styles.css`, `src/ui/`), GitHub Pages e o widget do VLibras | `src/` |
 
@@ -93,7 +93,14 @@ Em CPU, o vídeo de exemplo (3 min e 6 s) levou cerca de 1 min num notebook com 
 
 Ele não sobrescreve uma legenda que já existe, porque ela pode ter a revisão de uma pessoa.
 Use `--force` só quando quiser refazer do zero.
-Os nomes que o modelo errar (como "VLibras" e "Speech2Learning") se corrigem na revisão: não usamos `initial_prompt` nem `hotwords`, porque no `large-v3-turbo` eles causaram loop e trechos pulados em outro pipeline.
+Antes de gravar a legenda, o comando troca os erros conhecidos de nomes pelos de `content/glossario-transcricao.json` (por exemplo, "V. Newton" por "Venilton") e mostra quantas correções fez.
+O formato é o mesmo do glossário da skill de transcrição: as seções `corrigir` e `corrigir_no_meio_da_frase`, com a forma certa como chave e a lista de erros como valor.
+Cada erro vale como palavra inteira e com maiúsculas e minúsculas exatas, e a legenda continua sendo a v0, com os tempos como estão.
+Use `--glossary outro.json` para outro arquivo, ou `--no-glossary` para não corrigir nada.
+Quando aparecer um erro novo, acrescente-o ao glossário.
+
+A revisão de uma pessoa continua necessária, porque o glossário só cobre os erros já conhecidos.
+Não usamos `initial_prompt` nem `hotwords` para evitar esses erros, porque no `large-v3-turbo` eles causaram loop e trechos pulados em outro pipeline.
 
 ## Como rodar, testar e publicar
 

@@ -1,0 +1,16 @@
+{
+  "_sobre": [
+    "Erros que o Whisper comete com os nomes do projeto e a forma certa.",
+    "A transcrição automática (v0) troca sozinha, palavra inteira e com maiúsculas e minúsculas exatas, e a revisão (v1) continua sendo necessária.",
+    "O formato é o mesmo do glossário da skill de transcrição.",
+    "Em corrigir_no_meio_da_frase ficam os erros que, no começo de uma frase, podem ser uma palavra comum.",
+    "Foram vistos numa transcrição real: V. Newton, Benilton e Vinilton.",
+    "As variantes de VLibras e de Speech2Learning são prováveis, mas ainda não foram vistas."
+  ],
+  "corrigir": {
+    "Venilton": ["V. Newton", "Benilton", "Vinilton"],
+    "VLibras": ["V Libras", "Vê Libras", "Vi Libras"],
+    "Speech2Learning": ["Speech to Learning", "Speech 2 Learning", "Speech2 Learning"]
+  },
+  "corrigir_no_meio_da_frase": {}
+}

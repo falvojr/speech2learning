@@ -32,7 +32,7 @@ Primeiro, que você explore o player do seu jeito e vá comentando em voz alta o
 Depois, que você veja a sinalização do avatar em um trecho e conte se ela faz sentido para você.
 Por fim, vamos conversar sobre para quem este player funciona bem e para quem ele ainda deixa a desejar.
 
-**Os sistemas de reconhecimento de fala conseguem transcrever uma aula inteira, e essa transcrição alimenta a legenda e o avatar de Libras.**
+**Os sistemas de reconhecimento de fala conseguem transcrever uma aula inteira, e a transcrição é usada para criar a legenda e o avatar de Libras.**
 Nos nossos estudos, comparamos vários serviços de reconhecimento de fala, e um deles foi o mais preciso.
 Quanto melhor o texto, melhores as chances de o conteúdo chegar com qualidade a quem precisa.
 
@@ -47,17 +47,31 @@ Obrigado, e vamos lá!
 Estas notas não são para ler no vídeo.
 
 - A frase em negrito é o trecho de referência da Fase 3, igual para todas as pessoas, para as notas de coerência do VLibras serem comparáveis.
-  Ela tem termos técnicos ("reconhecimento de fala") e uma figura ("alimenta"), então é um teste honesto para o avatar.
+  Ela tem termos técnicos ("reconhecimento de fala", "transcrição", "legenda", "avatar"), uma construção passiva e duas orações ligadas por "e", que é o tipo de frase de uma aula.
   A escolha final é da equipe.
   Para ela virar um trecho próprio na transcrição, faça uma pausa de meio segundo antes e depois dela na gravação.
+- A frase foi escolhida olhando a tradução do VLibras em 28/11/2026.
+  A glosa que o tradutor devolveu foi `SISTEMA RECONHECER FALA CONSEGUIR TRANSCREVER AULA INTEIRO TRANSCRIÇÃO USAR CRIAR&FUNDAR LEGENDA AVATAR LIBRAS`, e todas as palavras têm sinal no dicionário do widget.
+  O `CRIAR&FUNDAR` é um marcador de sentido do próprio tradutor, e pode render um comentário de quem conhece a Libras.
+  Duas versões anteriores foram descartadas: com "essa transcrição alimenta a legenda", o tradutor usa o verbo literal ALIMENTAR, e com "serve de base", ele escolhe o sentido de informática (SERVIDOR), que é errado.
+  O resultado depende do serviço e pode mudar, então confira a glosa de novo antes das entrevistas.
+- Algumas palavras do vídeo o avatar tende a soletrar, porque não têm sinal: o nome do Venilton, "podcasts" e "Speech2Learning".
+  Isso é esperado e não é um erro do avatar.
+  Se a pessoa escolher um desses trechos na Fase 3, vale lembrar disso ao interpretar a nota.
 - O vídeo não substitui a autorização de gravação nem a confirmação verbal do TCLE, que continuam na Fase 1 do protocolo.
   Também não envie o link do player antes da chamada: o protocolo manda enviá-lo na Fase 2, para a pessoa explorar como se fosse a primeira vez.
 - O quarto parágrafo ("Ele funciona assim") explica como usar o player, o que ajuda todo mundo a começar do mesmo ponto.
   O custo é que a observação da Fase 2, se a pessoa descobre sozinha os dois recursos centrais, fica prejudicada para quem ouvir esse trecho antes de explorar.
   A página tem uma caixa "Como usar" que faz o mesmo.
-  Se a equipe preferir observar a descoberta, tire o parágrafo e a caixa.
+  Decisão registrada em 28/11/2026: o parágrafo e a caixa ficam, porque o texto foi pensado para ser didático e as instruções visíveis fazem parte do design universal do player.
+  Na Fase 2, em vez de anotar se a pessoa descobriu os recursos sozinha, anote como ela os encontrou: pela instrução (vídeo ou caixa) ou por conta própria.
+  Se a equipe preferir observar a descoberta pura, tire o parágrafo e a caixa, e regrave só essa parte.
+- Antes de cada entrevista com o avatar, combine com quem vai participar de desligar a VPN e o proxy.
+  Com uma VPN ligada, o serviço de tradução do VLibras falhou e o avatar só soletrou as palavras.
+  A lista "Antes de uma sessão com o avatar", no README do player, traz o passo a passo.
 - O texto não apresenta resultados das entrevistas (ainda não há dados) nem as limitações do avatar encontradas no estudo com intérpretes, para não influenciar a avaliação.
-- Pessoas surdas participam de uma fase futura, com nova emenda ao CEP. O vídeo não promete nada a elas.
+- Pessoas surdas participam de uma fase futura, com nova emenda ao CEP.
+  O vídeo não promete nada a elas.
 
 De onde vem cada afirmação do texto:
 
@@ -76,17 +90,23 @@ De onde vem cada afirmação do texto:
 Áudio, que é o que mais pesa, porque a transcrição automática parte dele:
 
 - Sala silenciosa, sem eco, sem música e sem ventilador ligado.
-- Microfone perto da boca (15 a 20 cm). Fone com microfone ou microfone de lapela funcionam melhor que o do notebook.
-- Ritmo natural, sem pressa. Pause cerca de meio segundo ao fim de cada frase, o que também melhora a divisão da legenda.
-- Leia as frases como estão escritas. São curtas de propósito, para virarem trechos legíveis.
-- Fale "Speech2Learning" do jeito que costuma falar e "VLibras" como "vê-libras". A transcrição automática pode errar esses nomes, e a revisão corrige.
+- Microfone perto da boca (15 a 20 cm).
+  Fone com microfone ou microfone de lapela funcionam melhor que o do notebook.
+- Ritmo natural, sem pressa.
+  Pause cerca de meio segundo ao fim de cada frase, o que também melhora a divisão da legenda.
+- Leia as frases como estão escritas.
+  São curtas de propósito, para virarem trechos legíveis.
+- Fale "Speech2Learning" do jeito que costuma falar e "VLibras" como "vê-libras".
+  A transcrição automática pode errar esses nomes, e a revisão corrige.
 
 Imagem:
 
 - Formato horizontal (16:9), com o rosto visível, boa luz de frente e fundo simples.
-- Sem legenda queimada, sem texto na tela e sem música. A transcrição e a legenda ficam por conta do player.
+- Sem legenda queimada, sem texto na tela e sem música.
+  A transcrição e a legenda ficam por conta do player.
 
-Arquivo: MP4 (H.264 com áudio AAC). Para ficar leve no GitHub Pages, comprima para cerca de 20 a 30 MB:
+Arquivo: MP4 (H.264 com áudio AAC).
+Para ficar leve no GitHub Pages, comprima para cerca de 20 a 30 MB:
 
 ```bash
 ffmpeg -i gravacao.mp4 -vf scale=-2:720 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart apresentacao.mp4

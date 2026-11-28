@@ -32,13 +32,13 @@ flowchart LR
     direction TB
     V["Vídeo de uso livre"] --> W["Whisper gera o texto (v0)"]
     W --> R["Pessoa revisa o texto (v1)"]
-    R --> F["Repositório guarda vídeo, JSON e VTT"]
+    R --> F["Repositório guarda os arquivos"]
   end
   subgraph uso["2. Uso (sem servidor)"]
     direction TB
-    P["Pessoa abre o player no GitHub Pages"] --> L["Player lê os arquivos"]
+    P["Pessoa abre o player"] --> L["Player lê os arquivos"]
     L --> T["Texto navegável com tempo"]
-    T --> A["VLibras sinaliza o trecho escolhido"]
+    T --> A["VLibras sinaliza o trecho"]
   end
   prep -->|"arquivos prontos"| uso
 ```

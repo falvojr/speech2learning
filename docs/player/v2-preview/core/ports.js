@@ -1,5 +1,5 @@
 // Interfaces dos gateways (portas do núcleo).
-// O núcleo só conhece estas interfaces. Quem as implementa fica em src/adapters.
+// O núcleo só conhece estas interfaces, e quem as implementa fica em src/adapters.
 
 /**
  * Repositório de objetos de aprendizagem (IRep na tese).
@@ -15,7 +15,7 @@ export const LEARNING_OBJECT_REPOSITORY = ['list', 'getById'];
 export const SPEECH_TO_TEXT = ['transcribe'];
 
 /**
- * Avatar de Libras (extensão proposta; ver DECISIONS.md).
+ * Avatar de Libras (extensão proposta, ver DECISIONS.md).
  * - load(): prepara o avatar e devolve { ready: boolean, reason?: string }.
  * - isReady(): informa se o avatar está disponível.
  */
@@ -29,8 +29,6 @@ export const SIGN_AVATAR = ['load', 'isReady'];
  */
 export function assertPort(name, implementation, methods) {
   for (const method of methods) {
-    if (typeof implementation?.[method] !== 'function') {
-      throw new TypeError(`${name} precisa implementar ${method}().`);
-    }
+    if (typeof implementation?.[method] !== 'function') throw new TypeError(`${name} precisa implementar ${method}().`);
   }
 }

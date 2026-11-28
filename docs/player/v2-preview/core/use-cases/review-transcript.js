@@ -2,7 +2,7 @@ import { createTranscript, DomainError } from '../entities.js';
 
 /**
  * Aplica a revisão de uma pessoa a uma transcrição e gera a versão seguinte (v0 vira v1).
- * Só o texto muda: os tempos de cada trecho ficam como estão.
+ * Só o texto muda, e os tempos de cada trecho ficam como estão.
  * @param {import('../entities.js').Transcript} transcript
  * @param {Array<{ index: number, text: string }>} edits
  * @returns {{ transcript: import('../entities.js').Transcript, changed: number }}
@@ -10,9 +10,7 @@ import { createTranscript, DomainError } from '../entities.js';
 export function reviewTranscript(transcript, edits) {
   const byIndex = new Map();
   for (const edit of edits) {
-    if (!Number.isInteger(edit.index) || !transcript.segments[edit.index]) {
-      throw new DomainError(`O trecho ${edit.index} não existe.`, 'TRECHO_INEXISTENTE');
-    }
+    if (!Number.isInteger(edit.index) || !transcript.segments[edit.index]) throw new DomainError(`O trecho ${edit.index} não existe.`, 'TRECHO_INEXISTENTE');
     byIndex.set(edit.index, edit.text);
   }
 
@@ -28,8 +26,5 @@ export function reviewTranscript(transcript, edits) {
 
   if (changed === 0) return { transcript, changed: 0 };
   const nextVersion = Number(transcript.version.slice(1)) + 1;
-  return {
-    transcript: createTranscript({ language: transcript.language, version: `v${nextVersion}`, segments }),
-    changed,
-  };
+  return { transcript: createTranscript({ language: transcript.language, version: `v${nextVersion}`, segments }), changed };
 }

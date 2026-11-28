@@ -1,5 +1,5 @@
-// Preferências de leitura da pessoa. Ficam só no navegador dela (localStorage) e o player
-// funciona normalmente se o armazenamento estiver bloqueado.
+// Preferências de leitura da pessoa.
+// Ficam só no navegador dela (localStorage), e o player funciona normalmente se o armazenamento estiver bloqueado.
 
 const KEY = 's2l:v2.1:preferencias';
 export const SCALE_MIN = 0.875;
@@ -16,16 +16,13 @@ export function loadPreferences(win) {
   } catch {
     saved = {};
   }
+
   const prefs = { ...DEFAULTS };
-  if (typeof saved.textScale === 'number') {
-    prefs.textScale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, saved.textScale));
-  }
+  if (typeof saved.textScale === 'number') prefs.textScale = Math.min(SCALE_MAX, Math.max(SCALE_MIN, saved.textScale));
   for (const key of ['highContrast', 'follow', 'pauseAtEnd', 'captions']) {
     if (typeof saved[key] === 'boolean') prefs[key] = saved[key];
   }
-  if (prefs.highContrast === null) {
-    prefs.highContrast = Boolean(win.matchMedia?.('(prefers-contrast: more)').matches);
-  }
+  if (prefs.highContrast === null) prefs.highContrast = Boolean(win.matchMedia?.('(prefers-contrast: more)').matches);
   return prefs;
 }
 

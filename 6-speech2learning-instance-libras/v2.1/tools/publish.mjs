@@ -1,10 +1,9 @@
 // Publica o player: copia src/ para a pasta que o GitHub Pages serve (docs/).
 //
-//   npm run publish:preview   publica a prévia em docs/player/v2-preview/
-//   npm run check:preview     confere se a prévia publicada está igual ao código em src/
+//   npm run publish:preview            publica a prévia em docs/player/v2-preview/.
+//   npm run check:preview              confere se a prévia publicada está igual ao código em src/.
 //   node tools/publish.mjs --release --yes
-//                             publica em docs/player/v2/ (troca o endereço oficial do player;
-//                             só depois do congelamento da versão)
+//                                      publica em docs/player/v2/, o que troca o endereço oficial do player, e só deve ser feito depois do congelamento da versão.
 
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -38,8 +37,8 @@ export function publish({ srcDir = defaultSrc, outDir, version, commit, date }) 
 }
 
 /**
- * Confere se outDir é cópia fiel de srcDir. O commit e a data do version.json não contam,
- * porque mudam a cada publicação.
+ * Confere se outDir é cópia fiel de srcDir.
+ * O commit e a data do version.json não contam, porque mudam a cada publicação.
  * @returns {{ ok: boolean, problems: string[] }}
  */
 export function checkInSync({ srcDir = defaultSrc, outDir, version }) {
@@ -51,16 +50,12 @@ export function checkInSync({ srcDir = defaultSrc, outDir, version }) {
   for (const file of expected) if (!actual.includes(file)) problems.push(`Falta na prévia: ${file}`);
   for (const file of actual) if (!expected.includes(file)) problems.push(`Sobrou na prévia: ${file}`);
   for (const file of expected.filter((f) => actual.includes(f))) {
-    if (!readFileSync(join(srcDir, file)).equals(readFileSync(join(outDir, file)))) {
-      problems.push(`Desatualizado na prévia: ${file}`);
-    }
+    if (!readFileSync(join(srcDir, file)).equals(readFileSync(join(outDir, file)))) problems.push(`Desatualizado na prévia: ${file}`);
   }
 
   const versionFile = join(outDir, 'version.json');
   if (!existsSync(versionFile)) problems.push('Falta version.json na prévia.');
-  else if (JSON.parse(readFileSync(versionFile, 'utf8')).version !== version) {
-    problems.push(`A versão da prévia é diferente de ${version}.`);
-  }
+  else if (JSON.parse(readFileSync(versionFile, 'utf8')).version !== version) problems.push(`A versão da prévia é diferente de ${version}.`);
   return { ok: problems.length === 0, problems };
 }
 

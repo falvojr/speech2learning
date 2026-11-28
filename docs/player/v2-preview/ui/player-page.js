@@ -9,8 +9,8 @@ import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
 /**
- * Liga a página (index.html) aos casos de uso. É a camada de interface: ela chama o núcleo
- * e mostra o resultado, mas não tem regra de negócio.
+ * Liga a página (index.html) aos casos de uso.
+ * É a camada de interface: ela chama o núcleo e mostra o resultado, mas não tem regra de negócio.
  */
 export function startPlayerPage({ document, window, repository, avatar, language = 'pt-BR' }) {
   assertPort('SignAvatar', avatar, SIGN_AVATAR);
@@ -18,6 +18,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const $ = (id) => document.getElementById(id);
   const el = {
     video: $('player'),
+    titulo: $('video-titulo'),
     videos: $('lista-videos'),
     trechos: $('trechos'),
     estado: $('transcricao-estado'),
@@ -38,7 +39,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const prefs = loadPreferences(window);
   const state = { opened: null, active: -1, pauseAt: null, ownSeek: false };
 
-  // ---- Avisos ----
+  // ---------- Avisos ----------
+
   let announceTimer;
   function announce(message) {
     el.avisos.textContent = '';
@@ -56,7 +58,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
     el.estado.textContent = message;
   }
 
-  // ---- Preferências ----
+  // ---------- Preferências ----------
+
   const persist = () => savePreferences(window, prefs);
 
   function applyCaptions() {
@@ -99,6 +102,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
       applyPreferences();
     });
   }
+
   // Se a pessoa liga ou desliga a legenda pelo menu do próprio vídeo, o ajuste acompanha.
   el.video.textTracks.addEventListener('change', () => {
     const track = el.video.textTracks[0];
@@ -111,13 +115,10 @@ export function startPlayerPage({ document, window, repository, avatar, language
     }
   });
 
-  // ---- Lista de vídeos e transcrição ----
+  // ---------- Lista de vídeos e transcrição ----------
+
   function renderGallery(items) {
-    el.videos.replaceChildren(
-      ...items.map((item) =>
-        h('li', {}, h('button', { type: 'button', 'data-id': item.id, onclick: () => select(item.id) }, item.title)),
-      ),
-    );
+    el.videos.replaceChildren(...items.map((item) => h('li', {}, h('button', { type: 'button', 'data-id': item.id, onclick: () => select(item.id) }, item.title))));
   }
 
   function markCurrentVideo(id) {
@@ -159,6 +160,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
       el.video.pause();
       el.video.src = opened.object.videoUrl;
       setTrack(opened);
+      el.titulo.textContent = opened.title;
       el.descricao.textContent = opened.description;
       document.title = `${opened.title} · Player acessível`;
       renderSegments(opened.transcript);
@@ -172,7 +174,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
     }
   }
 
-  // ---- Interação com a transcrição ----
+  // ---------- Interação com a transcrição ----------
+
   function setActive(index, { scroll = false } = {}) {
     const items = el.trechos.children;
     items[state.active]?.removeAttribute('aria-current');
@@ -180,9 +183,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     const item = items[index];
     if (!item) return;
     item.setAttribute('aria-current', 'true');
-    if (scroll && prefs.follow) {
-      item.scrollIntoView({ block: 'nearest', behavior: reduceMotion?.matches ? 'auto' : 'smooth' });
-    }
+    if (scroll && prefs.follow) item.scrollIntoView({ block: 'nearest', behavior: reduceMotion?.matches ? 'auto' : 'smooth' });
   }
 
   function markOwnSeek() {
@@ -199,7 +200,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     el.video.currentTime = Math.max(0, end - 0.01);
   }
 
-  // O evento timeupdate só dispara umas 4 vezes por segundo. Este laço para com mais precisão.
+  // O evento timeupdate só dispara umas 4 vezes por segundo, então este laço para o vídeo com mais precisão.
   function watchPause() {
     if (state.pauseAt == null || el.video.paused) return;
     if (el.video.currentTime >= state.pauseAt - 0.02) {
@@ -228,9 +229,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    announce(avatar.isReady()
-      ? 'Trecho selecionado. Use o VLibras para ver em Libras.'
-      : 'Trecho selecionado, mas o VLibras não está disponível agora.');
+    announce(avatar.isReady() ? 'Trecho selecionado. Use o VLibras para ver em Libras.' : 'Trecho selecionado, mas o VLibras não está disponível agora.');
   }
 
   el.trechos.addEventListener('click', (event) => {
@@ -254,18 +253,14 @@ export function startPlayerPage({ document, window, repository, avatar, language
     else state.pauseAt = null;
   });
 
-  el.video.addEventListener('error', () => {
-    showNotice('video', 'Não foi possível carregar o vídeo. Verifique a conexão e tente de novo.');
-  });
+  el.video.addEventListener('error', () => showNotice('video', 'Não foi possível carregar o vídeo. Verifique a conexão e tente de novo.'));
 
-  // ---- Avatar e versão ----
+  // ---------- Avatar e versão ----------
+
   avatar.load().then(({ ready }) => {
-    if (ready) {
-      // O botão do VLibras fica fixo à direita da tela. Reservamos espaço para ele não cobrir o texto.
-      root.classList.add('com-vlibras');
-    } else {
-      showNotice('avatar', 'O VLibras não carregou (pode ser a conexão ou um bloqueio). O vídeo e a transcrição continuam funcionando.');
-    }
+    // O botão do VLibras fica fixo à direita da tela, então reservamos espaço para ele não cobrir o texto.
+    if (ready) root.classList.add('com-vlibras');
+    else showNotice('avatar', 'O VLibras não carregou (pode ser a conexão ou um bloqueio). O vídeo e a transcrição continuam funcionando.');
   });
 
   fetch(new URL('version.json', document.baseURI), { cache: 'no-store' })
@@ -277,7 +272,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
     })
     .catch(() => {});
 
-  // ---- Início ----
+  // ---------- Início ----------
+
   applyPreferences();
   (async () => {
     try {

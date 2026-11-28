@@ -1,12 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  createLearningObject,
-  createSegment,
-  createTranscript,
-  DomainError,
-  localizationFor,
-} from '../src/core/entities.js';
+import { createLearningObject, createSegment, createTranscript, DomainError, localizationFor } from '../src/core/entities.js';
 
 test('createSegment limpa o texto e congela o objeto', () => {
   const segment = createSegment({ start: 1, end: 2.5, text: '  Olá,\n  mundo  ' }, 3);
@@ -22,18 +16,9 @@ test('createSegment recusa tempos inválidos e texto vazio', () => {
 });
 
 test('createTranscript ordena por início, renumera e usa v0 por padrão', () => {
-  const transcript = createTranscript({
-    language: 'pt-BR',
-    segments: [
-      { start: 5, end: 6, text: 'segundo' },
-      { start: 1, end: 2, text: 'primeiro' },
-    ],
-  });
+  const transcript = createTranscript({ language: 'pt-BR', segments: [{ start: 5, end: 6, text: 'segundo' }, { start: 1, end: 2, text: 'primeiro' }] });
   assert.equal(transcript.version, 'v0');
-  assert.deepEqual(
-    transcript.segments.map((s) => [s.index, s.text]),
-    [[0, 'primeiro'], [1, 'segundo']],
-  );
+  assert.deepEqual(transcript.segments.map((s) => [s.index, s.text]), [[0, 'primeiro'], [1, 'segundo']]);
   assert.ok(Object.isFrozen(transcript.segments));
 });
 

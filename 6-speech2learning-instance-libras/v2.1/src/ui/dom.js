@@ -1,5 +1,6 @@
 /**
- * Cria um elemento do DOM. O texto entra sempre como texto (nunca como HTML).
+ * Cria um elemento do DOM.
+ * O texto entra sempre como texto, nunca como HTML.
  * @param {string} tag
  * @param {Record<string, string | boolean | Function | null | undefined>} [attrs]
  * @param {...(Node | string | null | undefined | false)} children

@@ -9,8 +9,6 @@ const avatar = new VLibrasGateway({ document, window });
 avatar.load();
 
 // O catálogo fica em docs/api, dois níveis acima de /player/<versão>/ (no GitHub Pages e local).
-const repository = new StaticFilesRepository({
-  catalogUrl: new URL('../../api/catalog.json', document.baseURI),
-});
+const repository = new StaticFilesRepository({ catalogUrl: new URL('../../api/catalog.json', document.baseURI) });
 
 startPlayerPage({ document, window, repository, avatar, language: 'pt-BR' });

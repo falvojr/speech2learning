@@ -1,64 +1,137 @@
 /* Player acessível v2.1. Sem dependências e sem fontes externas. */
+/* As decisões visuais estão em DESIGN.md, e o público e a premissa de design universal estão em PRODUCT.md. */
+
+/* ---------- Tokens ---------- */
 
 :root {
-  --fundo: #ffffff;
-  --fundo-suave: #f4f6f8;
-  --texto: #1a1f24;
-  --suave: #44505c;
+  /* Cores do tema claro. Todos os pares de texto passam de 4,5:1, e as bordas de controles passam de 3:1. */
+  --fundo: #fbfbf9;
+  --superficie: #f0f1ee;
+  --texto: #1a1d21;
+  --suave: #4b5560;
   --realce: #0b57a4;
-  --realce-fundo: #e5f0fb;
-  --borda: #b9c3cd;
+  --realce-fundo: #e1edf9;
+  --borda: #6f7a86;
+  --divisor: #d9ddd9;
   --foco: #0b57a4;
   --aviso-fundo: #fff4d6;
+  --aviso-borda: #8a5a00;
+
+  /* Escala tipográfica: um papel por tamanho, todos em rem para acompanhar o ajuste de tamanho do texto. */
+  --texto-pequeno: 0.875rem;
+  --texto-base: 1rem;
+  --texto-leitura: 1.125rem;
+  --titulo-3: 1.125rem;
+  --titulo-2: 1.375rem;
+  --titulo-1: clamp(1.625rem, 1.3rem + 1.4vw, 2.25rem);
+
+  /* Espaçamento em degraus de 0,25rem, com gutter lateral nunca menor que 1rem. */
+  --espaco-1: 0.25rem;
+  --espaco-2: 0.5rem;
+  --espaco-3: 0.75rem;
+  --espaco-4: 1rem;
+  --espaco-6: 1.5rem;
+  --espaco-8: 2rem;
+  --gutter: clamp(1rem, 4vw, 2rem);
+
   --raio: 0.5rem;
+  --raio-grande: 0.75rem;
+  --alvo: 2.75rem;
+  --medida: 70ch;
+
   color-scheme: light;
 }
 
+/* Tema escuro, seguindo a preferência do sistema, a não ser que a pessoa tenha escolhido o alto contraste. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-contraste="alto"]) {
+    --fundo: #111418;
+    --superficie: #1b2027;
+    --texto: #eceff2;
+    --suave: #b4bdc6;
+    --realce: #7db8f5;
+    --realce-fundo: #1c2d41;
+    --borda: #8c97a3;
+    --divisor: #2d343c;
+    --foco: #7db8f5;
+    --aviso-fundo: #3a2f08;
+    --aviso-borda: #d9a82b;
+    color-scheme: dark;
+  }
+}
+
+/* Alto contraste: preto e branco com amarelo, escolhido pela pessoa ou pedido pelo sistema. */
 :root[data-contraste="alto"] {
   --fundo: #000000;
-  --fundo-suave: #000000;
+  --superficie: #000000;
   --texto: #ffffff;
   --suave: #ffffff;
   --realce: #ffe600;
   --realce-fundo: #1f1f00;
   --borda: #ffffff;
+  --divisor: #ffffff;
   --foco: #ffe600;
   --aviso-fundo: #000000;
+  --aviso-borda: #ffffff;
   color-scheme: dark;
 }
 
-* { box-sizing: border-box; }
+/* ---------- Base ---------- */
+
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
   background: var(--fundo);
   color: var(--texto);
-  font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: var(--texto-base) / 1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-h1, h2, h3 { line-height: 1.25; margin: 0 0 0.5rem; }
-h1 { font-size: 1.75rem; }
-h2 { font-size: 1.25rem; }
-h3 { font-size: 1.1rem; }
-p { margin: 0 0 0.75rem; }
+h1, h2, h3 {
+  margin: 0 0 var(--espaco-2);
+  line-height: 1.25;
+  text-wrap: balance;
+}
 
+h1 { font-size: var(--titulo-1); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: var(--titulo-2); font-weight: 650; letter-spacing: -0.01em; }
+h3 { font-size: var(--titulo-3); font-weight: 650; }
+
+p {
+  margin: 0 0 var(--espaco-3);
+  text-wrap: pretty;
+}
+
+/* O texto selecionado é o que o VLibras sinaliza, então a seleção precisa ser bem visível. */
+::selection {
+  background: var(--realce);
+  color: var(--fundo);
+}
+
+/* Foco duplo: um anel de cor com um halo da cor do fundo, visível sobre qualquer superfície. */
 :focus-visible {
   outline: 3px solid var(--foco);
   outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--fundo);
 }
 
 .pular {
   position: absolute;
   left: -999px;
-  top: 0.5rem;
+  top: var(--espaco-2);
   z-index: 10;
-  padding: 0.5rem 1rem;
+  padding: var(--espaco-2) var(--espaco-4);
   background: var(--fundo);
   color: var(--realce);
   border: 2px solid var(--realce);
   border-radius: var(--raio);
 }
-.pular:focus { left: 0.5rem; }
+
+.pular:focus {
+  left: var(--espaco-2);
+}
 
 .so-leitor {
   position: absolute;
@@ -72,127 +145,308 @@ p { margin: 0 0 0.75rem; }
   border: 0;
 }
 
+/* ---------- Estrutura da página ---------- */
+
 .topo, main, .rodape {
   max-width: 80rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding-inline: var(--gutter);
 }
-.topo { padding-bottom: 0; }
-.topo p { color: var(--suave); margin: 0; }
 
-section { margin-bottom: 1.5rem; }
+.topo { padding-block: var(--espaco-6) var(--espaco-2); }
+main { padding-block: var(--espaco-4) var(--espaco-8); }
 
-/* Botões e campos */
+.topo p {
+  margin: 0;
+  color: var(--suave);
+}
+
+main > section {
+  margin-bottom: var(--espaco-6);
+}
+
+/* ---------- Botões e campos ---------- */
+
 button {
+  min-height: var(--alvo);
+  padding: var(--espaco-1) var(--espaco-4);
   font: inherit;
-  min-height: 2.75rem;
-  padding: 0.4rem 0.9rem;
   color: var(--realce);
-  background: var(--fundo);
-  border: 2px solid var(--realce);
+  background: transparent;
+  border: 1.5px solid var(--borda);
   border-radius: var(--raio);
   cursor: pointer;
 }
-button:hover { background: var(--realce-fundo); }
-button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+
+button:hover {
+  background: var(--realce-fundo);
+  border-color: var(--realce);
+}
+
+button[aria-disabled="true"] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 
 label {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
+  gap: var(--espaco-2);
+  min-height: var(--alvo);
 }
+
 input[type="checkbox"] {
-  width: 1.4rem;
-  height: 1.4rem;
+  width: 1.375rem;
+  height: 1.375rem;
   accent-color: var(--realce);
 }
 
-/* Ajustes de leitura */
-.ajustes {
-  padding: 0.75rem 1rem;
-  background: var(--fundo-suave);
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
-}
-.ajustes h2 { font-size: 1rem; }
-.ajustes-lista { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: center; }
-.tamanho { display: inline-flex; align-items: center; gap: 0.5rem; }
-.tamanho output { min-width: 3.5ch; text-align: center; font-variant-numeric: tabular-nums; }
+/* ---------- Ajustes de leitura ---------- */
 
-/* Lista de vídeos */
-.lista-videos { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ajustes {
+  padding: var(--espaco-3) var(--espaco-4);
+  background: var(--superficie);
+  border-radius: var(--raio-grande);
+}
+
+.ajustes h2 {
+  margin-bottom: var(--espaco-1);
+  font-size: var(--texto-base);
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+/* Os ajustes ficam em colunas alinhadas: uma em telas estreitas, duas em médias e três em largas. */
+/* O minmax(0, 1fr) deixa a coluna encolher abaixo do conteúdo, para o texto quebrar linha em vez de estourar a tela. */
+.ajustes-lista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: 0 var(--espaco-6);
+}
+
+@media (min-width: 36rem) {
+  .ajustes-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 60rem) {
+  .ajustes-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.tamanho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espaco-2);
+}
+
+.tamanho output {
+  min-width: 3.5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lista de vídeos ---------- */
+
+.lista-videos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lista-videos button {
+  border-radius: 999px;
+}
+
 .lista-videos button[aria-current="true"] {
   background: var(--realce);
+  border-color: var(--realce);
   color: var(--fundo);
 }
 
-/* Vídeo e transcrição */
-.palco { display: grid; gap: 2rem; }
+/* ---------- Vídeo e como usar ---------- */
+
+.palco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espaco-8);
+}
+
 video {
   display: block;
   width: 100%;
   aspect-ratio: 16 / 9;
   background: #000;
-  border-radius: var(--raio);
+  border-radius: var(--raio-grande);
 }
-.descricao { color: var(--suave); margin-top: 0.75rem; max-width: 70ch; }
 
+.descricao {
+  max-width: var(--medida);
+  margin-top: var(--espaco-3);
+  color: var(--suave);
+}
+
+/* Sem caixa em volta: só um filete acima, para separar o apoio do conteúdo principal. */
 .como-usar {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--borda);
-  border-radius: var(--raio);
+  max-width: var(--medida);
+  margin-top: var(--espaco-6);
+  padding-top: var(--espaco-4);
+  border-top: 1px solid var(--divisor);
 }
-.como-usar ol { margin: 0 0 0.75rem; padding-left: 1.25rem; }
-.como-usar li { margin-bottom: 0.4rem; max-width: 70ch; }
 
-.estado { color: var(--suave); }
+.como-usar ol {
+  margin: 0 0 var(--espaco-3);
+  padding-left: 1.25rem;
+}
 
-.trechos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.como-usar li {
+  margin-bottom: var(--espaco-2);
+}
+
+/* ---------- Transcrição ---------- */
+
+.estado {
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+}
+
+.trechos {
+  display: grid;
+  gap: var(--espaco-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.coluna-transcricao {
+  container-type: inline-size;
+}
+
 .trecho {
   display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-areas: "hora texto" "hora sinalizar";
-  gap: 0.25rem 0.75rem;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: "hora texto" ". sinalizar";
+  gap: var(--espaco-1) var(--espaco-4);
   align-items: start;
-  padding: 0.75rem;
-  border: 1px solid var(--borda);
-  border-left-width: 0.35rem;
-  border-radius: var(--raio);
-  background: var(--fundo);
+  padding: var(--espaco-3);
+  border-radius: var(--raio-grande);
 }
+
+.trecho:hover {
+  background: var(--superficie);
+}
+
+/* O trecho atual tem fundo e um contorno completo, então não depende só da cor para ser percebido. */
 .trecho[aria-current="true"] {
   background: var(--realce-fundo);
-  border-color: var(--realce);
+  box-shadow: inset 0 0 0 2px var(--realce);
 }
-.trecho .ir { grid-area: hora; font-variant-numeric: tabular-nums; }
-.trecho .texto { grid-area: texto; margin: 0; max-width: 70ch; }
-.trecho .sinalizar { grid-area: sinalizar; justify-self: start; }
 
-/* Avisos */
+.trecho .ir {
+  grid-area: hora;
+  justify-self: start;
+  min-width: 4rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  background: var(--realce-fundo);
+  border-color: transparent;
+}
+
+.trecho[aria-current="true"] .ir {
+  background: var(--realce);
+  color: var(--fundo);
+}
+
+.trecho .texto {
+  grid-area: texto;
+  max-width: var(--medida);
+  margin: 0;
+  font-size: var(--texto-leitura);
+  line-height: 1.6;
+}
+
+/* A ação de apoio fica discreta: sem caixa, com sublinhado, para não competir com o horário. */
+.trecho .sinalizar {
+  grid-area: sinalizar;
+  justify-self: start;
+  min-height: var(--alvo);
+  padding-inline: var(--espaco-2);
+  font-size: var(--texto-pequeno);
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  border-color: transparent;
+}
+
+/* Quando a coluna fica estreita, por tela pequena ou por texto muito ampliado, o horário vai para cima do texto. */
+/* O rem em container query acompanha o tamanho do texto escolhido, o que uma media query não faz. */
+@container (max-width: 28rem) {
+  .trecho {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "hora" "texto" "sinalizar";
+  }
+
+  .trecho .sinalizar {
+    padding-inline: 0;
+  }
+}
+
+/* ---------- Avisos e rodapé ---------- */
+
 .aviso {
-  padding: 0.75rem 1rem;
+  padding: var(--espaco-3) var(--espaco-4);
   background: var(--aviso-fundo);
-  border: 2px solid var(--borda);
+  border: 2px solid var(--aviso-borda);
   border-radius: var(--raio);
 }
 
-.rodape { color: var(--suave); border-top: 1px solid var(--borda); margin-top: 1rem; }
-
-/* Telas largas: vídeo fixo ao lado da transcrição. Em telas estreitas ou com zoom, empilha. */
-@media (min-width: 60rem) {
-  .palco { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
-  .video-fixo { position: sticky; top: 1rem; }
+.rodape {
+  margin-top: var(--espaco-4);
+  padding-block: var(--espaco-4);
+  color: var(--suave);
+  font-size: var(--texto-pequeno);
+  border-top: 1px solid var(--divisor);
 }
 
-/* O VLibras é um widget fechado: desenha o botão num shadow DOM, fixo à direita, e não pode ser
-   movido. Quando ele carrega, reservamos espaço à direita para o botão não cobrir o texto. */
-.com-vlibras main { padding-inline-end: 3.5rem; }
+/* ---------- Telas largas ---------- */
+
+/* Vídeo fixo ao lado da transcrição. Em telas estreitas ou com zoom, os blocos empilham. */
+@media (min-width: 60rem) {
+  .palco {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    gap: var(--espaco-8) 3rem;
+    align-items: start;
+  }
+
+  .video-fixo {
+    position: sticky;
+    top: var(--espaco-4);
+  }
+}
+
+/* ---------- VLibras ---------- */
+
+/* O VLibras é um widget fechado: ele desenha o botão num shadow DOM, fixo à direita, e não pode ser movido. */
+/* Quando ele carrega, reservamos espaço à direita para o botão não cobrir o texto. */
+.com-vlibras main {
+  padding-inline-end: 3.5rem;
+}
+
+/* ---------- Preferências do sistema ---------- */
 
 @media (prefers-reduced-motion: reduce) {
-  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  * {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
 
 @media (forced-colors: active) {
-  .trecho[aria-current="true"] { outline: 3px solid Highlight; }
+  .trecho[aria-current="true"] {
+    outline: 3px solid Highlight;
+  }
 }

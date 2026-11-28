@@ -76,10 +76,7 @@ test('getById de vídeo fora do catálogo falha com NAO_ENCONTRADO', async () =>
 test('arquivo ausente, erro de rede e JSON inválido viram erros claros', async () => {
   const semLegenda = baseFiles();
   delete semLegenda['https://exemplo.test/api/videos/abc/pt-BR.vtt'];
-  await assert.rejects(
-    new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(semLegenda) }).getById('abc', 'pt-BR'),
-    { code: 'NAO_ENCONTRADO' },
-  );
+  await assert.rejects(new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(semLegenda) }).getById('abc', 'pt-BR'), { code: 'NAO_ENCONTRADO' });
 
   const semRede = async () => { throw new TypeError('failed to fetch'); };
   await assert.rejects(new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: semRede }).list(), { code: 'REDE' });

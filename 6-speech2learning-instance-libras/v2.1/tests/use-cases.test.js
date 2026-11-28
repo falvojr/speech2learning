@@ -49,9 +49,7 @@ test('assertPort recusa implementações incompletas', () => {
 
 test('listLearningObjects entrega título e descrição no idioma pedido', async () => {
   const repository = { list: async () => [withoutTranscript], getById: async () => withoutTranscript };
-  assert.deepEqual(await listLearningObjects({ repository }, { language: 'pt-BR' }), [
-    { id: 'a', title: 'Vídeo A', description: 'Descrição A', language: 'pt-BR' },
-  ]);
+  assert.deepEqual(await listLearningObjects({ repository }, { language: 'pt-BR' }), [{ id: 'a', title: 'Vídeo A', description: 'Descrição A', language: 'pt-BR' }]);
 });
 
 test('openLearningObject entrega a transcrição e recusa vídeo sem transcrição', async () => {
@@ -80,10 +78,7 @@ test('createTranscriptFromAudio cria a v0 a partir do gateway de reconhecimento 
 });
 
 test('reviewTranscript gera a versão seguinte, mantém os tempos e conta as mudanças', () => {
-  const { transcript: v1, changed } = reviewTranscript(transcript, [
-    { index: 1, text: '  Segundo   trecho revisado. ' },
-    { index: 0, text: 'Primeiro trecho.' },
-  ]);
+  const { transcript: v1, changed } = reviewTranscript(transcript, [{ index: 1, text: '  Segundo   trecho revisado. ' }, { index: 0, text: 'Primeiro trecho.' }]);
   assert.equal(changed, 1);
   assert.equal(v1.version, 'v1');
   assert.equal(v1.segments[1].text, 'Segundo trecho revisado.');

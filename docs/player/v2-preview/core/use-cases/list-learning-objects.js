@@ -12,11 +12,6 @@ export async function listLearningObjects({ repository }, { language = 'pt-BR' }
   const objects = await repository.list();
   return objects.map((object) => {
     const localization = localizationFor(object, language);
-    return {
-      id: object.id,
-      title: localization.name,
-      description: localization.description,
-      language: localization.language,
-    };
+    return { id: object.id, title: localization.name, description: localization.description, language: localization.language };
   });
 }

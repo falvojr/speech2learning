@@ -27,28 +27,23 @@ const clean = (text) => String(text ?? '').replace(/\s+/g, ' ').trim();
  * @returns {Segment}
  */
 export function createSegment({ start, end, text }, index = 0) {
-  if (!isTime(start) || !isTime(end) || end <= start) {
-    throw new DomainError(`O trecho ${index} tem tempos inválidos.`, 'TRECHO_INVALIDO');
-  }
+  if (!isTime(start) || !isTime(end) || end <= start) throw new DomainError(`O trecho ${index} tem tempos inválidos.`, 'TRECHO_INVALIDO');
   const body = clean(text);
   if (!body) throw new DomainError(`O trecho ${index} está sem texto.`, 'TRECHO_VAZIO');
   return Object.freeze({ index, start, end, text: body });
 }
 
 /**
- * A transcrição de um vídeo. A versão acompanha os metadados da S2L:
- * v0 é a transcrição gerada pela máquina, v1 e seguintes são revisadas por uma pessoa.
+ * A transcrição de um vídeo.
+ * A versão acompanha os metadados da S2L: v0 é a transcrição gerada pela máquina, e v1 em diante são revisadas por uma pessoa.
  * @param {{ language: string, version?: string, segments: Array<{ start: number, end: number, text: string }> }} data
  * @returns {Transcript}
  */
 export function createTranscript({ language, version = 'v0', segments }) {
   if (!language) throw new DomainError('A transcrição precisa de um idioma.', 'IDIOMA_AUSENTE');
-  if (!/^v\d+$/.test(version)) {
-    throw new DomainError(`Versão de transcrição inválida: ${version}.`, 'VERSAO_INVALIDA');
-  }
-  if (!Array.isArray(segments) || segments.length === 0) {
-    throw new DomainError('A transcrição precisa de ao menos um trecho.', 'SEM_TRECHOS');
-  }
+  if (!/^v\d+$/.test(version)) throw new DomainError(`Versão de transcrição inválida: ${version}.`, 'VERSAO_INVALIDA');
+  if (!Array.isArray(segments) || segments.length === 0) throw new DomainError('A transcrição precisa de ao menos um trecho.', 'SEM_TRECHOS');
+
   const ordered = [...segments].sort((a, b) => a.start - b.start);
   const list = ordered.map((segment, index) => createSegment(segment, index));
   return Object.freeze({ language, version, segments: Object.freeze(list) });
@@ -62,9 +57,8 @@ export function createTranscript({ language, version = 'v0', segments }) {
 export function createLearningObject({ id, videoUrl, originalLanguage, localizations, transcript = null }) {
   if (!id) throw new DomainError('O vídeo precisa de um identificador.', 'ID_AUSENTE');
   if (!videoUrl) throw new DomainError(`O vídeo ${id} precisa de um endereço.`, 'VIDEO_AUSENTE');
-  if (!localizations || Object.keys(localizations).length === 0) {
-    throw new DomainError(`O vídeo ${id} precisa de ao menos um idioma.`, 'SEM_LOCALIZACAO');
-  }
+  if (!localizations || Object.keys(localizations).length === 0) throw new DomainError(`O vídeo ${id} precisa de ao menos um idioma.`, 'SEM_LOCALIZACAO');
+
   return Object.freeze({
     id,
     videoUrl,

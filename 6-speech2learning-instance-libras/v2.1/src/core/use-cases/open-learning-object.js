@@ -9,9 +9,8 @@ import { assertPort, LEARNING_OBJECT_REPOSITORY } from '../ports.js';
 export async function openLearningObject({ repository }, { id, language = 'pt-BR' }) {
   assertPort('LearningObjectRepository', repository, LEARNING_OBJECT_REPOSITORY);
   const object = await repository.getById(id, language);
-  if (!object?.transcript?.segments?.length) {
-    throw new DomainError('Este vídeo ainda não tem transcrição.', 'SEM_TRANSCRICAO');
-  }
+  if (!object?.transcript?.segments?.length) throw new DomainError('Este vídeo ainda não tem transcrição.', 'SEM_TRANSCRICAO');
+
   const localization = localizationFor(object, language);
   return {
     object,

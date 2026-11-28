@@ -21,6 +21,8 @@ Antes de citar qualquer artigo ou número, confira em PUBLICATIONS.md. Não há 
 - [Visão geral da instância](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/README.md): v1, v2.0 e v2.1
 - [Player v1](https://falvojr.github.io/speech2learning/player/v1/): primeira versão publicada
 - [Player v2](https://falvojr.github.io/speech2learning/player/v2): segunda geração
+- [Player v2.1, prévia](https://falvojr.github.io/speech2learning/player/v2-preview/): evolução com transcrição navegável e VLibras sob demanda
+- [Código e testes do player v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/README.md): como rodar, testar e publicar
 - [Contrato de dados de um vídeo](https://falvojr.github.io/speech2learning/api/mockV2.json): exemplo usado pelos players
 - [Protocolo de entrevista](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/interview-protocol/README.md): versão aprovada pelo comitê de ética
 - [Decisões de projeto da v2.1](https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/DECISIONS.md)

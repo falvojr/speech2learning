@@ -2,7 +2,7 @@
 
 Evolução do player v2.0, feita neste repositório. O objetivo é ter a versão mais aderente à arquitetura Speech2Learning e a mais acessível possível para pessoas com deficiência, em especial pessoas surdas usuárias de Libras.
 
-**Situação:** planejamento (atualizado em 28/11/2026). Ainda não há código nesta pasta. As decisões já tomadas e as que estão em aberto estão em [DECISIONS.md](DECISIONS.md).
+**Situação (28/11/2026):** a primeira fatia está pronta e publicada como prévia em `https://falvojr.github.io/speech2learning/player/v2-preview/` (a página fica no ar depois que este código entra na `main`). Ela já abre um vídeo, mostra a transcrição navegável e carrega o VLibras. Falta validar o avatar no endereço publicado, escolher os vídeos da galeria e revisar a transcrição. As decisões já tomadas e as que estão em aberto estão em [DECISIONS.md](DECISIONS.md).
 
 ## O ponto de partida
 
@@ -10,19 +10,21 @@ A [v2.0](../v2/) é o ponto de partida. Ela mostrou, na prática, a transcriçã
 
 ## Como a v2.1 segue a arquitetura
 
-| Camada da S2L | No player v2.1 |
-| --- | --- |
-| Entidades | Objeto de aprendizagem audível (o vídeo), seus metadados versionados (v0 gerado pela máquina, v1 revisado por uma pessoa) e a transcrição, com seus trechos |
-| Interfaces dos gateways | Reconhecimento de fala, repositório de vídeos e avatar de Libras (esta última é uma extensão proposta) |
-| Casos de uso | Criar transcrição, revisar transcrição, abrir um vídeo, ir a um trecho, pedir a sinalização de um trecho |
-| Adaptadores | Gateway do Whisper (só para preparar o conteúdo), repositório de arquivos estáticos, gateway do VLibras, repositório REST (modo laboratório, opcional) e presenters (por exemplo, o tempo falado para leitores de tela) |
-| Infraestrutura | Interface web, GitHub Pages, widget do VLibras e a API da OpenAI (só na preparação do conteúdo) |
+| Camada da S2L | No player v2.1 | Onde está |
+| --- | --- | --- |
+| Entidades | Objeto de aprendizagem audível (o vídeo), seus metadados versionados (v0 gerado pela máquina, v1 revisado por uma pessoa) e a transcrição, com seus trechos | `src/core/entities.js` |
+| Interfaces dos gateways | Reconhecimento de fala, repositório de vídeos e avatar de Libras (esta última é uma extensão proposta) | `src/core/ports.js` |
+| Casos de uso | Listar e abrir vídeos, achar o trecho atual, ir a um trecho, preparar um trecho para a sinalização, criar a transcrição e revisá-la | `src/core/use-cases/` |
+| Adaptadores | Repositório de arquivos estáticos, leitor de VTT, gateway do VLibras e presenters (por exemplo, o horário por extenso para leitores de tela). O gateway do Whisper e o repositório REST (modo laboratório) ainda não existem | `src/adapters/` |
+| Infraestrutura | Interface web (`src/index.html`, `src/styles.css`, `src/ui/`), GitHub Pages e o widget do VLibras | `src/` |
 
-O núcleo não importa nada de fora: nem framework, nem navegador, nem rede.
+O núcleo não importa nada de fora: nem framework, nem navegador, nem rede. A montagem das peças acontece em um só lugar, `src/main.js`.
 
 ## Como os dados chegam ao player
 
-O player lê o mesmo contrato que o [player v1](../v1/) já usa, em [`docs/api/mockV2.json`](../../docs/api/mockV2.json): `id`, `url` e, por idioma, `name`, `description`, `subtitleUrl` e `transcriptUrl`. O texto navegável vem do arquivo de legenda VTT, que já traz a marcação de tempo e é um formato padrão.
+O player lê o mesmo contrato que o [player v1](../v1/) já usa, em [`docs/api/mockV2.json`](../../docs/api/mockV2.json): `id`, `url` e, por idioma, `name`, `description` e `subtitleUrl`. O texto navegável vem do arquivo de legenda VTT, que já traz a marcação de tempo e é um formato padrão. A lista de vídeos fica em [`docs/api/catalog.json`](../../docs/api/catalog.json).
+
+Endereços relativos nos contratos são resolvidos a partir do próprio arquivo. Um campo opcional, `transcriptVersion` (por exemplo `"v1"`), indica que o texto foi revisado por uma pessoa. Sem ele, a transcrição é tratada como v0, gerada pela máquina, e o player mostra isso na tela.
 
 O Whisper roda uma vez, na preparação do conteúdo. Uma pessoa revisa o texto (metadados v1) e os arquivos entram no repositório. Durante o uso, não há servidor nem chamada à API da OpenAI.
 
@@ -43,24 +45,78 @@ flowchart LR
   prep -->|"arquivos prontos"| uso
 ```
 
-## Hospedagem
+Para incluir um vídeo: coloque o vídeo e a legenda VTT em `docs/api/videos/<id>/`, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`. O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
 
-Site estático no GitHub Pages, servido em `https://falvojr.github.io/speech2learning/player/v2`, o mesmo endereço já citado em artigos e documentos. Sem custo e sem servidor nem chave de API para manter.
+## Como rodar, testar e publicar
 
-## O que entra primeiro (versão para as entrevistas)
+Precisa de Node 20 ou mais novo. Não há dependências para instalar. Os comandos rodam dentro desta pasta.
 
-- Transcrição navegável com marcação de tempo, clique no trecho e destaque do trecho atual
-- Avatar VLibras sob demanda, com indicação clara de como usar
-- Controles de acessibilidade: tamanho do texto, alto contraste, navegação completa por teclado e atalho para a transcrição
-- Galeria com poucos vídeos de uso livre, com a transcrição já revisada
-- Número da versão visível no rodapé
+Testes do núcleo, dos adaptadores e das ferramentas:
+
+```bash
+npm test
+```
+
+Servidor local, que serve a pasta `docs/` como o GitHub Pages faz (a prévia abre em `http://127.0.0.1:8080/player/v2-preview/`):
+
+```bash
+npm run serve
+```
+
+Publicar a prévia (copia `src/` para `docs/player/v2-preview/`). Rode depois de qualquer mudança em `src/` e inclua o resultado no commit:
+
+```bash
+npm run publish:preview
+```
+
+Conferir se a prévia publicada está igual a `src/` (os testes e o CI fazem isso):
+
+```bash
+npm run check:preview
+```
+
+O endereço oficial `/player/v2` só é trocado na liberação, depois do congelamento da versão, com `node tools/publish.mjs --release --yes`. Sem essa confirmação, o comando recusa.
+
+## Estrutura
+
+```text
+v2.1/
+├─ src/              o player (o que é publicado)
+│  ├─ core/          entidades, portas e casos de uso (sem DOM e sem rede)
+│  ├─ adapters/      repositório estático, VTT, VLibras e presenters
+│  └─ ui/            a página: preferências, elementos e eventos
+├─ tests/            testes com o executor do próprio Node
+├─ tools/            servidor local e publicação
+└─ content/          roteiros de conteúdo para a galeria
+```
+
+## O que a prévia já faz
+
+| Item | Situação |
+| --- | --- |
+| Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual | Pronto |
+| Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
+| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto. Falta validar a sinalização no endereço publicado |
+| Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
+| Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
+| Navegação por teclado, atalhos para pular ao vídeo e à transcrição, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
+| Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
+| Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
+| Gateway do Whisper para preparar o conteúdo | Ainda não |
+
+## O que foi verificado
+
+- 37 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório e publicação).
+- O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos modos normal e de alto contraste.
+- Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal e as colunas empilham.
+- Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## O que fica de fora por enquanto
 
 - Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso; como exige uma API com custo, fica para um modo de laboratório)
-- Legendas sobre o vídeo ligadas por padrão (a proposta é que sejam opcionais)
 - Glossário para termos técnicos
 - Sincronia automática entre o avatar e o vídeo: o widget do VLibras não permite, e isso exigiria outra pilha tecnológica
+- Tema escuro pela preferência do sistema (por ora há o tema normal e o de alto contraste)
 
 ## Critérios de acessibilidade
 
@@ -69,7 +125,7 @@ Site estático no GitHub Pages, servido em `https://falvojr.github.io/speech2lea
 - Leitura correta por leitor de tela, inclusive as marcações de tempo
 - Texto ampliável até 200% sem perda de conteúdo
 - Contraste adequado, modo de alto contraste e respeito à preferência de movimento reduzido
-- Verificação automática (axe e Lighthouse), revisão manual com teclado e leitor de tela, e as entrevistas como validação com pessoas
+- Verificação automática (axe), revisão manual com teclado e leitor de tela, e as entrevistas como validação com pessoas
 
 ## Regras de versão
 

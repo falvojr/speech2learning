@@ -16,14 +16,20 @@ Registro curto das decisões de projeto, para que qualquer pessoa (ou agente de 
 
 | # | Proposta | Motivo |
 | --- | --- | --- |
-| 6 | Legendas sobre o vídeo opcionais, desligadas por padrão | A v2.0 as mostra por padrão, mas o artigo do COMPSAC 2026 trata a legenda embutida como modalidade opcional, ao lado da transcrição navegável |
+| 6 | Legendas sobre o vídeo opcionais, desligadas por padrão (já é assim na prévia) | A v2.0 as mostra por padrão, mas o artigo do COMPSAC 2026 trata a legenda embutida como modalidade opcional, ao lado da transcrição navegável |
 | 7 | Congelar a versão antes da primeira entrevista, com tag e versão no rodapé | Todas as pessoas devem avaliar a mesma versão, e a análise precisa saber qual foi |
 | 8 | Interface própria para o avatar de Libras, como extensão das interfaces de gateway | O diagrama da tese lista as interfaces de repositório e de reconhecimento de fala. O avatar hoje é tratado como integração externa |
 | 9 | Licença MIT para o código novo | Código aberto com atribuição. O texto do repositório continua em CC BY 4.0 |
+| 10 | Sem etapa de build: módulos nativos do navegador, sem dependências, publicação por cópia (`tools/publish.mjs`) | Menos coisa para manter, o código publicado é igual ao código-fonte e não é preciso mudar a configuração do GitHub Pages |
+| 11 | A prévia fica em `/player/v2-preview/` até o congelamento, e `/player/v2` só muda na liberação (`--release --yes`) | O endereço citado em documentos aprovados não muda antes da hora, e a v2.0 segue como plano B |
+| 12 | O horário leva ao trecho, e o texto do trecho fica livre para seleção, com um botão "Selecionar para o VLibras" | O VLibras sinaliza o texto selecionado. Separar as duas ações reduz o risco do conflito de clique apontado no piloto. Falta validar no endereço publicado |
+| 13 | Mostrar na tela se a transcrição é automática (v0) ou revisada (v1) | Transparência para quem avalia a transcrição na Fase 3 |
+| 14 | Não mover o botão do VLibras. Quando ele carrega, a página reserva espaço à direita | O widget desenha o botão em um shadow DOM, fixo à direita, e não aceita ser movido |
 
 ## Em aberto
 
 - Data do congelamento (depende da data da primeira entrevista).
-- Quais vídeos de uso livre vão para a galeria.
+- Quais vídeos de uso livre vão para a galeria. O candidato é um vídeo de apresentação da pesquisa gravado por Venilton, com roteiro em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+- Qual trecho será a referência da Fase 3 do protocolo (o roteiro do vídeo sugere um).
 - Se as cópias da v2.0 forem abertas ao público como arquivo histórico, o Felipe precisa autorizar e a licença precisa ser registrada. Enquanto isso, ficam privadas.
 - Como o conteúdo revisado (metadados v1) será versionado e citado.

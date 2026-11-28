@@ -8,7 +8,7 @@ Segunda instância da arquitetura Speech2Learning, desenvolvida em parceria com 
 | --- | --- | --- | --- | --- |
 | v1 | 2023 e 2024 | Adriano Carvalho e Melissa Motoki (iniciações científicas) | Prova de conceito: player com transcrição e avatar de Libras, avaliado no segundo estudo de caso da tese | [v1](v1/) |
 | v2.0 | 2025 e 2026 | Felipe Oliveira (desenvolvimento) e Thiago Valverde (análise qualitativa), nas iniciações científicas | Transcrição com Whisper como texto navegável, avatar sob demanda e controles de acessibilidade | [v2](v2/) |
-| v2.1 | Em andamento | Venilton FalvoJr | Nova implementação no repositório oficial, mais aderente à arquitetura e ao design universal | [v2.1](v2.1/) |
+| v2.1 | Em andamento | Venilton FalvoJr | Evolução da v2.0, organizada pelas camadas da arquitetura e mais aderente ao design universal | [v2.1](v2.1/) |
 
 A orientação de todas as iniciações é da Profa. Dra. Ellen Francine Barbosa.
 

@@ -13,6 +13,30 @@ A regra central é a da Clean Architecture: as dependências apontam para dentro
 | Adaptadores | Controllers, presenters e gateways, que implementam as interfaces do núcleo |
 | Infraestrutura | Web, dispositivos, interface do usuário, bancos de dados e integrações externas |
 
+Em um desenho, as setas mostram quem depende de quem:
+
+```mermaid
+flowchart TB
+  infra["Infraestrutura<br/>web, interface, bancos de dados, integrações"]
+  adap["Adaptadores<br/>controllers, presenters, gateways"]
+  app["Aplicação<br/>casos de uso"]
+  ent["Entidades<br/>OA, OA audíveis, metadados, interfaces dos gateways"]
+  infra -->|depende de| adap
+  adap -->|depende de| app
+  app -->|depende de| ent
+
+  classDef infraC fill:#a3c9ff,stroke:#00315c,color:#00315c;
+  classDef adapC fill:#67dbb1,stroke:#003828,color:#003828;
+  classDef ucC fill:#ffb1c1,stroke:#5f112b,color:#5f112b;
+  classDef entC fill:#e2c54b,stroke:#3a3000,color:#3a3000;
+  class infra infraC;
+  class adap adapC;
+  class app ucC;
+  class ent entC;
+```
+
+As entidades não dependem de ninguém. É por isso que dá para trocar o banco de dados, o serviço de reconhecimento de fala ou a interface sem mexer nelas.
+
 ## O que a S2L acrescenta à Clean Architecture
 
 - O OA audível é uma entidade, e a transcrição fica nos metadados dele.

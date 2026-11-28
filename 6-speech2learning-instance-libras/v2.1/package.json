@@ -1,0 +1,16 @@
+{
+  "name": "speech2learning-player-v2-1",
+  "version": "2.1.0-preview.1",
+  "private": true,
+  "type": "module",
+  "description": "Player de vídeo acessível da Speech2Learning (v2.1). Sem dependências e sem etapa de build.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test",
+    "serve": "node tools/serve.mjs",
+    "publish:preview": "node tools/publish.mjs",
+    "check:preview": "node tools/publish.mjs --check"
+  }
+}

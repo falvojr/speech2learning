@@ -93,9 +93,9 @@ class OAA,Meta,IRep,IS2T entities_secondary;
 
 As duas instâncias foram criadas como mecanismos de avaliação indireta da arquitetura. As duas foram desenvolvidas com a EdTech DIO e avaliadas em estudos de caso na indústria.
 
-1. **Legendas automáticas de videoaulas** ([pasta](5-speech2learning-instance-stt/)): prova de conceito, estudo de caso e survey sobre a qualidade das transcrições automáticas dos principais serviços de reconhecimento de fala. A análise lexical, o survey e a análise documental convergiram e apontaram o serviço da OpenAI como o mais preciso.
+1. **Legendas automáticas de videoaulas** ([5-speech2learning-instance-stt](5-speech2learning-instance-stt/)): prova de conceito, estudo de caso e survey sobre a qualidade das transcrições automáticas dos principais serviços de reconhecimento de fala. A análise lexical, o survey e a análise documental convergiram e apontaram o serviço da OpenAI como o mais preciso.
 
-2. **Player de vídeo com avatar de Libras** ([pasta](6-speech2learning-instance-libras/)): prova de conceito e estudo de caso com intérpretes de Libras, que testaram o player de forma funcional e deram feedback qualitativo. A integração com os avatares se mostrou viável, mas trouxe desafios, principalmente pela complexidade cultural e linguística da Libras. O player seguiu evoluindo (v2.0 e v2.1), e a avaliação direta com pessoas surdas continua como trabalho futuro.
+2. **Player de vídeo com avatar de Libras** ([6-speech2learning-instance-libras](6-speech2learning-instance-libras/)): prova de conceito e estudo de caso com intérpretes de Libras, que testaram o player de forma funcional e deram feedback qualitativo. A integração com os avatares se mostrou viável, mas trouxe desafios, principalmente pela complexidade cultural e linguística da Libras. O player seguiu evoluindo (v2.0 e v2.1), e a avaliação direta com pessoas surdas continua como trabalho futuro.
 
 ## Publicações
 

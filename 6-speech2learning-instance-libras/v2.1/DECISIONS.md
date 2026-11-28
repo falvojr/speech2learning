@@ -34,9 +34,13 @@ Atualize quando algo mudar.
 | 20 | Com o painel do avatar aberto, a página reserva a largura dele, em telas de 48rem ou mais | O painel é fixo à direita, tem 300 px e cobria até 216 px do texto em telas de laptop. A página mede o painel (um shadow DOM aberto do widget) e reserva só o que falta. Se o widget mudar, a reserva volta a ser só a do botão |
 | 21 | O rodapé mostra a versão e a data da publicação, sem o commit | O `version.json` faz parte do commit que publica, então o hash disponível na hora era sempre o do commit anterior |
 | 22 | A página avisa, em "Como usar", que uma VPN ou um proxy pode bloquear a tradução do VLibras, e o README traz uma lista para conferir antes de uma sessão | Com uma VPN ligada, a chamada de tradução falhou por CORS e o avatar só soletrou. Sem a VPN, a mesma página passou a sinalizar. A página não consegue corrigir isso, mas pode ajudar quem participa a descobrir o motivo |
-
+| 23 | A transcrição automática (v0) dos vídeos é feita no computador, com o faster-whisper e o modelo `large-v3-turbo`, por um gateway que cumpre a interface de reconhecimento de fala (`tools/speech-to-text/` e `npm run transcribe`) | Em 28/11/2026 a documentação da OpenAI marca o `whisper-1` e os modelos `gpt-4o-transcribe` como descontinuados, com desligamento em 26/02/2027, e recomenda o `gpt-transcribe`, que não documenta tempos por trecho. O player precisa de trechos com tempo. O Whisper aberto devolve os tempos, não depende de chave nem de prazo de API e não envia áudio a ninguém. As fontes e os benchmarks estão em [TRANSCRICAO.md](TRANSCRICAO.md) |
+| 24 | O gateway não usa `initial_prompt` nem `hotwords`, e a legenda existente nunca é sobrescrita sem `--force` | Com esses parâmetros, o `large-v3-turbo` entrou em loop e pulou trechos em outro pipeline de transcrição. Os nomes errados se corrigem na revisão (v1), e a legenda existente pode ter a revisão de uma pessoa |
 ## Em aberto
 
+- **A qualidade da transcrição automática.**
+  O gateway do Whisper tem testes, mas nenhuma transcrição real foi rodada ainda, porque o faster-whisper não estava instalado e o modelo não tinha sido baixado.
+  Falta rodar com o vídeo final e ver o tempo e a qualidade em português do Brasil.
 - **A tradução do VLibras em outros navegadores.**
   Ela funcionou no Chrome e no navegador embutido do app (Chromium), sem VPN.
   Falta ver no Firefox, no Safari e em um celular de verdade antes da Fase 3.

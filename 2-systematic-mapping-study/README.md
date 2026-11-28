@@ -1,6 +1,18 @@
 # Mapeamento Sistemático da Literatura
 
-Nosso Mapeamento Sistemático (MS) enfatizou a importância das inovações tecnológicas no processo de ensino-aprendizagem de línguas de sinais, o que revelou gaps interessantes. Resumidamente, analisamos 185 estudos primários, onde notamos a falta de _design patterns_ e boas práticas nos estudos primários selecionados, o que compromete o compartilhamento e a reutilização eficientes de seus Objetos de Aprendizagem (OAs). Diante destas lacunas e das tendências emergentes citadas, projetamos a _**Arquitetura Speech2Learning**_. Uma abstração que propõem diretrizes de desenvolvimento para a criação de soluções SST-based, promovendo maior acessibilidade de seus OAs, em especial os audíveis.
+Nosso Mapeamento Sistemático (MS) enfatizou a importância das inovações tecnológicas no processo de ensino-aprendizagem de línguas de sinais, o que revelou gaps interessantes. Resumidamente, a versão estendida analisou 185 estudos primários (as versões anteriores analisaram 46 e 139, veja a tabela abaixo), onde notamos a falta de _design patterns_ e boas práticas nos estudos primários selecionados, o que compromete o compartilhamento e a reutilização eficientes de seus Objetos de Aprendizagem (OAs). Diante destas lacunas e das tendências emergentes citadas, projetamos a _**Arquitetura Speech2Learning**_. Uma abstração que propõe diretrizes de desenvolvimento para a criação de soluções SST-based, promovendo maior acessibilidade de seus OAs, em especial os audíveis.
+
+## Três versões, três números
+
+O mapeamento foi publicado em três versões, com buscas diferentes:
+
+| Publicação | Estudos primários | Busca |
+| --- | --- | --- |
+| SBIE 2020 | 46 | Manual, em conferências, periódicos e revistas brasileiras |
+| FIE 2020 | 139 | Manual e automatizada, com critérios de qualidade |
+| RENOTE (versão estendida) | 185 | Manual e automatizada, nas perspectivas nacional e internacional |
+
+Ao citar o mapeamento, use o número da publicação que você está citando. Os dados completos estão em [PUBLICATIONS.md](../PUBLICATIONS.md).
 
 ## Publicações
 
@@ -19,6 +31,6 @@ Nosso Mapeamento Sistemático (MS) enfatizou a importância das inovações tecn
 
 ### [Tecnologias Aplicadas ao Ensino e Aprendizagem com Línguas de Sinais: Um Mapeamento Sistemático Sob as Perspectivas Nacional e Internacional](https://doi.org/10.22456/1679-1916.110217)
 
-> Publicado em 2020 na Revista Novas Tecnologias na Educação (RENOTE)
+> Publicado na Revista Novas Tecnologias na Educação (RENOTE). O registro do DOI indica o ano de 2021.
 >
 > _Resumo: O advento da tecnologia vem impactando positivamente as dinâmicas de ensino e aprendizagem. De fato, a união entre as Tecnologias de Informação e Comunicação (TICs) e práticas pedagógicas modernas tem proporcionado ambientes educacionais mais dinâmicos e inclusivos. Nesse contexto, este trabalho tem como principal objetivo obter uma visão geral das soluções tecnológicas que vêm sendo utilizadas no ensino com ênfase nas línguas de sinais. Além disso, os seguintes objetivos específicos foram definidos: (i) identificar os tipos de soluções investigadas; (ii) apresentar os tópicos educacionais mais relevantes; e (iii) identificar as línguas de sinais mais exploradas. Para isso, um Mapeamento Sistemático (MS) foi conduzido, no qual foram consideradas as buscas manual e automatizada. O MS identificou 185 estudos primários, obtendo um panorama das principais soluções tecnológicas relacionadas ao domínio das línguas de sinais na educação. Com isso, também foi possível delinear as publicações com foco na Libras. De modo geral, este estudo conclui que as tecnologias já vêm contribuindo consistentemente para o ensino e aprendizagem através das línguas de sinais. Nesse sentido, a grande diversidade tecnológica das soluções foi discutida, além das nuances com relação aos tópicos de ensino e línguas de sinais exploradas._

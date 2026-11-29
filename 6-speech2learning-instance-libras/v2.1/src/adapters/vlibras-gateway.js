@@ -8,6 +8,8 @@ export const VLIBRAS_IGNORE_CLASS = 'vlibras-links';
 
 const PANEL_ROOT_ID = 'vlibras-app-root';
 const PANEL_ID = 'vlibras-app';
+const ACCESS_WRAPPER_ID = 'vlibras-access-wrapper';
+const ACCESS_BUTTON_ID = 'vlibras-button';
 
 /** Abaixo desta largura, em pixels, o que o widget mostra é só o botão, e não o painel do avatar. */
 const MIN_PANEL_WIDTH = 120;
@@ -103,6 +105,18 @@ export class VLibrasGateway {
 
     if (!this.#ready) return false;
     element.click();
+    return true;
+  }
+
+  /**
+   * Leva o foco do teclado ao botão que abre o painel do VLibras.
+   * O widget põe esse botão, num shadow DOM aberto, no fim da página, e por isso ele é o último da ordem do Tab.
+   * @returns {boolean} false se o botão ainda não existe, ou se uma versão futura do widget mudou a estrutura
+   */
+  focusButton() {
+    const button = this.#document.getElementById(ACCESS_WRAPPER_ID)?.shadowRoot?.getElementById(ACCESS_BUTTON_ID);
+    if (!button) return false;
+    button.focus();
     return true;
   }
 

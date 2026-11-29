@@ -20,8 +20,9 @@ export const SPEECH_TO_TEXT = ['transcribe'];
  * - isReady(): informa se o avatar está disponível.
  * - sign(target): pede ao avatar que sinalize o texto de target, que é o que o adaptador precisa para achar o texto na página. Devolve se o pedido foi enviado.
  * - observePanel(onChange): avisa a largura que o avatar ocupa na tela (0 se estiver fechado) e devolve uma função que encerra a observação.
+ * - focusButton(): leva o foco do teclado ao botão que abre o avatar e devolve se conseguiu.
  */
-export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel'];
+export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel', 'focusButton'];
 
 /**
  * Garante, na hora de montar a aplicação, que a implementação cumpre a interface.

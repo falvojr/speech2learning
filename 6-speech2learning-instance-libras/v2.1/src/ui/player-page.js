@@ -4,7 +4,7 @@ import { openLearningObject } from '../core/use-cases/open-learning-object.js';
 import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
-import { formatClock, formatDate, gotoLabel, signingFeedback } from '../adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, SIGN_BUTTON_LABEL, signingFeedback, signLabel } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -24,6 +24,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     trechos: $('trechos'),
     estado: $('transcricao-estado'),
     voltar: $('voltar-ao-trecho'),
+    pularVlibras: $('pular-vlibras'),
     descricao: $('descricao'),
     avisos: $('avisos'),
     visiveis: $('avisos-visiveis'),
@@ -136,16 +137,15 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   function renderSegments(transcript) {
     el.trechos.replaceChildren(
-      ...transcript.segments.map((segment) => {
-        const textId = `trecho-texto-${segment.index}`;
-        return h(
+      ...transcript.segments.map((segment) =>
+        h(
           'li',
           { class: 'trecho', 'data-index': String(segment.index) },
           h('button', { type: 'button', class: 'ir', 'data-acao': 'ir', 'aria-label': gotoLabel(segment.start) }, formatClock(segment.start)),
-          h('p', { class: 'texto', id: textId }, segment.text),
-          h('button', { type: 'button', class: 'sinalizar', 'data-acao': 'sinalizar', 'aria-describedby': textId }, 'Selecionar para o VLibras'),
-        );
-      }),
+          h('p', { class: 'texto' }, segment.text),
+          h('button', { type: 'button', class: 'sinalizar', 'data-acao': 'sinalizar', 'aria-label': signLabel(segment.start) }, SIGN_BUTTON_LABEL),
+        ),
+      ),
     );
   }
 
@@ -324,9 +324,19 @@ export function startPlayerPage({ document, window, repository, avatar, language
   });
 
   avatar.load().then(({ ready }) => {
+    if (!ready) {
+      showNotice('avatar', 'O VLibras não carregou (pode ser a conexão ou um bloqueio). O vídeo e a transcrição continuam funcionando.');
+      return;
+    }
     // O botão do VLibras fica fixo à direita da tela, então reservamos espaço para ele não cobrir o texto.
-    if (ready) root.classList.add('com-vlibras');
-    else showNotice('avatar', 'O VLibras não carregou (pode ser a conexão ou um bloqueio). O vídeo e a transcrição continuam funcionando.');
+    root.classList.add('com-vlibras');
+    el.pularVlibras.hidden = false;
+  });
+
+  // O botão do VLibras é o último da ordem do Tab, então este atalho do começo da página leva o foco até ele.
+  el.pularVlibras.addEventListener('click', (event) => {
+    event.preventDefault();
+    if (!avatar.focusButton()) announce('O botão do VLibras ainda não está disponível. Tente de novo em instantes.');
   });
 
   fetch(new URL('version.json', document.baseURI), { cache: 'no-store' })

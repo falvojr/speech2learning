@@ -203,11 +203,11 @@ v2.1/
 | Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual, que continua nas pausas entre as falas | Pronto |
 | A tela acompanha o vídeo na transcrição sem puxar a pessoa de volta quando ela rola para ler adiante, e o botão "Voltar ao trecho atual" leva de volta | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
-| Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
+| Botão "Ver em Libras" em cada trecho (com o painel aberto, clicar no texto do trecho também funciona), com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
 | Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
-| Navegação por teclado, atalhos para pular ao vídeo e à transcrição, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
+| Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
 | Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
 | Gateway do Whisper para preparar o conteúdo | Pronto e testado com o vídeo de exemplo (motor local). Falta rodar com o vídeo final e ver como saem os nomes próprios |
@@ -215,7 +215,7 @@ v2.1/
 ## O que foi verificado
 
 - Os testes automáticos passam (`npm test`: entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, conferidor do conteúdo, contraste das cores nos três temas, controles e layout do HTML e adaptador do VLibras).
-- Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o "Selecionar para o VLibras" funcionam (cliques reais, no Chromium).
+- Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o botão de pedir o trecho (que se chamava "Selecionar para o VLibras" e hoje é "Ver em Libras") funcionam (cliques reais, no Chromium).
   O painel não cobre mais o texto em telas de 800 a 1920 px.
 - No widget real (Chromium, 1280×720), em 29/11/2026: ao abrir o painel a página reserva 300 px, ao fechar ela volta à largura inteira (o vídeo passa de 391 para 513 px), e pedir um trecho com o painel fechado mostra o aviso na linha do trecho.
   Com o vídeo tocando, rolar a transcrição para longe do trecho atual não puxa a tela de volta, e o botão "Voltar ao trecho atual" aparece e leva o foco ao horário do trecho.
@@ -243,7 +243,9 @@ v2.1/
 ## Antes de uma sessão com o avatar
 
 1. Desligue VPN e proxy, ou peça isso a quem vai participar.
-2. Abra a página, abra o painel do VLibras (o botão flutuante à direita) e clique no texto de um trecho.
+2. Abra a página e, logo em seguida, abra o painel do VLibras (o botão flutuante à direita, ou o atalho "Pular para o VLibras" no teclado).
+   Na primeira vez ele demorou mais de 12 s para iniciar e, nesse tempo, ignora os cliques. Espere o avatar aparecer.
+   Depois, use "Ver em Libras" em um trecho, ou clique no texto dele.
 3. Confira se o avatar faz sinais. Se ele só soletrar as palavras, letra por letra, a rede está bloqueando o serviço de tradução.
 4. Se o widget perguntar se pode coletar dados anônimos de uso, a resposta é de quem está usando a página. O player não responde por ela.
 

@@ -24,8 +24,8 @@ O player que você vai explorar reúne esses recursos.
 
 Ele funciona assim.
 Cada trecho da transcrição tem um horário, e ao escolher esse horário o vídeo vai direto para aquele ponto.
-Para ver um trecho em Libras, ative o VLibras, que é o botão flutuante na lateral da tela, e use o botão "Selecionar para o VLibras" no trecho que você quiser.
-O avatar sinaliza o texto que foi selecionado.
+Para ver um trecho em Libras, abra o VLibras, que é o botão flutuante na lateral da tela, e use o botão "Ver em Libras" no trecho que você quiser.
+Se preferir, é só clicar no texto do trecho. O avatar sinaliza o texto escolhido.
 
 Na nossa conversa, vou pedir três coisas.
 Primeiro, que você explore o player do seu jeito e vá comentando em voz alta o que pensa, o que achou fácil e o que confundiu.
@@ -70,6 +70,9 @@ Estas notas não são para ler no vídeo.
 - Antes de cada entrevista com o avatar, combine com quem vai participar de desligar a VPN e o proxy.
   Com uma VPN ligada, o serviço de tradução do VLibras falhou e o avatar só soletrou as palavras.
   A lista "Antes de uma sessão com o avatar", no README do player, traz o passo a passo.
+- Na primeira vez que o painel do VLibras abre, ele demorou mais de 12 s para iniciar nos testes de 29/11/2026 e, nesse tempo, ignora os cliques nos trechos.
+  Peça a quem vai participar que abra o VLibras logo ao abrir a página, antes da Fase 3, e espere o avatar aparecer.
+  A caixa "Como usar" também avisa disso.
 - O texto não apresenta resultados das entrevistas (ainda não há dados) nem as limitações do avatar encontradas no estudo com intérpretes, para não influenciar a avaliação.
 - Pessoas surdas participam de uma fase futura, com nova emenda ao CEP.
   O vídeo não promete nada a elas.

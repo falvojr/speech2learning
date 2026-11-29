@@ -74,3 +74,15 @@ export function signingFeedback({ requested, panelWidth }) {
 export function gotoLabel(seconds) {
   return `${formatClock(seconds)}, ir para ${spokenTime(seconds)}`;
 }
+
+/** Texto que aparece no botão que pede ao avatar de Libras um trecho. A caixa "Como usar" e o roteiro do vídeo citam esse mesmo texto. */
+export const SIGN_BUTTON_LABEL = 'Ver em Libras';
+
+/**
+ * Nome acessível do botão que pede o trecho ao avatar.
+ * Começa pelo texto que aparece no botão (WCAG 2.5.3) e traz o horário por extenso, para o leitor de tela distinguir os botões da lista sem reler a frase do trecho.
+ * @param {number} seconds
+ */
+export function signLabel(seconds) {
+  return `${SIGN_BUTTON_LABEL}, trecho de ${spokenTime(seconds)}`;
+}

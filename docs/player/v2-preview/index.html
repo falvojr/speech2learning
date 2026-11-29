@@ -23,23 +23,28 @@
     <noscript><p class="aviso">Este player precisa de JavaScript para funcionar.</p></noscript>
     <div id="avisos-visiveis"></div>
 
+    <!-- O tamanho do texto e o contraste ficam à vista, e os outros ajustes ficam recolhidos para a leitura vir primeiro. -->
     <section class="ajustes" aria-labelledby="ajustes-titulo">
       <h2 id="ajustes-titulo">Ajustes de leitura</h2>
-      <div class="ajustes-lista">
-        <div class="tamanho" role="group" aria-labelledby="tamanho-rotulo">
-          <span id="tamanho-rotulo">Tamanho do texto</span>
-          <button type="button" class="vlibras-links" id="texto-menos" aria-label="Diminuir o texto">A−</button>
-          <output id="texto-valor">100%</output>
-          <button type="button" class="vlibras-links" id="texto-mais" aria-label="Aumentar o texto">A+</button>
-        </div>
-        <label class="vlibras-links"><input type="checkbox" id="alto-contraste"> Alto contraste</label>
-        <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
-        <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
-        <label class="vlibras-links"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
+      <div class="tamanho" role="group" aria-labelledby="tamanho-rotulo">
+        <span id="tamanho-rotulo">Tamanho do texto</span>
+        <button type="button" class="vlibras-links" id="texto-menos" aria-label="Diminuir o texto">A−</button>
+        <output id="texto-valor">100%</output>
+        <button type="button" class="vlibras-links" id="texto-mais" aria-label="Aumentar o texto">A+</button>
       </div>
+      <label class="vlibras-links"><input type="checkbox" id="alto-contraste"> Alto contraste</label>
+      <details class="mais-ajustes">
+        <summary class="vlibras-links">Mais ajustes: acompanhar, pausar e legendas</summary>
+        <div class="mais-ajustes-lista">
+          <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
+          <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
+          <label class="vlibras-links"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
+        </div>
+      </details>
     </section>
 
-    <section class="videos" aria-labelledby="videos-titulo">
+    <!-- Com um vídeo só, a lista não ajuda ninguém, então o código a esconde (veja startPlayerPage). -->
+    <section id="galeria" class="videos" aria-labelledby="videos-titulo">
       <h2 id="videos-titulo">Vídeos</h2>
       <ul id="lista-videos" class="lista-videos"></ul>
     </section>

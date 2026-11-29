@@ -52,6 +52,7 @@ Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
 ## Como saber se está bom
 
 - Dá para usar tudo só com o teclado, com o foco sempre visível.
+- O vídeo continua à vista enquanto se lê a transcrição, do primeiro ao último trecho, em telas largas.
 - Um leitor de tela lê cada controle com um nome claro (o horário é lido por extenso).
 - A página não tem rolagem horizontal em 320 px, nem com o texto em 150%.
 - O contraste passa do nível AA da WCAG 2.2 nos três temas (claro, escuro e alto contraste), e isso é conferido por teste automático.

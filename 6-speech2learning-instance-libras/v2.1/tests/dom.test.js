@@ -19,8 +19,8 @@ globalThis.document = {
   },
 };
 
-test('h marca botões, links e rótulos como controles que o VLibras não deve interceptar', () => {
-  for (const tag of ['button', 'a', 'label']) assert.equal(h(tag).className, 'vlibras-links');
+test('h marca botões, links, rótulos e summary como controles que o VLibras não deve interceptar', () => {
+  for (const tag of ['button', 'a', 'label', 'summary']) assert.equal(h(tag).className, 'vlibras-links');
   assert.equal(h('button', { class: 'ir' }).className, 'ir vlibras-links', 'a classe do chamador é mantida');
 });
 
@@ -37,9 +37,9 @@ test('h põe atributos, ouvintes e filhos, e ignora valores vazios', () => {
   assert.deepEqual(element.children, ['Ir']);
 });
 
-test('todo botão, link e rótulo do HTML estático já traz a classe de exclusão do VLibras', () => {
+test('todo botão, link, rótulo e summary do HTML estático já traz a classe de exclusão do VLibras', () => {
   const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
-  const controls = [...html.matchAll(/<(button|a|label)\b[^>]*>/g)].map((match) => match[0]);
+  const controls = [...html.matchAll(/<(button|a|label|summary)\b[^>]*>/g)].map((match) => match[0]);
   assert.ok(controls.length >= 8, 'o teste precisa achar os controles da página');
   const without = controls.filter((tag) => !/class="[^"]*\bvlibras-links\b[^"]*"/.test(tag));
   assert.deepEqual(without, []);

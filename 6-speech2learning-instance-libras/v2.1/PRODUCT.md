@@ -40,7 +40,7 @@ Quando uma decisão visual e uma decisão de acessibilidade entram em conflito, 
 ## Tom do texto na tela
 
 Calmo, direto e em frases curtas.
-Os rótulos dizem a ação ("Selecionar para o VLibras", "Pausar no fim do trecho"), sem jargão.
+Os rótulos dizem a ação ("Ver em Libras", "Pausar no fim do trecho"), sem jargão.
 Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
 
 ## O que o player não promete

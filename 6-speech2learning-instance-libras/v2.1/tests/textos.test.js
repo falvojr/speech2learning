@@ -1,0 +1,38 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { SIGN_BUTTON_LABEL } from '../src/adapters/presenters.js';
+import { listFiles } from '../tools/publish.mjs';
+
+// O nome do botão aparece em três lugares que as pessoas leem juntos: o botão, a caixa "Como usar" e o roteiro do vídeo.
+// Se um deles mudar sozinho, a instrução fica errada, então estes testes conferem que os três falam do mesmo botão.
+const projectDir = fileURLToPath(new URL('..', import.meta.url));
+const html = readFileSync(join(projectDir, 'src', 'index.html'), 'utf8');
+const roteiro = readFileSync(join(projectDir, 'content', 'roteiro-video-apresentacao.md'), 'utf8');
+
+test('a caixa "Como usar" e o roteiro do vídeo citam o botão pelo mesmo nome que a página mostra', () => {
+  assert.equal(SIGN_BUTTON_LABEL, 'Ver em Libras');
+  const comoUsar = /<section class="como-usar"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
+  assert.ok(comoUsar.includes(`"${SIGN_BUTTON_LABEL}"`), 'a caixa "Como usar" precisa citar o botão entre aspas');
+  assert.ok(roteiro.includes(`"${SIGN_BUTTON_LABEL}"`), 'o roteiro precisa citar o botão entre aspas');
+});
+
+test('o nome antigo do botão não sobrou em nenhum arquivo do código nem no roteiro', () => {
+  const srcDir = join(projectDir, 'src');
+  const files = listFiles(srcDir).map((file) => join(srcDir, file));
+  files.push(join(projectDir, 'content', 'roteiro-video-apresentacao.md'));
+  const leftovers = files.filter((file) => /Selecionar para o VLibras/.test(readFileSync(file, 'utf8')));
+  assert.deepEqual(leftovers, []);
+});
+
+test('o atalho para o VLibras começa escondido e vem depois dos atalhos para o vídeo e para a transcrição', () => {
+  const skips = [...html.matchAll(/<a class="pular[^"]*"[^>]*>[^<]*<\/a>/g)].map((match) => match[0]);
+  assert.equal(skips.length, 3);
+  assert.match(skips[0], /href="#video"/);
+  assert.match(skips[1], /href="#transcricao"/);
+  assert.match(skips[2], /id="pular-vlibras"/);
+  assert.match(skips[2], /\bhidden\b/, 'sem o widget carregado, o atalho não leva a lugar nenhum');
+  assert.match(skips[2], /class="[^"]*\bvlibras-links\b/);
+});

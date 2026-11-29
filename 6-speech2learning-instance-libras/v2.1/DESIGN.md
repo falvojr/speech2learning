@@ -85,7 +85,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 | --- | --- |
 | Horário do trecho | Botão com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
 | Trecho | Linha sem borda, com fundo suave sob o mouse. O trecho atual tem fundo `--realce-fundo` e contorno completo de 2 px |
-| Selecionar para o VLibras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário |
+| Ver em Libras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário. O nome acessível traz o horário por extenso ("Ver em Libras, trecho de 14 segundos") |
 | Aviso do trecho | Parágrafo pequeno abaixo do botão, só quando a pessoa precisa fazer algo para ver o avatar (por exemplo, abrir o VLibras). Sai quando o painel abre. Não é uma região viva, porque o leitor de tela já ouve o mesmo texto pela região de avisos |
 | Voltar ao trecho atual | Botão com borda de 2 px e fundo da página, à direita, preso ao topo da tela enquanto a transcrição rola. Só aparece quando o trecho atual sai da tela, e a faixa dele tem altura zero, para não empurrar a transcrição |
 | Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido. A lista só aparece com dois vídeos ou mais |

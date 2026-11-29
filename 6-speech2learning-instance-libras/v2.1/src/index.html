@@ -13,6 +13,8 @@
   <!-- A classe vlibras-links impede o widget do VLibras de interceptar o clique nos nossos controles (veja VLIBRAS_IGNORE_CLASS no gateway). -->
   <a class="pular vlibras-links" href="#video">Pular para o vídeo</a>
   <a class="pular vlibras-links" href="#transcricao">Pular para a transcrição</a>
+  <!-- O botão do VLibras fica no fim da página, onde o widget o põe, então este atalho só aparece quando o widget carrega (veja startPlayerPage). -->
+  <a class="pular vlibras-links" id="pular-vlibras" href="#" hidden>Pular para o VLibras</a>
 
   <header class="topo">
     <h1>Player acessível</h1>
@@ -61,8 +63,8 @@
           <h3 id="como-usar-titulo">Como usar</h3>
           <ol>
             <li>Leia a transcrição e escolha o horário de um trecho para ir até ele no vídeo.</li>
-            <li>Para ver um trecho em Libras, ative o VLibras no botão que aparece flutuando na tela.</li>
-            <li>Depois, use "Selecionar para o VLibras" no trecho que quiser. O avatar sinaliza o texto selecionado.</li>
+            <li>Para ver um trecho em Libras, abra o VLibras no botão que aparece flutuando na tela. Na primeira vez, ele pode demorar para iniciar: espere o avatar aparecer.</li>
+            <li>Depois, use "Ver em Libras" no trecho que quiser, ou clique no texto dele. O avatar sinaliza o texto.</li>
           </ol>
           <p>O avatar é um apoio para quando não há intérprete de Libras.</p>
           <p>Se o avatar só soletrar as palavras, letra por letra, e nunca fizer um sinal, a sua rede (uma VPN ou um proxy, por exemplo) pode estar bloqueando o serviço de tradução do VLibras. Desligue e recarregue a página.</p>

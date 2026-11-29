@@ -83,6 +83,21 @@ test('a classe de exclusão é a que o widget do VLibras reconhece', () => {
   assert.equal(VLIBRAS_IGNORE_CLASS, 'vlibras-links');
 });
 
+test('focusButton leva o foco ao botão do widget e diz false enquanto ele não existe', () => {
+  const { document, window } = createEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+  assert.equal(gateway.focusButton(), false, 'sem o wrapper do widget na página');
+
+  const button = { focused: 0, focus() { this.focused += 1; } };
+  const wrapper = { shadowRoot: null };
+  document.getElementById = (id) => (id === 'vlibras-access-wrapper' ? wrapper : null);
+  assert.equal(gateway.focusButton(), false, 'o wrapper existe, mas o shadow DOM ainda não');
+
+  wrapper.shadowRoot = { getElementById: (id) => (id === 'vlibras-button' ? button : null) };
+  assert.equal(gateway.focusButton(), true);
+  assert.equal(button.focused, 1);
+});
+
 test('visiblePanelWidth conta só o que aparece na janela e trata painel inert ou transparente como fechado', () => {
   const rect = (left, right) => ({ left, right });
   assert.equal(visiblePanelWidth({ rect: rect(700, 1000), viewportWidth: 1000 }), 300, 'painel inteiro na janela');

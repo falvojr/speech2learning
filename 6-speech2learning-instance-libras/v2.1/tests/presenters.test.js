@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, signingFeedback, spokenTime } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, SIGN_BUTTON_LABEL, signingFeedback, signLabel, spokenTime } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -42,6 +42,13 @@ test('formatDate escreve a data no formato do Brasil e ignora o que não for dat
 test('gotoLabel traz o horário escrito e por extenso', () => {
   assert.equal(gotoLabel(20), '0:20, ir para 20 segundos');
   assert.equal(gotoLabel(65), '1:05, ir para 1 minuto e 5 segundos');
+});
+
+test('signLabel começa pelo texto do botão e traz o horário por extenso', () => {
+  assert.equal(signLabel(14), 'Ver em Libras, trecho de 14 segundos');
+  assert.equal(signLabel(65), 'Ver em Libras, trecho de 1 minuto e 5 segundos');
+  // O nome acessível precisa conter o texto visível (WCAG 2.5.3), senão quem controla a tela por voz não acerta o botão.
+  assert.ok(signLabel(0).startsWith(SIGN_BUTTON_LABEL));
 });
 
 test('signingFeedback só pede uma mensagem na tela quando a pessoa precisa abrir o VLibras', () => {

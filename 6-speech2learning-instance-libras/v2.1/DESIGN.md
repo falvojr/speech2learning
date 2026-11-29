@@ -5,8 +5,12 @@ O público e a premissa de design universal estão em [PRODUCT.md](PRODUCT.md).
 Os valores aqui são os de [src/styles.css](src/styles.css), que é a fonte da verdade.
 
 Os princípios foram adaptados do que o [impeccable](https://impeccable.style) publica sobre tipografia, hierarquia e anti-padrões visuais.
-A ferramenta em si não é usada neste projeto: lemos as páginas públicas dela e aplicamos à mão.
-Ela cuida da camada visual, mas não substitui as verificações de acessibilidade (axe, teclado e leitor de tela).
+A ferramenta não é dependência do projeto, e nada dela foi instalado aqui.
+Em 28/11/2026 rodamos o detector dela uma vez, só o comando `npx impeccable detect` na versão 4.12.0, contra a página local em cinco tamanhos de tela, como lista de conferência.
+Ele não achou nenhum problema e deu duas sugestões leves.
+Uma era a última linha com uma palavra só nas listas do "Como usar", que foi corrigida com `text-wrap: pretty`.
+A outra, títulos pouco diferenciados do texto a 390 px, foi mantida, porque a transcrição vem antes do título.
+Ele cuida da camada visual e não tem regras de teclado, foco nem ARIA, então não substitui as verificações de acessibilidade (axe, teclado e leitor de tela).
 
 ## Princípios
 
@@ -50,7 +54,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 - Corpo em 1 rem, e o texto da transcrição em 1,125 rem, com altura de linha de 1,6.
 - Largura da linha limitada a 70 caracteres (`--medida`), que cabe na faixa de 65 a 75 recomendada para leitura.
 - Escala: 0,875 rem (apoio), 1 rem (corpo), 1,125 rem (leitura e título 3), 1,375 rem (título 2) e de 1,625 a 2,25 rem (título 1, fluido).
-- Títulos com `text-wrap: balance` e parágrafos com `text-wrap: pretty`, para evitar linhas órfãs.
+- Títulos com `text-wrap: balance`, e parágrafos e itens de lista com `text-wrap: pretty`, para evitar linhas órfãs.
 - Algarismos tabulares nos horários, para eles não balançarem.
 - O tamanho do texto é um ajuste da pessoa (87,5% a 150%) aplicado na raiz, e tudo acompanha.
 
@@ -58,7 +62,13 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 
 - Degraus de 0,25 rem (`--espaco-1` a `--espaco-8`) e margem lateral de 1 a 2 rem (`--gutter`).
 - Em telas largas (60 rem ou mais), o vídeo fica fixo ao lado da transcrição. Em telas estreitas, os blocos empilham.
-- Os ajustes ficam em colunas alinhadas: uma, duas ou três, conforme a largura.
+  A coluna do vídeo estica até a altura da transcrição, porque um elemento fixo só acompanha a rolagem dentro da coluna em que está.
+  Sem isso, o vídeo saía da tela depois de uns 25% da transcrição (medido em 28/11/2026), e um teste (`tests/layout.test.js`) confere a regra.
+- O tamanho do texto e o alto contraste ficam sempre à vista, na mesma linha do título dos ajustes em telas largas.
+  Os outros três ajustes (acompanhar o vídeo, pausar no fim do trecho e legendas) ficam recolhidos em "Mais ajustes", que abre na linha de baixo.
+  Em telas estreitas, os itens quebram linha em vez de estourar a tela.
+- Com um vídeo só, a lista de vídeos não aparece. Ela volta quando a galeria tiver dois vídeos ou mais.
+- A 1280×720, que é mais ou menos o tamanho de uma tela compartilhada em videochamada, o vídeo e os três primeiros trechos cabem na primeira tela.
 - A linha de cada trecho tem duas colunas (horário e texto).
   Quando a coluna da transcrição fica estreita (menos de 28 rem), por tela pequena ou texto ampliado, o horário vai para cima do texto.
   Isso usa container query em `rem`, que acompanha o tamanho do texto.
@@ -76,8 +86,9 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 | Horário do trecho | Botão com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
 | Trecho | Linha sem borda, com fundo suave sob o mouse. O trecho atual tem fundo `--realce-fundo` e contorno completo de 2 px |
 | Selecionar para o VLibras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário |
-| Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido |
+| Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido. A lista só aparece com dois vídeos ou mais |
 | Tamanho do texto | Dois botões com borda (A− e A+) e o valor entre eles |
+| Mais ajustes | Bloco recolhível nativo (`details`), fechado de início, com o triângulo nativo e o título em texto azul. O título leva a classe `vlibras-links`, como os outros controles |
 | Campos marcáveis | Caixas nativas, de 1,375 rem, com `accent-color` |
 | Avisos | Faixa com fundo e borda de 2 px, nunca só cor |
 
@@ -109,5 +120,7 @@ Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistem
 1. `npm test` (inclui o teste de contraste dos tokens).
 2. axe-core nos três temas, com a página aberta. O widget do VLibras fica fora da medição, porque ele cria um elemento direto no `body` que não pode ser movido e o axe aponta que ele está fora de uma região.
 3. Tela de 320 px com o texto em 150%: não pode haver rolagem horizontal.
-4. Navegação só por teclado, do começo ao fim, com o foco sempre visível.
-5. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).
+4. Tela de 1280×720 e de 1024×576: o vídeo e os primeiros trechos têm de caber na primeira tela, e o vídeo tem de continuar à vista enquanto se rola a transcrição inteira.
+5. Navegação só por teclado, do começo ao fim, com o foco sempre visível.
+   Com "Mais ajustes" fechado, os três ajustes de dentro não podem receber foco, e com ele aberto a ordem é a da tela.
+6. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).

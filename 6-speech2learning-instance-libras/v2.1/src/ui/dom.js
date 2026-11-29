@@ -1,12 +1,12 @@
 import { VLIBRAS_IGNORE_CLASS } from '../adapters/vlibras-gateway.js';
 
-/** Botões, links e rótulos são controles da página, e o widget do VLibras não deve interceptar o clique neles para traduzir o texto. */
-const OWN_CONTROLS = new Set(['button', 'a', 'label']);
+/** Botões, links, rótulos e o título de um bloco recolhível (summary) são controles da página, e o widget do VLibras não deve interceptar o clique neles para traduzir o texto. */
+const OWN_CONTROLS = new Set(['button', 'a', 'label', 'summary']);
 
 /**
  * Cria um elemento do DOM.
  * O texto entra sempre como texto, nunca como HTML.
- * Os controles (botão, link e rótulo) já saem marcados para o widget do VLibras não interceptar o clique deles.
+ * Os controles (botão, link, rótulo e summary) já saem marcados para o widget do VLibras não interceptar o clique deles.
  * @param {string} tag
  * @param {Record<string, string | boolean | Function | null | undefined>} [attrs]
  * @param {...(Node | string | null | undefined | false)} children

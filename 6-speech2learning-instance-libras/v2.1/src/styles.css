@@ -101,6 +101,10 @@ h3 { font-size: var(--titulo-3); font-weight: 650; }
 
 p {
   margin: 0 0 var(--espaco-3);
+}
+
+/* Evita a última linha com uma palavra só, nos parágrafos e nos itens de lista. */
+p, li {
   text-wrap: pretty;
 }
 
@@ -203,34 +207,52 @@ input[type="checkbox"] {
 
 /* ---------- Ajustes de leitura ---------- */
 
+/* O tamanho do texto e o contraste ficam sempre à vista, e os outros três ajustes ficam recolhidos em "Mais ajustes". */
+/* Tudo cabe em uma linha em telas largas, e em telas estreitas os itens quebram linha em vez de estourar a tela. */
 .ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--espaco-6);
   padding: var(--espaco-3) var(--espaco-4);
   background: var(--superficie);
   border-radius: var(--raio-grande);
 }
 
 .ajustes h2 {
+  flex-basis: 100%;
   margin-bottom: var(--espaco-1);
   font-size: var(--texto-base);
   font-weight: 650;
   letter-spacing: 0;
 }
 
-/* Os ajustes ficam em colunas alinhadas: uma em telas estreitas, duas em médias e três em largas. */
-/* O minmax(0, 1fr) deixa a coluna encolher abaixo do conteúdo, para o texto quebrar linha em vez de estourar a tela. */
-.ajustes-lista {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: 0 var(--espaco-6);
-}
-
-@media (min-width: 36rem) {
-  .ajustes-lista { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
+/* Em telas largas o título fica na mesma linha dos ajustes, o que poupa uma linha de altura antes do vídeo. */
 @media (min-width: 60rem) {
-  .ajustes-lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ajustes h2 {
+    flex-basis: auto;
+    margin-bottom: 0;
+  }
+}
+
+/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. */
+.mais-ajustes summary {
+  min-height: var(--alvo);
+  padding-block: var(--espaco-3);
+  color: var(--realce);
+  cursor: pointer;
+}
+
+/* Aberto, o bloco ocupa a linha inteira, e as opções ficam logo abaixo do título dele. */
+.mais-ajustes[open] {
+  flex-basis: 100%;
+}
+
+.mais-ajustes-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--espaco-6);
+  padding-bottom: var(--espaco-1);
 }
 
 .tamanho {
@@ -419,6 +441,12 @@ video {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     gap: var(--espaco-8) 3rem;
     align-items: start;
+  }
+
+  /* Um elemento fixo só acompanha a rolagem dentro da coluna em que está. */
+  /* Por isso a coluna do vídeo estica até a altura da transcrição: sem isso, o vídeo saía da tela depois de uns 25% dela. */
+  .coluna-video {
+    align-self: stretch;
   }
 
   .video-fixo {

@@ -19,6 +19,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const el = {
     video: $('player'),
     titulo: $('video-titulo'),
+    galeria: $('galeria'),
     videos: $('lista-videos'),
     trechos: $('trechos'),
     estado: $('transcricao-estado'),
@@ -119,6 +120,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
   // ---------- Lista de vídeos e transcrição ----------
 
   function renderGallery(items) {
+    // Com um vídeo só, a lista não ajuda ninguém e ocupa o lugar do vídeo, então ela fica escondida (e volta quando houver mais de um).
+    el.galeria.hidden = items.length < 2;
     el.videos.replaceChildren(...items.map((item) => h('li', {}, h('button', { type: 'button', 'data-id': item.id, onclick: () => select(item.id) }, item.title))));
   }
 

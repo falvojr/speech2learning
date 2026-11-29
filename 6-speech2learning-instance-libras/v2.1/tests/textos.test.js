@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SIGN_BUTTON_LABEL } from '../src/adapters/presenters.js';
+import { VLIBRAS_ACCESS_WRAPPER_ID } from '../src/adapters/vlibras-gateway.js';
 import { listFiles } from '../tools/publish.mjs';
 
 // O nome do botão aparece em três lugares que as pessoas leem juntos: o botão, a caixa "Como usar" e o roteiro do vídeo.
@@ -33,6 +34,8 @@ test('o atalho para o VLibras começa escondido e vem depois dos atalhos para o 
   assert.match(skips[0], /href="#video"/);
   assert.match(skips[1], /href="#transcricao"/);
   assert.match(skips[2], /id="pular-vlibras"/);
+  // Um href que não aponta para um elemento existente (como "#") faz o axe apontar o atalho como conteúdo fora de uma região da página.
+  assert.match(skips[2], new RegExp(`href="#${VLIBRAS_ACCESS_WRAPPER_ID}"`), 'o atalho precisa apontar para o elemento do widget que o gateway usa');
   assert.match(skips[2], /\bhidden\b/, 'sem o widget carregado, o atalho não leva a lugar nenhum');
   assert.match(skips[2], /class="[^"]*\bvlibras-links\b/);
 });

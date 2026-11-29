@@ -14,7 +14,8 @@
   <a class="pular vlibras-links" href="#video">Pular para o vídeo</a>
   <a class="pular vlibras-links" href="#transcricao">Pular para a transcrição</a>
   <!-- O botão do VLibras fica no fim da página, onde o widget o põe, então este atalho só aparece quando o widget carrega (veja startPlayerPage). -->
-  <a class="pular vlibras-links" id="pular-vlibras" href="#" hidden>Pular para o VLibras</a>
+  <!-- O href aponta para o elemento do widget (VLIBRAS_ACCESS_WRAPPER_ID no gateway), porque o axe só dispensa da regra de regiões os atalhos que apontam para um elemento que existe. -->
+  <a class="pular vlibras-links" id="pular-vlibras" href="#vlibras-access-wrapper" hidden>Pular para o VLibras</a>
 
   <header class="topo">
     <h1>Player acessível</h1>

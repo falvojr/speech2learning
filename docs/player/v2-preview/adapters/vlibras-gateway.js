@@ -8,8 +8,13 @@ export const VLIBRAS_IGNORE_CLASS = 'vlibras-links';
 
 const PANEL_ROOT_ID = 'vlibras-app-root';
 const PANEL_ID = 'vlibras-app';
-const ACCESS_WRAPPER_ID = 'vlibras-access-wrapper';
 const ACCESS_BUTTON_ID = 'vlibras-button';
+
+/**
+ * Id do elemento em que o widget guarda o botão que abre o avatar (o botão fica no shadow DOM dele).
+ * O atalho "Pular para o VLibras" aponta para este id, e o axe só dispensa da regra de regiões os atalhos que apontam para um elemento que existe.
+ */
+export const VLIBRAS_ACCESS_WRAPPER_ID = 'vlibras-access-wrapper';
 
 /** Abaixo desta largura, em pixels, o que o widget mostra é só o botão, e não o painel do avatar. */
 const MIN_PANEL_WIDTH = 120;
@@ -114,7 +119,7 @@ export class VLibrasGateway {
    * @returns {boolean} false se o botão ainda não existe, ou se uma versão futura do widget mudou a estrutura
    */
   focusButton() {
-    const button = this.#document.getElementById(ACCESS_WRAPPER_ID)?.shadowRoot?.getElementById(ACCESS_BUTTON_ID);
+    const button = this.#document.getElementById(VLIBRAS_ACCESS_WRAPPER_ID)?.shadowRoot?.getElementById(ACCESS_BUTTON_ID);
     if (!button) return false;
     button.focus();
     return true;

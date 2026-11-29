@@ -222,7 +222,9 @@ v2.1/
 - A tradução e a sinalização foram vistas funcionando no endereço publicado, no Chrome e no navegador embutido do app (Chromium), com o avatar mostrando palavras inteiras com o sinal e soletrando só o que não tem sinal.
 - O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos temas claro, escuro e de alto contraste.
   O widget do VLibras fica fora da medição: ele cria um elemento direto no `body`, que não pode ser movido, e o axe aponta que esse elemento está fora de uma região da página.
-  Essa medição é anterior ao botão "Voltar ao trecho atual" e ao aviso na linha do trecho (29/11/2026), que ainda não passaram pelo axe.
+  Em 29/11/2026 o axe 4.10.2 rodou de novo, com o botão "Voltar ao trecho atual", o aviso na linha do trecho, "Mais ajustes" aberto e o atalho "Pular para o VLibras" com foco, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste.
+  Ele achou uma violação, a regra `region` no atalho "Pular para o VLibras" (que tinha `href="#"`), e hoje não há nenhuma.
+  A 390 px o axe marca o contraste da linha de status ("32 trechos...") como "incompleto" enquanto o botão "Voltar ao trecho atual" a cobre em parte: ele não mede texto coberto por outro elemento, e não houve falha de contraste.
 - Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 

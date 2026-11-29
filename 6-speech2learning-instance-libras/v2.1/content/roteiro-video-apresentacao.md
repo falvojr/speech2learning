@@ -50,6 +50,7 @@ Estas notas não são para ler no vídeo.
   Ela tem termos técnicos ("reconhecimento de fala", "transcrição", "legenda", "avatar"), uma construção passiva e duas orações ligadas por "e", que é o tipo de frase de uma aula.
   A escolha final é da equipe.
   Para ela virar um trecho próprio na transcrição, faça uma pausa de meio segundo antes e depois dela na gravação.
+  O comando `npm run check:content` confere isso logo depois da transcrição (veja "Depois de gravar").
 - A frase foi escolhida olhando a tradução do VLibras em 28/11/2026.
   A glosa que o tradutor devolveu foi `SISTEMA RECONHECER FALA CONSEGUIR TRANSCREVER AULA INTEIRO TRANSCRIÇÃO USAR CRIAR&FUNDAR LEGENDA AVATAR LIBRAS`, e todas as palavras têm sinal no dicionário do widget.
   O `CRIAR&FUNDAR` é um marcador de sentido do próprio tradutor, e pode render um comentário de quem conhece a Libras.
@@ -85,6 +86,22 @@ De onde vem cada afirmação do texto:
 | Acessível não é o mesmo que inclusivo | Posição do autor, registrada na live de 17/11/2026 |
 | Muitas pessoas surdas têm a Libras como primeira língua, e a Libras tem gramática própria | Contexto do projeto. Confirme a redação com a tese antes de gravar |
 
+## Dados do vídeo na galeria
+
+Rascunho, para a equipe aprovar.
+O identificador é o nome da pasta do vídeo em `docs/api/videos/`, e o título e a descrição aparecem na página, acima da caixa "Como usar".
+
+| Campo | Valor |
+| --- | --- |
+| Identificador | `apresentacao-da-pesquisa` |
+| Título | Apresentação da pesquisa Speech2Learning |
+| Descrição | Apresentação da pesquisa Speech2Learning e do que vai acontecer na entrevista. |
+
+A descrição é curta de propósito.
+Num ensaio de 28/11/2026, a 1280×720, com uma descrição curta no lugar da do vídeo de exemplo (625 caracteres), a caixa "Como usar" subiu de 840 para 636 px do topo da página.
+O contrato pronto, com esses dados, está em [contrato-apresentacao-da-pesquisa.json](contrato-apresentacao-da-pesquisa.json), e um teste confere que ele bate com esta tabela.
+Ele não leva `transcriptVersion`, de propósito: a marca de revisada (v1) só entra depois de uma pessoa revisar o texto.
+
 ## Dicas de gravação
 
 Áudio, que é o que mais pesa, porque a transcrição automática parte dele:
@@ -101,20 +118,55 @@ De onde vem cada afirmação do texto:
 
 Imagem:
 
-- Formato horizontal (16:9), com o rosto visível, boa luz de frente e fundo simples.
+- Formato horizontal (16:9), em 1080p (1920×1080) a 25 ou 30 quadros por segundo, com o rosto visível, boa luz de frente e fundo simples.
+  O comando abaixo reduz a imagem para 720p, então gravar em resolução maior só deixa o arquivo original mais pesado.
 - Sem legenda queimada, sem texto na tela e sem música.
   A transcrição e a legenda ficam por conta do player.
 
 Arquivo: MP4 (H.264 com áudio AAC).
-Para ficar leve no GitHub Pages, comprima para cerca de 20 a 30 MB:
+Para ficar leve no GitHub Pages, comprima para cerca de 15 MB (o texto tem de 3 a 3,5 minutos):
 
 ```bash
 ffmpeg -i gravacao.mp4 -vf scale=-2:720 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart apresentacao.mp4
 ```
 
+Medido em 28/11/2026, com um vídeo de exemplo de 1 min 52 s (1080p, 25 fps, 117,7 MB), o comando levou 32 s num notebook com Intel Core i7 de 11ª geração e deixou o arquivo com 8,6 MB, ou cerca de 4,6 MB por minuto.
+É uma medida só, e imagem com mais movimento pesa mais.
+O conferidor (`npm run check:content`) avisa se o vídeo passar de 30 MB.
+
 ## Depois de gravar
 
-1. A transcrição automática (v0) é gerada com o Whisper, na preparação do conteúdo.
-2. Uma pessoa revisa o texto, e a versão revisada vira a v1. Os tempos não mudam.
-3. O vídeo, o contrato JSON e a legenda VTT entram em `docs/api/`, e o vídeo passa a aparecer na galeria.
-4. A revisão da transcrição deve ser feita antes de congelar a versão do player.
+Os comandos rodam na pasta `v2.1`.
+
+1. Comprima o vídeo com o comando acima e guarde o resultado em `docs/api/videos/apresentacao-da-pesquisa/main.mp4`.
+2. Gere a transcrição automática (v0), que roda o Whisper no seu computador:
+
+   ```bash
+   npm run transcribe -- --input ../../docs/api/videos/apresentacao-da-pesquisa/main.mp4 --id apresentacao-da-pesquisa
+   ```
+
+3. Confira a frase de referência logo em seguida, enquanto ainda dá para regravar:
+
+   ```bash
+   npm run check:content -- --legenda ../../docs/api/videos/apresentacao-da-pesquisa/subtitle/pt-BR.vtt
+   ```
+
+   A frase em negrito precisa ter virado um trecho só.
+   A revisão (v1) muda só o texto e não junta nem divide trechos, então, se o comando disser que a frase ficou dividida ou misturada com outro texto, o caminho é regravar com a pausa de meio segundo antes e depois dela.
+   Permitir que a revisão junte trechos é uma decisão em aberto, registrada em `DECISIONS.md`.
+4. Uma pessoa revisa o texto da legenda (`pt-BR.vtt`): corrige nomes e termos e deixa os tempos como estão.
+   Os erros novos entram em `content/glossario-transcricao.json`, para as próximas transcrições.
+5. Crie o contrato copiando [contrato-apresentacao-da-pesquisa.json](contrato-apresentacao-da-pesquisa.json) para `docs/api/apresentacao-da-pesquisa.json`.
+   Só depois da revisão, acrescente `"transcriptVersion": "v1"` ao `pt-BR`.
+6. Troque a lista de `docs/api/catalog.json` por `{ "contracts": ["apresentacao-da-pesquisa.json"] }`.
+   Para as entrevistas o catálogo lista só esse vídeo, e com um vídeo só a lista de vídeos nem aparece na página.
+   O vídeo antigo sai do catálogo, mas pode continuar no repositório.
+7. Rode o conferidor no modo das entrevistas:
+
+   ```bash
+   npm run check:content -- --entrevista
+   ```
+
+   Ele confere que o catálogo tem um vídeo só, que os arquivos existem, que a transcrição é a revisada (v1 ou mais) e que a frase de referência é um trecho próprio.
+   Ele não substitui ouvir o vídeo nem ler a transcrição.
+8. A revisão da transcrição deve ser feita antes de congelar a versão do player.

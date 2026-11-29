@@ -65,7 +65,8 @@ flowchart LR
 
 Para incluir um vídeo, coloque o vídeo em `docs/api/videos/<id>/main.mp4` e gere a legenda como descrito em "Como preparar a transcrição de um vídeo novo", mais abaixo.
 Depois, crie um contrato `docs/api/<id>.json` no mesmo formato do `mockV2.json` e acrescente o nome dele em `docs/api/catalog.json`.
-O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+Por fim, rode `npm run check:content`, que confere se o player consegue abrir o que o catálogo lista (veja "Como conferir o conteúdo").
+O roteiro de um vídeo próprio para a galeria está em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md), com o passo a passo de depois da gravação.
 
 ## Como preparar a transcrição de um vídeo novo
 
@@ -101,6 +102,42 @@ Quando aparecer um erro novo, acrescente-o ao glossário.
 
 A revisão de uma pessoa continua necessária, porque o glossário só cobre os erros já conhecidos.
 Não usamos `initial_prompt` nem `hotwords` para evitar esses erros, porque no `large-v3-turbo` eles causaram loop e trechos pulados em outro pipeline.
+
+## Como conferir o conteúdo
+
+Depois de mexer no catálogo, num contrato ou numa legenda, rode (a pasta de trabalho é esta, `v2.1`):
+
+```bash
+npm run check:content
+```
+
+O comando lê `docs/api/catalog.json` e tudo o que ele lista com o mesmo repositório que o player usa, só que com os arquivos lidos do disco e sem rede.
+Por isso, o que passa ali o player consegue abrir.
+Ele aponta o arquivo que falta (vídeo, legenda ou contrato), um JSON quebrado, uma legenda que o player não consegue ler, um endereço fora do repositório, um identificador repetido e um título ausente.
+Também avisa de vídeo com mais de 30 MB, de descrição ausente e de trechos sobrepostos.
+Os testes (`npm test`) e o CI rodam essa conferência no catálogo que está no repositório.
+
+Para as entrevistas há um modo mais estrito:
+
+```bash
+npm run check:content -- --entrevista
+```
+
+Além do básico, ele exige um vídeo só no catálogo, a transcrição revisada (v1 ou mais, no idioma `pt-BR`) e a frase de referência da Fase 3 em um trecho próprio.
+A frase é a única linha em negrito do texto para gravar, em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+O conferidor a procura ignorando maiúsculas, acentos e pontuação, e aceita pequenas diferenças da transcrição automática.
+Ele avisa quando a frase ficou dividida em dois ou mais trechos, misturada com outro texto no mesmo trecho ou ausente.
+Uma única palavra da frase que vá parar no trecho vizinho não é percebida.
+Use `--frase "texto"` para conferir outra frase.
+
+Logo depois de transcrever, dá para conferir só a frase, direto no arquivo da legenda e sem catálogo:
+
+```bash
+npm run check:content -- --legenda ../../docs/api/videos/<id>/subtitle/pt-BR.vtt
+```
+
+O conferidor olha os arquivos e a divisão em trechos.
+Ouvir o vídeo e revisar o texto da transcrição continuam sendo trabalho de uma pessoa.
 
 ## Como rodar, testar e publicar
 
@@ -152,8 +189,8 @@ v2.1/
 │  ├─ adapters/      repositório estático, VTT, VLibras e presenters
 │  └─ ui/            a página: preferências, elementos e eventos
 ├─ tests/            testes com o executor do próprio Node
-├─ tools/            servidor local, publicação e transcrição (gateway do Whisper)
-├─ content/          roteiros de conteúdo para a galeria
+├─ tools/            servidor local, publicação, transcrição (gateway do Whisper) e conferência do conteúdo
+├─ content/          roteiro do vídeo das entrevistas, modelo do contrato e glossário da transcrição
 ├─ PRODUCT.md        para quem é o player e o que ele precisa fazer
 ├─ DESIGN.md         o sistema visual (cores, tipografia, espaço e estados)
 └─ DECISIONS.md      decisões de projeto

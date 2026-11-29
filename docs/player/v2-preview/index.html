@@ -71,6 +71,8 @@
 
       <section id="transcricao" class="coluna-transcricao" aria-labelledby="transcricao-titulo" tabindex="-1">
         <h2 id="transcricao-titulo">Transcrição</h2>
+        <!-- O botão só aparece quando o trecho atual sai da tela (veja setActive), a faixa dele não ocupa altura, e ele fica à direita, onde a linha de status não tem texto. -->
+        <div class="voltar-area"><button type="button" id="voltar-ao-trecho" class="vlibras-links" hidden>Voltar ao trecho atual</button></div>
         <p id="transcricao-estado" class="estado" role="status">Carregando…</p>
         <ol id="trechos" class="trechos"></ol>
       </section>

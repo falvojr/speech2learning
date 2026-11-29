@@ -59,3 +59,20 @@ test('o título do bloco recolhido (summary) também leva a classe de exclusão 
 test('a lista de vídeos tem um id, para o código poder escondê-la quando há um vídeo só', () => {
   assert.match(html, /<section id="galeria" class="videos"/);
 });
+
+test('os botões do trecho não entram na seleção de texto, para o VLibras receber só o que foi dito', () => {
+  // Sem isso, selecionar dois trechos com o mouse leva junto o texto dos botões, e o avatar sinalizou "VLIBRAS 2 HORA 52 MINUTO".
+  assert.match(css, /\.trecho button,\s*\.voltar-area button\s*\{[^}]*\buser-select:\s*none/);
+});
+
+test('o botão "Voltar ao trecho atual" começa escondido e fica numa faixa de altura zero, para não empurrar a transcrição', () => {
+  assert.match(html, /<div class="voltar-area">\s*<button type="button" id="voltar-ao-trecho"[^>]*\bhidden\b[^>]*>Voltar ao trecho atual<\/button>\s*<\/div>/);
+  const area = rule(css, '.voltar-area');
+  assert.match(area, /position:\s*sticky/);
+  assert.match(area, /height:\s*0\b/);
+  assert.match(css, /^\.voltar-area button\s*\{[^}]*position:\s*absolute/m);
+});
+
+test('o botão "Voltar ao trecho atual" vem antes da lista de trechos, para quem usa o teclado chegar nele sem passar por todos os trechos', () => {
+  assert.ok(html.indexOf('id="voltar-ao-trecho"') < html.indexOf('id="trechos"'));
+});

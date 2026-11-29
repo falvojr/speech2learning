@@ -361,6 +361,14 @@ video {
   background: var(--superficie);
 }
 
+/* Os botões do trecho e o "Voltar ao trecho atual" não entram na seleção de texto. */
+/* Quem seleciona dois trechos com o mouse manda para o VLibras só o que foi dito, sem o "2:52" e o nome do botão. */
+.trecho button,
+.voltar-area button {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* O trecho atual tem fundo e um contorno completo, então não depende só da cor para ser percebido. */
 .trecho[aria-current="true"] {
   background: var(--realce-fundo);
@@ -403,6 +411,31 @@ video {
   border-color: transparent;
 }
 
+/* O aviso depois de pedir a sinalização (por exemplo, "Abra o VLibras...") ganha uma linha só quando existe, abaixo do texto. */
+.trecho .retorno {
+  grid-column: 2 / -1;
+  margin: 0;
+  font-size: var(--texto-pequeno);
+}
+
+/* O botão "Voltar ao trecho atual" fica preso ao topo da tela enquanto a transcrição rola, e a faixa dele tem altura zero para não empurrar nada. */
+.voltar-area {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+
+.voltar-area button {
+  position: absolute;
+  top: var(--espaco-1);
+  inset-inline-end: 0;
+  width: max-content;
+  background: var(--fundo);
+  border: 2px solid var(--realce);
+  font-weight: 600;
+}
+
 /* Quando a coluna fica estreita, por tela pequena ou por texto muito ampliado, o horário vai para cima do texto. */
 /* O rem em container query acompanha o tamanho do texto escolhido, o que uma media query não faz. */
 @container (max-width: 28rem) {
@@ -413,6 +446,10 @@ video {
 
   .trecho .sinalizar {
     padding-inline: 0;
+  }
+
+  .trecho .retorno {
+    grid-column: 1 / -1;
   }
 }
 

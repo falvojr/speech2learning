@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, spokenTime } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, signingFeedback, spokenTime } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -42,4 +42,23 @@ test('formatDate escreve a data no formato do Brasil e ignora o que não for dat
 test('gotoLabel traz o horário escrito e por extenso', () => {
   assert.equal(gotoLabel(20), '0:20, ir para 20 segundos');
   assert.equal(gotoLabel(65), '1:05, ir para 1 minuto e 5 segundos');
+});
+
+test('signingFeedback só pede uma mensagem na tela quando a pessoa precisa abrir o VLibras', () => {
+  const open = signingFeedback({ requested: true, panelWidth: 300 });
+  assert.deepEqual(open, { message: 'Trecho enviado ao VLibras.', visible: false });
+
+  const closed = signingFeedback({ requested: true, panelWidth: 0 });
+  assert.equal(closed.visible, true);
+  assert.match(closed.message, /Abra o VLibras/);
+  assert.doesNotMatch(closed.message, /enviado/, 'com o painel fechado, nada foi enviado ao avatar');
+
+  const unknown = signingFeedback({ requested: true, panelWidth: null });
+  assert.equal(unknown.visible, true);
+  assert.match(unknown.message, /Se o avatar não aparecer/);
+  assert.doesNotMatch(unknown.message, /enviado/, 'sem saber se o painel está aberto, não se afirma que algo foi enviado');
+
+  const unavailable = signingFeedback({ requested: false, panelWidth: 300 });
+  assert.equal(unavailable.visible, true);
+  assert.match(unavailable.message, /não está disponível/);
 });

@@ -31,6 +31,20 @@ test('findActiveSegment acha o trecho, trata o fim como exclusivo e devolve -1 n
   assert.equal(findActiveSegment(transcript, 99), -1);
 });
 
+test('findActiveSegment com keepInGaps mantém o trecho que acabou de terminar durante a pausa entre dois trechos', () => {
+  const keep = { keepInGaps: true };
+  assert.equal(findActiveSegment(transcript, 10, keep), 1, 'entre 9 s e 12 s o destaque fica no segundo trecho');
+  assert.equal(findActiveSegment(transcript, 9, keep), 1);
+  assert.equal(findActiveSegment(transcript, 11.99, keep), 1);
+  assert.equal(findActiveSegment(transcript, 12, keep), 2);
+  assert.equal(findActiveSegment(transcript, 99, keep), 2, 'depois do último trecho fica o último');
+  assert.equal(findActiveSegment(transcript, 3.5, keep), 0, 'dentro de um trecho não muda nada');
+
+  const late = createTranscript({ language: 'pt-BR', segments: [{ start: 2, end: 4, text: 'Começa depois.' }] });
+  assert.equal(findActiveSegment(late, 1, keep), -1, 'antes do primeiro trecho não há nenhum');
+  assert.equal(findActiveSegment(late, 1), -1);
+});
+
 test('goToSegment devolve o início e, se pedido, o fim do trecho', () => {
   assert.deepEqual(goToSegment(transcript, 1), { seekTo: 4, pauseAt: 9 });
   assert.deepEqual(goToSegment(transcript, 1, { pauseAtEnd: false }), { seekTo: 4, pauseAt: null });

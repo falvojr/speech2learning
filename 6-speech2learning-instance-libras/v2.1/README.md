@@ -200,7 +200,8 @@ v2.1/
 
 | Item | Situação |
 | --- | --- |
-| Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual | Pronto |
+| Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual, que continua nas pausas entre as falas | Pronto |
+| A tela acompanha o vídeo na transcrição sem puxar a pessoa de volta quando ela rola para ler adiante, e o botão "Voltar ao trecho atual" leva de volta | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
 | Botão "Selecionar para o VLibras" em cada trecho, com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
 | Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
@@ -213,12 +214,15 @@ v2.1/
 
 ## O que foi verificado
 
-- 52 testes automáticos passam (entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, contraste das cores nos três temas, controles do HTML e adaptador do VLibras).
+- Os testes automáticos passam (`npm test`: entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, conferidor do conteúdo, contraste das cores nos três temas, controles e layout do HTML e adaptador do VLibras).
 - Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o "Selecionar para o VLibras" funcionam (cliques reais, no Chromium).
   O painel não cobre mais o texto em telas de 800 a 1920 px.
+- No widget real (Chromium, 1280×720), em 29/11/2026: ao abrir o painel a página reserva 300 px, ao fechar ela volta à largura inteira (o vídeo passa de 391 para 513 px), e pedir um trecho com o painel fechado mostra o aviso na linha do trecho.
+  Com o vídeo tocando, rolar a transcrição para longe do trecho atual não puxa a tela de volta, e o botão "Voltar ao trecho atual" aparece e leva o foco ao horário do trecho.
 - A tradução e a sinalização foram vistas funcionando no endereço publicado, no Chrome e no navegador embutido do app (Chromium), com o avatar mostrando palavras inteiras com o sinal e soletrando só o que não tem sinal.
 - O axe-core (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas) não encontrou violações nos temas claro, escuro e de alto contraste.
   O widget do VLibras fica fora da medição: ele cria um elemento direto no `body`, que não pode ser movido, e o axe aponta que esse elemento está fora de uma região da página.
+  Essa medição é anterior ao botão "Voltar ao trecho atual" e ao aviso na linha do trecho (29/11/2026), que ainda não passaram pelo axe.
 - Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 

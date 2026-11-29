@@ -13,6 +13,19 @@ const PANEL_ID = 'vlibras-app';
 const MIN_PANEL_WIDTH = 120;
 
 /**
+ * Largura, em pixels, da parte do painel do avatar que aparece na tela.
+ * Ao ser fechado, o widget não remove o painel: ele o marca como inert e o desliza para fora da tela, com opacidade 0 e a mesma largura de antes.
+ * Por isso a largura do elemento não diz se o painel está aberto, e o que vale é o que aparece dentro da janela.
+ * @param {{ rect: { left: number, right: number }, viewportWidth: number, opacity?: number, inert?: boolean }} panel
+ * @returns {number} 0 se o painel estiver inert, transparente, fora da tela ou só do tamanho de um botão
+ */
+export function visiblePanelWidth({ rect, viewportWidth, opacity = 1, inert = false }) {
+  if (inert || opacity === 0) return 0;
+  const visible = Math.min(rect.right, viewportWidth) - Math.max(rect.left, 0);
+  return visible >= MIN_PANEL_WIDTH ? Math.round(visible) : 0;
+}
+
+/**
  * Gateway do VLibras, o avatar de Libras do governo federal.
  *
  * O VLibras é um widget fechado: não há API para comandar a sinalização, o elemento dele não pode ser movido no DOM (a inicialização quebra) e ele só sinaliza sob demanda, a partir do texto que a pessoa seleciona.
@@ -96,6 +109,7 @@ export class VLibrasGateway {
   /**
    * Avisa a largura, em pixels, que o painel do avatar ocupa na tela, e 0 quando o painel está fechado.
    * O painel fica num shadow DOM aberto, que o widget só cria na primeira vez em que é aberto.
+   * Aberto e fechado se distinguem pelo que aparece na janela (veja visiblePanelWidth), e a medida é refeita quando o painel muda de classe ou de estado, quando a janela muda de tamanho e quando as animações dele terminam.
    * Se uma versão futura do widget mudar isso, nada é avisado e a página segue com a reserva de espaço mínima.
    * @param {(width: number) => void} onChange
    * @returns {() => void} função que encerra a observação
@@ -107,13 +121,28 @@ export class VLibrasGateway {
     let lastWidth = -1;
     let resizeObserver = null;
     let shadowObserver = null;
+    let panelObserver = null;
 
     const report = () => {
-      const measured = panel?.isConnected ? Math.round(panel.getBoundingClientRect().width) : 0;
-      const width = measured >= MIN_PANEL_WIDTH ? measured : 0;
+      const width = panel?.isConnected
+        ? visiblePanelWidth({
+            rect: panel.getBoundingClientRect(),
+            viewportWidth: win.innerWidth,
+            opacity: Number(win.getComputedStyle(panel).opacity),
+            inert: panel.inert === true,
+          })
+        : 0;
       if (width === lastWidth) return;
       lastWidth = width;
       onChange(width);
+    };
+
+    // O widget abre e fecha o painel com uma animação, e a posição final só vale quando ela termina.
+    // Por isso a medida é feita já e de novo no fim das animações em curso.
+    const measure = () => {
+      report();
+      const animations = panel?.getAnimations?.() ?? [];
+      if (animations.length > 0) Promise.allSettled(animations.map((animation) => animation.finished)).then(report);
     };
 
     const findPanel = () => {
@@ -126,25 +155,33 @@ export class VLibrasGateway {
       }
 
       const next = shadow.getElementById(PANEL_ID);
-      if (next !== panel) {
-        resizeObserver?.disconnect();
-        panel = next;
-        if (panel) {
-          resizeObserver = new win.ResizeObserver(report);
-          resizeObserver.observe(panel);
-        }
+      if (next === panel) {
+        report();
+        return;
       }
-      report();
+      resizeObserver?.disconnect();
+      panelObserver?.disconnect();
+      panel = next;
+      if (panel) {
+        resizeObserver = new win.ResizeObserver(report);
+        resizeObserver.observe(panel);
+        panelObserver = new win.MutationObserver(measure);
+        panelObserver.observe(panel, { attributes: true, attributeFilter: ['class', 'inert', 'style'] });
+      }
+      measure();
     };
 
     const bodyObserver = new win.MutationObserver(findPanel);
     bodyObserver.observe(doc.body, { childList: true });
+    win.addEventListener('resize', report);
     findPanel();
 
     return () => {
       bodyObserver.disconnect();
       shadowObserver?.disconnect();
       resizeObserver?.disconnect();
+      panelObserver?.disconnect();
+      win.removeEventListener('resize', report);
     };
   }
 

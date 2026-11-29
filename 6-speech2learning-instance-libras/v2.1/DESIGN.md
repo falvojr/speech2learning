@@ -86,6 +86,8 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 | Horário do trecho | Botão com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
 | Trecho | Linha sem borda, com fundo suave sob o mouse. O trecho atual tem fundo `--realce-fundo` e contorno completo de 2 px |
 | Selecionar para o VLibras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário |
+| Aviso do trecho | Parágrafo pequeno abaixo do botão, só quando a pessoa precisa fazer algo para ver o avatar (por exemplo, abrir o VLibras). Sai quando o painel abre. Não é uma região viva, porque o leitor de tela já ouve o mesmo texto pela região de avisos |
+| Voltar ao trecho atual | Botão com borda de 2 px e fundo da página, à direita, preso ao topo da tela enquanto a transcrição rola. Só aparece quando o trecho atual sai da tela, e a faixa dele tem altura zero, para não empurrar a transcrição |
 | Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido. A lista só aparece com dois vídeos ou mais |
 | Tamanho do texto | Dois botões com borda (A− e A+) e o valor entre eles |
 | Mais ajustes | Bloco recolhível nativo (`details`), fechado de início, com o triângulo nativo e o título em texto azul. O título leva a classe `vlibras-links`, como os outros controles |
@@ -96,13 +98,14 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 
 - **Foco:** anel de 3 px na cor `--foco`, com 2 px de afastamento e um halo da cor do fundo. É visível sobre qualquer superfície, nos três temas.
 - **Sob o mouse:** só muda o fundo.
-- **Trecho atual:** exposto também por `aria-current="true"`.
+- **Trecho atual:** exposto também por `aria-current="true"`. Continua no último trecho durante as pausas entre as falas e só some antes do primeiro.
 - **Desativado:** opacidade reduzida e `aria-disabled`. Os botões A− e A+ continuam focáveis nos limites e avisam por voz.
 - **Texto selecionado:** fundo `--realce`, porque o texto selecionado é o que o VLibras sinaliza.
 
 ## Movimento
 
 Quase não há. O destaque do trecho e a rolagem acompanham o vídeo.
+A rolagem só acompanha enquanto a pessoa ainda vê o trecho anterior: se ela rolou a transcrição para outro ponto, a tela fica onde ela a deixou, e o botão "Voltar ao trecho atual" aparece.
 Com `prefers-reduced-motion: reduce`, a rolagem suave e qualquer transição são desligadas.
 Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistema.
 
@@ -123,4 +126,6 @@ Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistem
 4. Tela de 1280×720 e de 1024×576: o vídeo e os primeiros trechos têm de caber na primeira tela, e o vídeo tem de continuar à vista enquanto se rola a transcrição inteira.
 5. Navegação só por teclado, do começo ao fim, com o foco sempre visível.
    Com "Mais ajustes" fechado, os três ajustes de dentro não podem receber foco, e com ele aberto a ordem é a da tela.
-6. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).
+6. Com o vídeo tocando, role a transcrição para longe do trecho atual: a tela não pode voltar sozinha, o botão "Voltar ao trecho atual" tem de aparecer, e ao ativá-lo o foco tem de ir para o horário do trecho.
+7. Com o VLibras, abra e feche o painel: ao fechar, o vídeo tem de voltar à largura de antes, e pedir um trecho com o painel fechado tem de mostrar o aviso na linha do trecho.
+8. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).

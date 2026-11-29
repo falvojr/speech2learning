@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { VLIBRAS_IGNORE_CLASS, VLibrasGateway } from '../src/adapters/vlibras-gateway.js';
+import { VLIBRAS_IGNORE_CLASS, VLibrasGateway, visiblePanelWidth } from '../src/adapters/vlibras-gateway.js';
 
 // Um DOM de mentira, só com o que o gateway usa.
 function createEnvironment() {
@@ -83,22 +83,59 @@ test('a classe de exclusão é a que o widget do VLibras reconhece', () => {
   assert.equal(VLIBRAS_IGNORE_CLASS, 'vlibras-links');
 });
 
-// Observadores de mentira, para disparar as notificações na mão.
+test('visiblePanelWidth conta só o que aparece na janela e trata painel inert ou transparente como fechado', () => {
+  const rect = (left, right) => ({ left, right });
+  assert.equal(visiblePanelWidth({ rect: rect(700, 1000), viewportWidth: 1000 }), 300, 'painel inteiro na janela');
+  assert.equal(visiblePanelWidth({ rect: rect(850, 1150), viewportWidth: 1000 }), 150, 'só a parte que cabe na janela');
+  assert.equal(visiblePanelWidth({ rect: rect(1700, 2000), viewportWidth: 1000 }), 0, 'fora da tela, como o widget deixa o painel ao fechar');
+  assert.equal(visiblePanelWidth({ rect: rect(950, 1250), viewportWidth: 1000 }), 0, 'sobrando só uma ponta, que é o tamanho de um botão');
+  assert.equal(visiblePanelWidth({ rect: rect(700, 1000), viewportWidth: 1000, inert: true }), 0);
+  assert.equal(visiblePanelWidth({ rect: rect(700, 1000), viewportWidth: 1000, opacity: 0 }), 0);
+  assert.equal(visiblePanelWidth({ rect: rect(700, 1000), viewportWidth: 1000, opacity: 0.4 }), 300, 'meio transparente ainda é visível');
+});
+
+// Observadores e painel de mentira, para disparar as notificações na mão.
 function createPanelEnvironment() {
   const observers = [];
-  class FakeObserver {
-    constructor(callback) { this.callback = callback; this.disconnected = false; observers.push(this); }
-    observe() {}
+  const listeners = {};
+  const fakeObserver = (kind) => class {
+    constructor(callback) { this.kind = kind; this.callback = callback; this.disconnected = false; observers.push(this); }
+    observe(target, options = {}) { this.target = target; this.options = options; }
     disconnect() { this.disconnected = true; }
-  }
+  };
   const env = createEnvironment();
   const state = { rootExists: false, panel: null };
   const root = { shadowRoot: { getElementById: (id) => (id === 'vlibras-app' ? state.panel : null) } };
   env.document.getElementById = (id) => (id === 'vlibras-app-root' && state.rootExists ? root : null);
-  env.window.MutationObserver = FakeObserver;
-  env.window.ResizeObserver = FakeObserver;
-  const panel = (width) => ({ isConnected: true, getBoundingClientRect: () => ({ width }) });
-  return { ...env, observers, state, panel };
+  Object.assign(env.window, {
+    innerWidth: 1000,
+    MutationObserver: fakeObserver('mutation'),
+    ResizeObserver: fakeObserver('resize'),
+    getComputedStyle: (element) => ({ opacity: String(element.opacity) }),
+    addEventListener: (name, listener) => { listeners[name] = listener; },
+    removeEventListener: (name) => { delete listeners[name]; },
+  });
+
+  // O painel aberto fica encostado na borda direita da janela. Fechado, o widget o deixa inert, transparente e fora da tela.
+  const panel = (overrides = {}) => ({
+    isConnected: true,
+    inert: false,
+    opacity: 1,
+    left: 700,
+    right: 1000,
+    animations: [],
+    getBoundingClientRect() { return { left: this.left, right: this.right }; },
+    getAnimations() { return this.animations; },
+    ...overrides,
+  });
+  const closePanel = (target) => Object.assign(target, { inert: true, opacity: 0, left: 1700, right: 2000 });
+
+  // Dispara o observador mais recente que ainda está ativo e é do tipo pedido (e, nos de mutação, que olha os atributos do painel ou não).
+  const fire = (kind, { attributes = false } = {}) => {
+    const active = observers.filter((o) => o.kind === kind && !o.disconnected && Boolean(o.options?.attributes) === attributes);
+    active.at(-1).callback();
+  };
+  return { ...env, observers, listeners, state, panel, closePanel, fire };
 }
 
 test('observePanel não avisa nada enquanto o widget não criou o painel', () => {
@@ -108,42 +145,107 @@ test('observePanel não avisa nada enquanto o widget não criou o painel', () =>
   assert.deepEqual(widths, []);
 });
 
-test('observePanel avisa a largura do painel quando ele abre, muda e fecha, sem repetir avisos', () => {
-  const { document, window, observers, state, panel } = createPanelEnvironment();
+test('observePanel avisa a largura visível do painel quando ele abre, fecha e abre de novo, sem repetir avisos', () => {
+  const { document, window, state, panel, closePanel, fire } = createPanelEnvironment();
   const widths = [];
   new VLibrasGateway({ document, window }).observePanel((width) => widths.push(width));
 
   // O widget cria o painel na primeira abertura: o observador do body percebe e passa a observar o painel.
   state.rootExists = true;
-  state.panel = panel(300);
-  observers[0].callback();
+  state.panel = panel();
+  fire('mutation');
   assert.deepEqual(widths, [300]);
 
-  observers.at(-1).callback();
+  fire('resize');
   assert.deepEqual(widths, [300], 'a mesma largura não é avisada de novo');
 
-  // Fechado, o painel some ou encolhe para o tamanho de um botão.
-  state.panel = panel(40);
-  observers[1].callback();
-  assert.deepEqual(widths, [300, 0]);
+  // Ao fechar, o widget mantém o painel no DOM, com a mesma largura, mas inert e fora da tela.
+  closePanel(state.panel);
+  fire('mutation', { attributes: true });
+  assert.deepEqual(widths, [300, 0], 'o painel fechado continua com 300 px de largura e não pode contar como aberto');
+
+  fire('resize');
+  assert.deepEqual(widths, [300, 0], 'fechado continua em 0');
+
+  state.panel.inert = false;
+  state.panel.opacity = 1;
+  state.panel.left = 700;
+  state.panel.right = 1000;
+  fire('mutation', { attributes: true });
+  assert.deepEqual(widths, [300, 0, 300]);
 
   state.panel = null;
-  observers[1].callback();
-  assert.deepEqual(widths, [300, 0], 'sem painel continua em 0');
+  fire('mutation');
+  assert.deepEqual(widths, [300, 0, 300, 0], 'sem painel volta a 0');
 });
 
-test('observePanel trata painel fora do DOM como fechado e devolve uma função que encerra a observação', () => {
-  const { document, window, observers, state } = createPanelEnvironment();
+test('observePanel trata o painel fora da tela como fechado mesmo sem o atributo inert', () => {
+  const { document, window, state, panel } = createPanelEnvironment();
   const widths = [];
   state.rootExists = true;
-  state.panel = { isConnected: true, getBoundingClientRect: () => ({ width: 300 }) };
+  state.panel = panel({ left: 1700, right: 2000 });
+  new VLibrasGateway({ document, window }).observePanel((width) => widths.push(width));
+  assert.deepEqual(widths, [0]);
+});
+
+test('observePanel espera a animação terminar para medir a posição final, e mede de novo quando a janela muda de tamanho', async () => {
+  const { document, window, listeners, state, panel, fire } = createPanelEnvironment();
+  const widths = [];
+  state.rootExists = true;
+  // Abrindo, o painel começa transparente e fora de lugar, e só depois da animação chega à posição final.
+  const opening = panel({ opacity: 0, left: 1000, right: 1300 });
+  let finish;
+  opening.animations = [{ finished: new Promise((resolve) => { finish = resolve; }) }];
+  state.panel = opening;
+  new VLibrasGateway({ document, window }).observePanel((width) => widths.push(width));
+  assert.deepEqual(widths, [0]);
+
+  Object.assign(opening, { opacity: 1, left: 700, right: 1000 });
+  fire('mutation', { attributes: true });
+  assert.deepEqual(widths, [0, 300]);
+
+  // Uma animação que termina depois também refaz a medida.
+  const closing = panel();
+  let finishClosing;
+  closing.animations = [{ finished: new Promise((resolve) => { finishClosing = resolve; }) }];
+  state.panel = closing;
+  fire('mutation');
+  assert.deepEqual(widths, [0, 300], 'a mesma largura não é avisada de novo');
+  Object.assign(closing, { opacity: 0, left: 1700, right: 2000 });
+  finishClosing();
+  finish();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(widths, [0, 300, 0]);
+
+  // Numa janela estreita, o painel cobre a janela inteira e a largura visível é a da janela.
+  state.panel = panel();
+  fire('mutation');
+  assert.deepEqual(widths, [0, 300, 0, 300]);
+  window.innerWidth = 400;
+  state.panel.left = 100;
+  state.panel.right = 400;
+  listeners.resize();
+  assert.deepEqual(widths, [0, 300, 0, 300], 'o painel continua inteiro dentro da janela');
+  window.innerWidth = 250;
+  listeners.resize();
+  assert.deepEqual(widths, [0, 300, 0, 300, 150], 'a parte cortada pela janela não conta');
+});
+
+test('observePanel devolve uma função que encerra todas as observações', () => {
+  const { document, window, observers, listeners, state, panel, fire } = createPanelEnvironment();
+  const widths = [];
+  state.rootExists = true;
+  state.panel = panel();
   const stop = new VLibrasGateway({ document, window }).observePanel((width) => widths.push(width));
   assert.deepEqual(widths, [300]);
+  assert.ok(observers.some((o) => o.kind === 'mutation' && o.options.attributes), 'o painel é observado por mudança de atributos');
+  assert.equal(typeof listeners.resize, 'function');
 
   state.panel.isConnected = false;
-  observers.at(-1).callback();
-  assert.deepEqual(widths, [300, 0]);
+  fire('resize');
+  assert.deepEqual(widths, [300, 0], 'painel fora do DOM é painel fechado');
 
   stop();
   assert.ok(observers.every((observer) => observer.disconnected));
+  assert.equal(listeners.resize, undefined, 'o ouvinte de resize também sai');
 });

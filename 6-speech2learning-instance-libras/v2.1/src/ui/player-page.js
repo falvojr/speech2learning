@@ -4,7 +4,7 @@ import { openLearningObject } from '../core/use-cases/open-learning-object.js';
 import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
-import { formatClock, formatDate, gotoLabel } from '../adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, signingFeedback } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -23,6 +23,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     videos: $('lista-videos'),
     trechos: $('trechos'),
     estado: $('transcricao-estado'),
+    voltar: $('voltar-ao-trecho'),
     descricao: $('descricao'),
     avisos: $('avisos'),
     visiveis: $('avisos-visiveis'),
@@ -39,7 +40,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const prefs = loadPreferences(window);
   // avatarWidth é a largura que o painel do avatar ocupa (0 se estiver fechado) e fica null enquanto não for possível observar o painel.
-  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, avatarWidth: null };
+  // activeVisible diz se o trecho atual está à vista na tela, e quem o atualiza é o observador de interseção (veja setActive).
+  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, avatarWidth: null, activeVisible: true };
 
   // ---------- Avisos ----------
 
@@ -155,11 +157,11 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   async function select(id) {
     setStatus('Carregando a transcrição…');
+    setActive(-1);
     el.trechos.replaceChildren();
     try {
       const opened = await openLearningObject({ repository }, { id, language });
       state.opened = opened;
-      state.active = -1;
       state.pauseAt = null;
       el.video.pause();
       el.video.src = opened.object.videoUrl;
@@ -180,15 +182,61 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   // ---------- Interação com a transcrição ----------
 
-  function setActive(index, { scroll = false } = {}) {
-    const items = el.trechos.children;
-    items[state.active]?.removeAttribute('aria-current');
-    state.active = index;
-    const item = items[index];
-    if (!item) return;
-    item.setAttribute('aria-current', 'true');
-    if (scroll && prefs.follow) item.scrollIntoView({ block: 'nearest', behavior: reduceMotion?.matches ? 'auto' : 'smooth' });
+  // O botão "Voltar ao trecho atual" aparece quando o trecho atual sai da tela, por exemplo quando a pessoa rola a transcrição para ler adiante.
+  const activeObserver = window.IntersectionObserver
+    ? new window.IntersectionObserver((entries) => {
+        state.activeVisible = entries.at(-1).isIntersecting;
+        updateBackButton();
+      })
+    : null;
+
+  function updateBackButton() {
+    el.voltar.hidden = state.active < 0 || state.activeVisible;
   }
+
+  const isInView = (item) => {
+    const { top, bottom } = item.getBoundingClientRect();
+    return bottom > 0 && top < window.innerHeight;
+  };
+
+  const scrollBehavior = () => (reduceMotion?.matches ? 'auto' : 'smooth');
+
+  /**
+   * Marca o trecho atual (-1 para nenhum).
+   * Com follow, a tela leva o trecho para a vista, mas só se a pessoa ainda estava vendo o trecho anterior: se ela rolou a transcrição para outro ponto, a tela não volta sozinha.
+   * Com force, a tela vai até o trecho mesmo assim, o que vale quando a própria pessoa mexeu na barra do vídeo.
+   */
+  function setActive(index, { follow = false, force = false } = {}) {
+    const items = el.trechos.children;
+    const previous = items[state.active];
+    const watching = !previous || isInView(previous);
+    previous?.removeAttribute('aria-current');
+    state.active = index;
+    activeObserver?.disconnect();
+    const item = items[index];
+    if (!item) {
+      updateBackButton();
+      return;
+    }
+    item.setAttribute('aria-current', 'true');
+    if (follow && prefs.follow && (force || watching)) item.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+    activeObserver?.observe(item);
+  }
+
+  // Põe o destaque no trecho que o vídeo está tocando. Nas pausas entre as falas fica o último trecho, para o destaque não apagar.
+  function syncActive({ force = false } = {}) {
+    if (!state.opened) return;
+    const index = findActiveSegment(state.opened.transcript, el.video.currentTime, { keepInGaps: true });
+    if (index !== state.active || force) setActive(index, { follow: force || !el.video.paused, force });
+  }
+
+  el.voltar.addEventListener('click', () => {
+    const item = el.trechos.children[state.active];
+    if (!item) return;
+    item.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+    // O botão some quando o trecho aparece, então o foco vai para o horário do trecho, em vez de se perder.
+    item.querySelector('.ir').focus({ preventScroll: true });
+  });
 
   function markOwnSeek() {
     state.ownSeek = true;
@@ -224,19 +272,21 @@ export function startPlayerPage({ document, window, repository, avatar, language
     window.requestAnimationFrame(watchPause);
   }
 
-  // A mensagem para o leitor de tela depende de o avatar estar disponível e de o painel estar aberto.
-  function signingMessage(requested) {
-    if (!requested) return 'Trecho selecionado, mas o VLibras não está disponível agora.';
-    if (state.avatarWidth === 0) return 'Trecho selecionado. Abra o VLibras, no botão à direita da tela, para ver em Libras.';
-    if (state.avatarWidth > 0) return 'Trecho enviado ao VLibras.';
-    return 'Trecho selecionado. Use o VLibras para ver em Libras.';
+  // Quando a pessoa precisa fazer algo para ver o avatar (abrir o painel, por exemplo), o aviso também aparece na linha do trecho, e não só para o leitor de tela.
+  // Ele sai quando outro trecho é enviado ou quando o painel abre.
+  function showSigningNote(item, message) {
+    el.trechos.querySelector('.retorno')?.remove();
+    if (item && message) item.append(h('p', { class: 'retorno' }, message));
   }
 
   function selectForSigning(index) {
     // Valida o trecho e entrega o parágrafo ao avatar, que seleciona o texto e pede a sinalização.
     prepareSegmentForSigning(state.opened.transcript, index);
-    const paragraph = el.trechos.children[index].querySelector('.texto');
-    announce(signingMessage(avatar.sign(paragraph)));
+    const item = el.trechos.children[index];
+    const requested = avatar.sign(item.querySelector('.texto'));
+    const { message, visible } = signingFeedback({ requested, panelWidth: state.avatarWidth });
+    announce(message);
+    showSigningNote(item, visible ? message : null);
   }
 
   el.trechos.addEventListener('click', (event) => {
@@ -248,16 +298,18 @@ export function startPlayerPage({ document, window, repository, avatar, language
   });
 
   el.video.addEventListener('timeupdate', () => {
-    const time = el.video.currentTime;
-    if (state.pauseAt != null && time >= state.pauseAt - 0.05) stopAtEnd();
-    if (!state.opened) return;
-    const index = findActiveSegment(state.opened.transcript, time);
-    if (index !== state.active) setActive(index, { scroll: !el.video.paused });
+    if (state.pauseAt != null && el.video.currentTime >= state.pauseAt - 0.05) stopAtEnd();
+    syncActive();
   });
 
   el.video.addEventListener('seeked', () => {
-    if (state.ownSeek) state.ownSeek = false;
-    else state.pauseAt = null;
+    if (state.ownSeek) {
+      state.ownSeek = false;
+      return;
+    }
+    // A pessoa mexeu na barra do vídeo: a transcrição vai para onde o vídeo está, toque ele ou não.
+    state.pauseAt = null;
+    syncActive({ force: true });
   });
 
   el.video.addEventListener('error', () => showNotice('video', 'Não foi possível carregar o vídeo. Verifique a conexão e tente de novo.'));
@@ -268,6 +320,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
   avatar.observePanel((width) => {
     state.avatarWidth = width;
     root.style.setProperty('--avatar-largura', `${width}px`);
+    if (width > 0) showSigningNote(null);
   });
 
   avatar.load().then(({ ready }) => {

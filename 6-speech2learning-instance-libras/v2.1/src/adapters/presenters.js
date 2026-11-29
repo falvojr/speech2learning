@@ -52,6 +52,21 @@ export function formatDate(iso) {
 }
 
 /**
+ * Mensagem depois de pedir ao avatar que sinalize um trecho.
+ * `requested` diz se o pedido chegou ao widget, e `panelWidth` é a largura que o painel do avatar ocupa na tela (0 se estiver fechado, ou null se ainda não deu para observá-lo).
+ * `visible` diz se a mensagem também precisa aparecer na tela, o que só vale quando a pessoa tem algo a fazer para ver o avatar.
+ * Com o painel aberto, o próprio avatar é o retorno, e a mensagem fica só para o leitor de tela.
+ * @param {{ requested: boolean, panelWidth: number | null }} result
+ * @returns {{ message: string, visible: boolean }}
+ */
+export function signingFeedback({ requested, panelWidth }) {
+  if (!requested) return { message: 'O VLibras não está disponível agora, então não dá para ver este trecho em Libras.', visible: true };
+  if (panelWidth === 0) return { message: 'Abra o VLibras, no botão à direita da tela, para ver este trecho em Libras.', visible: true };
+  if (panelWidth === null) return { message: 'Trecho selecionado. Se o avatar não aparecer, abra o VLibras no botão à direita da tela e peça o trecho de novo.', visible: true };
+  return { message: 'Trecho enviado ao VLibras.', visible: false };
+}
+
+/**
  * Nome acessível do botão que leva o vídeo a um trecho.
  * Traz o horário escrito e por extenso, para não ser lido como um número solto.
  * @param {number} seconds

@@ -88,6 +88,8 @@ function nextSteps({ id, language, target }) {
     `2. Se ainda não existir, crie docs/api/${id}.json no formato do mockV2.json, com "subtitleUrl": "videos/${id}/subtitle/${language}.vtt".`,
     '3. Depois da revisão, acrescente "transcriptVersion": "v1" ao idioma, no contrato.',
     `4. Acrescente "${id}.json" à lista de docs/api/catalog.json.`,
+    '5. Confira o conteúdo com: npm run check:content',
+    `Se este for o vídeo de apresentação das entrevistas, confira já se a frase de referência ficou em um trecho só: npm run check:content -- --legenda "${target}"`,
   ].join('\n');
 }
 

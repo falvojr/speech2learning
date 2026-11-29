@@ -34,3 +34,5 @@ jobs:
         run: npm test
       - name: A prévia publicada está igual ao código
         run: npm run check:preview
+      - name: O catálogo abre no player
+        run: npm run check:content

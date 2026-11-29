@@ -39,6 +39,8 @@ Atualize quando algo mudar.
 | 25 | O gateway aplica um glossário de correções (`content/glossario-transcricao.json`, no formato do glossário da skill de transcrição) antes de gravar a legenda v0, por um caso de uso do núcleo (`applyGlossary`) | No teste real, o nome do autor saiu como "V. Newton" nas três vezes. Trocar os erros conhecidos de nomes na geração reduz o trabalho da revisão, sem usar `initial_prompt` nem `hotwords`, que causaram loop. A legenda continua sendo a v0, com os tempos intactos, e a revisão de uma pessoa continua necessária |
 | 26 | Para as entrevistas, com um vídeo só a lista de vídeos não aparece, e só o tamanho do texto e o alto contraste ficam à vista: os outros três ajustes ficam em "Mais ajustes" (`details`, fechado de início) | A 1280×720, tamanho de uma tela compartilhada em videochamada, a lista e os cinco ajustes empurravam o vídeo para 426 px do topo, e a 1024×576 só a borda dele aparecia. Agora ele começa a 260 px (a 1280×720) e os três primeiros trechos cabem na primeira tela. O tamanho do texto e o contraste são os ajustes mais universais e ficam à vista. Os outros só mudam o comportamento (acompanhar, pausar, legendas) e seguem a um clique ou a um Enter. Segue o princípio de leitura primeiro do [DESIGN.md](DESIGN.md) |
 | 27 | O vídeo fixo acompanha a transcrição inteira: a coluna do vídeo estica até a altura da transcrição (`align-self: stretch`), e `tests/layout.test.js` confere a regra | A auditoria de 28/11/2026 mediu que o vídeo ficava fixo só dentro da própria coluna (cerca de 1.000 px), e a transcrição tem 4.300 px. Depois de uns 25% da rolagem o vídeo saía da tela, e clicar em um horário mais adiante levava o vídeo para um ponto que a pessoa não via. Agora ele fica à vista em qualquer ponto da rolagem |
+| 28 | O conteúdo da galeria é conferido por `npm run check:content` (`tools/check-content.mjs`), que lê o catálogo com o mesmo repositório do player, com os arquivos lidos do disco. O modo `--entrevista` exige um vídeo só, a transcrição revisada (v1 ou mais) e a frase de referência da Fase 3 em um trecho próprio, e `--legenda` confere só a frase, logo depois de transcrever | Usar o repositório do player evita que o conferidor aceite o que o player não abre, e um teste roda a conferência no catálogo real a cada `npm test`. A revisão (v1) muda só o texto e mantém os tempos, então uma frase de referência que o Whisper dividir em dois trechos só se corrige regravando, e por isso vale ver isso logo depois de transcrever. Num ensaio de 28/11/2026, o texto do roteiro lido por uma voz sintética do Windows (212 s, 31 trechos) passou pelo gateway, e a frase de referência saiu como um trecho só (10,9 s, com 100% das palavras). Uma voz sintética não tem as pausas de uma pessoa, então isso não garante o mesmo resultado na gravação real |
+
 ## Em aberto
 
 - **A qualidade da transcrição automática.**
@@ -48,11 +50,20 @@ Atualize quando algo mudar.
 - **A tradução do VLibras em outros navegadores.**
   Ela funcionou no Chrome e no navegador embutido do app (Chromium), sem VPN.
   Falta ver no Firefox, no Safari e em um celular de verdade antes da Fase 3.
-- **A caixa "Como usar" ainda fica abaixo da primeira tela a 1280×720** (a 840 px do topo, com o vídeo de exemplo), porque a descrição do vídeo vem antes dela.
-  A descrição do vídeo final é escrita por nós e pode ser curta, e então a caixa sobe.
-  Se continuar fora da primeira tela, vale levá-la para cima da descrição ou recolhê-la.
+- **A caixa "Como usar" ainda fica em parte abaixo da primeira tela a 1280×720.**
+  Com a descrição do vídeo de exemplo (625 caracteres), ela começa a 840 px do topo.
+  Num ensaio de 28/11/2026 com uma descrição curta, começou a 636 px, e então só o título e o primeiro item aparecem na primeira tela.
+  Se o vídeo final continuar assim, vale levá-la para cima da descrição ou recolhê-la.
 - Data do congelamento (depende da data da primeira entrevista).
-- Quais vídeos de uso livre vão para a galeria. O candidato é um vídeo de apresentação da pesquisa gravado por Venilton, com roteiro em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
-- Qual trecho será a referência da Fase 3 do protocolo (o roteiro do vídeo sugere um).
+- **Os dados do vídeo das entrevistas.**
+  O vídeo de apresentação da pesquisa, gravado por Venilton, tem roteiro em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
+  O identificador (`apresentacao-da-pesquisa`), o título e a descrição curta estão como rascunho no roteiro, com o modelo do contrato em `content/`, e esperam aprovação.
+  Enquanto o vídeo não é gravado, o catálogo continua com o vídeo de exemplo.
+  Na hora de publicar, o catálogo passa a listar só o vídeo novo, e o antigo sai do catálogo e continua no repositório.
+- Qual trecho será a referência da Fase 3 do protocolo (o roteiro do vídeo sugere um, e o conferidor lê a frase do próprio roteiro).
+- **Se a revisão (v1) pode juntar trechos.**
+  Hoje ela muda só o texto e mantém os tempos, que é a regra do caso de uso `reviewTranscript`.
+  Se o Whisper dividir a frase de referência em dois trechos, as saídas são regravar (com a pausa de meio segundo antes e depois) ou deixar a revisão juntar os dois, o que muda essa regra.
+  Nada foi decidido, e o `check:content` só avisa que a frase ficou dividida.
 - Se as cópias da v2.0 forem abertas ao público como arquivo histórico, o Felipe precisa autorizar e a licença precisa ser registrada. Enquanto isso, ficam privadas.
 - Como o conteúdo revisado (metadados v1) será versionado e citado.

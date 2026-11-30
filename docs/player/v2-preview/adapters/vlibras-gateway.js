@@ -19,6 +19,12 @@ export const VLIBRAS_ACCESS_WRAPPER_ID = 'vlibras-access-wrapper';
 /** Abaixo desta largura, em pixels, o que o widget mostra é só o botão, e não o painel do avatar. */
 const MIN_PANEL_WIDTH = 120;
 
+/** Endereço do pedido de tradução do widget (POST traducao2.vlibras.gov.br/translate). É a única prova de que um pedido de sinalização foi aceito. */
+const TRANSLATION_REQUEST = /\/translate(\?|$)/;
+
+/** O painel mostra este texto enquanto o avatar inicia. Na partida a frio ele aparece só depois de uns 9 s e sai por volta dos 19 s, então a ausência dele não prova que o avatar está pronto. */
+const STARTING_TEXT = /iniciando/i;
+
 /**
  * Largura, em pixels, da parte do painel do avatar que aparece na tela.
  * Ao ser fechado, o widget não remove o painel: ele o marca como inert e o desliza para fora da tela, com opacidade 0 e a mesma largura de antes.
@@ -47,15 +53,18 @@ export class VLibrasGateway {
   #scriptUrl;
   #appUrl;
   #timeoutMs;
+  #now;
   #ready = false;
   #promise = null;
+  #openedAt = null;
 
-  constructor({ document, window, scriptUrl = 'https://vlibras.gov.br/app/vlibras-plugin.js', appUrl = 'https://vlibras.gov.br/app', timeoutMs = 10000 }) {
+  constructor({ document, window, scriptUrl = 'https://vlibras.gov.br/app/vlibras-plugin.js', appUrl = 'https://vlibras.gov.br/app', timeoutMs = 10000, now = () => Date.now() }) {
     this.#document = document;
     this.#window = window;
     this.#scriptUrl = scriptUrl;
     this.#appUrl = appUrl;
     this.#timeoutMs = timeoutMs;
+    this.#now = now;
   }
 
   isReady() {
@@ -119,10 +128,54 @@ export class VLibrasGateway {
    * @returns {boolean} false se o botão ainda não existe, ou se uma versão futura do widget mudou a estrutura
    */
   focusButton() {
-    const button = this.#document.getElementById(VLIBRAS_ACCESS_WRAPPER_ID)?.shadowRoot?.getElementById(ACCESS_BUTTON_ID);
+    const button = this.#accessButton();
     if (!button) return false;
     button.focus();
     return true;
+  }
+
+  /**
+   * Abre o painel do avatar, clicando no botão flutuante do widget, se o painel estiver fechado.
+   * @returns {boolean} true se o clique foi feito, e false se o painel já está aberto ou se o botão não existe
+   */
+  openPanel() {
+    if (this.panelState().open) return false;
+    const button = this.#accessButton();
+    if (!button) return false;
+    button.click();
+    return true;
+  }
+
+  /**
+   * Diz como está o painel do avatar neste instante.
+   * `open` vale quando o painel aparece na janela (veja visiblePanelWidth), `starting` quando ele ainda mostra que está iniciando, e `ageMs` é o tempo, em milissegundos, desde que ele apareceu (null se estiver fechado).
+   * @returns {{ open: boolean, starting: boolean, ageMs: number | null }}
+   */
+  panelState() {
+    const panel = this.#panel();
+    const open = this.#visibleWidth(panel) > 0;
+    if (!open) {
+      this.#openedAt = null;
+      return { open: false, starting: false, ageMs: null };
+    }
+    this.#openedAt ??= this.#now();
+    return { open: true, starting: STARTING_TEXT.test(panel.textContent ?? ''), ageMs: this.#now() - this.#openedAt };
+  }
+
+  /**
+   * Avisa cada vez que o widget pede uma tradução ao serviço do VLibras, com o endereço e o status HTTP da resposta.
+   * O pedido só aparece depois que a resposta chega, e é a prova de que o avatar aceitou o texto: durante a partida a frio, os cliques no texto são ignorados e nada é pedido.
+   * @param {(entry: { url: string, status: number | undefined }) => void} callback
+   * @returns {() => void} função que encerra a escuta
+   */
+  onTranslation(callback) {
+    const Observer = this.#window.PerformanceObserver;
+    if (typeof Observer !== 'function') return () => {};
+    const observer = new Observer((list) => {
+      for (const entry of list.getEntries()) if (TRANSLATION_REQUEST.test(entry.name)) callback({ url: entry.name, status: entry.responseStatus });
+    });
+    observer.observe({ type: 'resource' });
+    return () => observer.disconnect();
   }
 
   /**
@@ -143,14 +196,9 @@ export class VLibrasGateway {
     let panelObserver = null;
 
     const report = () => {
-      const width = panel?.isConnected
-        ? visiblePanelWidth({
-            rect: panel.getBoundingClientRect(),
-            viewportWidth: win.innerWidth,
-            opacity: Number(win.getComputedStyle(panel).opacity),
-            inert: panel.inert === true,
-          })
-        : 0;
+      const width = this.#visibleWidth(panel);
+      if (width > 0) this.#openedAt ??= this.#now();
+      else this.#openedAt = null;
       if (width === lastWidth) return;
       lastWidth = width;
       onChange(width);
@@ -202,6 +250,28 @@ export class VLibrasGateway {
       panelObserver?.disconnect();
       win.removeEventListener('resize', report);
     };
+  }
+
+  /** O botão flutuante que abre o painel, dentro do shadow DOM do widget. */
+  #accessButton() {
+    return this.#document.getElementById(VLIBRAS_ACCESS_WRAPPER_ID)?.shadowRoot?.getElementById(ACCESS_BUTTON_ID) ?? null;
+  }
+
+  /** O painel do avatar, que o widget só cria na primeira abertura. */
+  #panel() {
+    return this.#document.getElementById(PANEL_ROOT_ID)?.shadowRoot?.getElementById(PANEL_ID) ?? null;
+  }
+
+  /** Largura da parte do painel que aparece na janela (0 se ele não existe, saiu do DOM ou está fechado). */
+  #visibleWidth(panel) {
+    if (!panel?.isConnected) return 0;
+    const win = this.#window;
+    return visiblePanelWidth({
+      rect: panel.getBoundingClientRect(),
+      viewportWidth: win.innerWidth,
+      opacity: Number(win.getComputedStyle(panel).opacity),
+      inert: panel.inert === true,
+    });
   }
 
   /** Cria a marcação que o widget espera encontrar na página. */

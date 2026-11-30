@@ -13,18 +13,19 @@ const projectDir = fileURLToPath(new URL('..', import.meta.url));
 const html = readFileSync(join(projectDir, 'src', 'index.html'), 'utf8');
 const roteiro = readFileSync(join(projectDir, 'content', 'roteiro-video-apresentacao.md'), 'utf8');
 
-test('a caixa "Como usar" e o roteiro do vídeo citam o botão pelo mesmo nome que a página mostra', () => {
-  assert.equal(SIGN_BUTTON_LABEL, 'Ver em Libras');
-  const comoUsar = /<section class="como-usar"[\s\S]*?<\/section>/.exec(html)?.[0] ?? '';
-  assert.ok(comoUsar.includes(`"${SIGN_BUTTON_LABEL}"`), 'a caixa "Como usar" precisa citar o botão entre aspas');
+test('o botão, a ajuda da página e o roteiro do vídeo falam do botão de Libras pelo mesmo nome', () => {
+  assert.equal(SIGN_BUTTON_LABEL, 'Ver trecho atual em Libras');
+  assert.match(html, new RegExp(`<button type="button" id="ver-em-libras"[^>]*>${SIGN_BUTTON_LABEL}</button>`), 'o botão da página tem o texto da constante');
+  const ajuda = /<details class="ajuda">[\s\S]*?<\/details>/.exec(html)?.[0] ?? '';
+  assert.ok(ajuda.includes(`"${SIGN_BUTTON_LABEL}"`), 'a ajuda precisa citar o botão entre aspas');
   assert.ok(roteiro.includes(`"${SIGN_BUTTON_LABEL}"`), 'o roteiro precisa citar o botão entre aspas');
 });
 
-test('o nome antigo do botão não sobrou em nenhum arquivo do código nem no roteiro', () => {
+test('os nomes antigos do botão não sobraram em nenhum arquivo do código nem no roteiro', () => {
   const srcDir = join(projectDir, 'src');
   const files = listFiles(srcDir).map((file) => join(srcDir, file));
   files.push(join(projectDir, 'content', 'roteiro-video-apresentacao.md'));
-  const leftovers = files.filter((file) => /Selecionar para o VLibras/.test(readFileSync(file, 'utf8')));
+  const leftovers = files.filter((file) => /Selecionar para o VLibras|"Ver em Libras"/.test(readFileSync(file, 'utf8')));
   assert.deepEqual(leftovers, []);
 });
 

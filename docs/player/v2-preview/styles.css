@@ -157,7 +157,16 @@ p, li {
   padding-inline: var(--gutter);
 }
 
-.topo { padding-block: var(--espaco-6) var(--espaco-2); }
+/* O título fica à esquerda e a barra de ajustes (tamanho do texto e contraste) à direita. Em telas estreitas a barra vai para baixo do título. */
+.topo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--espaco-3) var(--espaco-6);
+  padding-block: var(--espaco-6) var(--espaco-2);
+}
+
 main { padding-block: var(--espaco-4) var(--espaco-8); }
 
 .topo p {
@@ -213,52 +222,23 @@ input[type="checkbox"] {
 
 /* ---------- Ajustes de leitura ---------- */
 
-/* O tamanho do texto e o contraste ficam sempre à vista, e os outros três ajustes ficam recolhidos em "Mais ajustes". */
-/* Tudo cabe em uma linha em telas largas, e em telas estreitas os itens quebram linha em vez de estourar a tela. */
+/* Só o tamanho do texto e o contraste ficam no cabeçalho, porque valem para a página inteira. */
+/* "Acompanhar" e "Pausar no fim do trecho" ficam junto da transcrição, e "Legendas" junto do vídeo, porque cada uma age ali. */
+/* O título do bloco (h2) fica só para o leitor de tela, que o usa para nomear a região. */
 .ajustes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 var(--espaco-6);
-  padding: var(--espaco-3) var(--espaco-4);
+  gap: 0 var(--espaco-4);
+  padding: var(--espaco-1) var(--espaco-3);
   background: var(--superficie);
   border-radius: var(--raio-grande);
 }
 
-.ajustes h2 {
-  flex-basis: 100%;
-  margin-bottom: var(--espaco-1);
-  font-size: var(--texto-base);
-  font-weight: 650;
-  letter-spacing: 0;
-}
-
-/* Em telas largas o título fica na mesma linha dos ajustes, o que poupa uma linha de altura antes do vídeo. */
-@media (min-width: 60rem) {
-  .ajustes h2 {
-    flex-basis: auto;
-    margin-bottom: 0;
-  }
-}
-
-/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. */
-.mais-ajustes summary {
-  min-height: var(--alvo);
-  padding-block: var(--espaco-3);
-  color: var(--realce);
-  cursor: pointer;
-}
-
-/* Aberto, o bloco ocupa a linha inteira, e as opções ficam logo abaixo do título dele. */
-.mais-ajustes[open] {
-  flex-basis: 100%;
-}
-
-.mais-ajustes-lista {
+.opcoes-transcricao {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--espaco-6);
-  padding-bottom: var(--espaco-1);
 }
 
 .tamanho {
@@ -311,6 +291,37 @@ video {
   border-radius: var(--raio-grande);
 }
 
+/* O botão de Libras fica logo abaixo do vídeo e da opção de legendas, e o aviso do pedido, abaixo dele. É o único botão cheio da tela, porque é a ação principal do avatar. */
+.acao-libras {
+  margin-top: var(--espaco-1);
+}
+
+#ver-em-libras {
+  width: 100%;
+  min-height: 3rem;
+  font-weight: 600;
+  color: var(--fundo);
+  background: var(--realce);
+  border-color: var(--realce);
+}
+
+#ver-em-libras:hover {
+  color: var(--realce);
+  background: var(--realce-fundo);
+}
+
+/* A altura de duas linhas fica reservada, para o aviso entrar e sair sem empurrar a descrição do vídeo. */
+.estado-libras {
+  min-height: calc(2 * 1.6 * var(--texto-pequeno));
+  margin: var(--espaco-2) 0 0;
+  font-size: var(--texto-pequeno);
+}
+
+.opcao-video {
+  margin-top: var(--espaco-1);
+  font-size: var(--texto-pequeno);
+}
+
 .descricao {
   max-width: var(--medida);
   margin-top: var(--espaco-3);
@@ -323,6 +334,19 @@ video {
   margin-top: var(--espaco-6);
   padding-top: var(--espaco-4);
   border-top: 1px solid var(--divisor);
+}
+
+.como-usar .dica {
+  margin-bottom: var(--espaco-1);
+  color: var(--suave);
+}
+
+/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. */
+.ajuda summary {
+  min-height: var(--alvo);
+  padding-block: var(--espaco-2);
+  color: var(--realce);
+  cursor: pointer;
 }
 
 .como-usar ol {
@@ -356,7 +380,7 @@ video {
 .trecho {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas: "hora texto" ". sinalizar";
+  grid-template-areas: "hora texto";
   gap: var(--espaco-1) var(--espaco-4);
   align-items: start;
   padding: var(--espaco-3);
@@ -367,8 +391,8 @@ video {
   background: var(--superficie);
 }
 
-/* Os botões do trecho e o "Voltar ao trecho atual" não entram na seleção de texto. */
-/* Quem seleciona dois trechos com o mouse manda para o VLibras só o que foi dito, sem o "2:52" e o nome do botão. */
+/* O horário do trecho e o "Voltar ao trecho atual" não entram na seleção de texto. */
+/* Quem seleciona dois trechos com o mouse manda para o VLibras só o que foi dito, sem o "2:52". */
 .trecho button,
 .voltar-area button {
   -webkit-user-select: none;
@@ -405,26 +429,6 @@ video {
   line-height: 1.6;
 }
 
-/* A ação de apoio fica discreta: sem caixa, com sublinhado, para não competir com o horário. */
-.trecho .sinalizar {
-  grid-area: sinalizar;
-  justify-self: start;
-  min-height: var(--alvo);
-  padding-inline: var(--espaco-2);
-  font-size: var(--texto-pequeno);
-  text-align: start;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  border-color: transparent;
-}
-
-/* O aviso depois de pedir a sinalização (por exemplo, "Abra o VLibras...") ganha uma linha só quando existe, abaixo do texto. */
-.trecho .retorno {
-  grid-column: 2 / -1;
-  margin: 0;
-  font-size: var(--texto-pequeno);
-}
-
 /* O botão "Voltar ao trecho atual" fica preso ao topo da tela enquanto a transcrição rola, e a faixa dele tem altura zero para não empurrar nada. */
 .voltar-area {
   position: sticky;
@@ -448,15 +452,7 @@ video {
 @container (max-width: 28rem) {
   .trecho {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "hora" "texto" "sinalizar";
-  }
-
-  .trecho .sinalizar {
-    padding-inline: 0;
-  }
-
-  .trecho .retorno {
-    grid-column: 1 / -1;
+    grid-template-areas: "hora" "texto";
   }
 }
 
@@ -493,9 +489,13 @@ video {
     align-self: stretch;
   }
 
+  /* O bloco tem fundo próprio e a folga de cima como espaço interno, porque entre o vídeo, as legendas e o botão há vãos, e sem fundo a descrição que rola por trás aparecia por eles. */
   .video-fixo {
     position: sticky;
-    top: var(--espaco-4);
+    top: 0;
+    z-index: 1;
+    padding-top: var(--espaco-4);
+    background: var(--fundo);
   }
 }
 

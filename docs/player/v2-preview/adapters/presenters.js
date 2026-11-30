@@ -52,18 +52,31 @@ export function formatDate(iso) {
 }
 
 /**
- * Mensagem depois de pedir ao avatar que sinalize um trecho.
- * `requested` diz se o pedido chegou ao widget, e `panelWidth` é a largura que o painel do avatar ocupa na tela (0 se estiver fechado, ou null se ainda não deu para observá-lo).
- * `visible` diz se a mensagem também precisa aparecer na tela, o que só vale quando a pessoa tem algo a fazer para ver o avatar.
- * Com o painel aberto, o próprio avatar é o retorno, e a mensagem fica só para o leitor de tela.
- * @param {{ requested: boolean, panelWidth: number | null }} result
- * @returns {{ message: string, visible: boolean }}
+ * Mensagem de cada estado de um pedido de sinalização (veja requestSigning), para aparecer abaixo do botão e ser lida pelo leitor de tela.
+ * `time` é o horário do trecho pedido, como 0:14, e só entra na mensagem de enviado.
+ * @param {string} status 'sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'enviado', 'sem-resposta' ou 'demorou'
+ * @param {{ time?: string }} [options]
+ * @returns {string} texto vazio para um estado desconhecido
  */
-export function signingFeedback({ requested, panelWidth }) {
-  if (!requested) return { message: 'O VLibras não está disponível agora, então não dá para ver este trecho em Libras.', visible: true };
-  if (panelWidth === 0) return { message: 'Abra o VLibras, no botão à direita da tela, para ver este trecho em Libras.', visible: true };
-  if (panelWidth === null) return { message: 'Trecho selecionado. Se o avatar não aparecer, abra o VLibras no botão à direita da tela e peça o trecho de novo.', visible: true };
-  return { message: 'Trecho enviado ao VLibras.', visible: false };
+export function librasStatusMessage(status, { time } = {}) {
+  switch (status) {
+    case 'sem-trecho':
+      return 'Escolha um horário na transcrição, ou toque o vídeo, para definir o trecho.';
+    case 'indisponivel':
+      return 'O VLibras não está disponível agora, então não dá para ver este trecho em Libras.';
+    case 'abrindo':
+      return 'Abrindo o VLibras…';
+    case 'preparando':
+      return 'Preparando o avatar. Na primeira vez, isso pode levar até meio minuto.';
+    case 'enviado':
+      return time ? `Trecho de ${time} enviado ao avatar.` : 'Trecho enviado ao avatar.';
+    case 'sem-resposta':
+      return 'O avatar não respondeu. Se ele só soletrar as palavras ou ficar parado, a rede (uma VPN ou um proxy, por exemplo) pode estar bloqueando o serviço de tradução. Desligue e recarregue a página.';
+    case 'demorou':
+      return 'O avatar demorou demais para iniciar. Recarregue a página e tente de novo.';
+    default:
+      return '';
+  }
 }
 
 /**
@@ -116,14 +129,5 @@ export function isTitleCasePtBr(text) {
   return String(text ?? '').trim().replace(/\s+/g, ' ') === titleCasePtBr(text);
 }
 
-/** Texto que aparece no botão que pede ao avatar de Libras um trecho. A caixa "Como usar" e o roteiro do vídeo citam esse mesmo texto. */
-export const SIGN_BUTTON_LABEL = 'Ver em Libras';
-
-/**
- * Nome acessível do botão que pede o trecho ao avatar.
- * Começa pelo texto que aparece no botão (WCAG 2.5.3) e traz o horário por extenso, para o leitor de tela distinguir os botões da lista sem reler a frase do trecho.
- * @param {number} seconds
- */
-export function signLabel(seconds) {
-  return `${SIGN_BUTTON_LABEL}, trecho de ${spokenTime(seconds)}`;
-}
+/** Texto do botão que pede ao avatar de Libras o trecho atual. A caixa de ajuda e o roteiro do vídeo citam esse mesmo texto. */
+export const SIGN_BUTTON_LABEL = 'Ver trecho atual em Libras';

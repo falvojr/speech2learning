@@ -203,8 +203,9 @@ v2.1/
 | Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual, que continua nas pausas entre as falas | Pronto |
 | A tela acompanha o vídeo na transcrição sem puxar a pessoa de volta quando ela rola para ler adiante, e o botão "Voltar ao trecho atual" leva de volta | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
-| Botão "Ver em Libras" em cada trecho (com o painel aberto, clicar no texto do trecho também funciona), com instruções de uso na tela | Pronto, e funciona com o painel do avatar aberto. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
-| Controles de acessibilidade: tamanho do texto, alto contraste, acompanhar o vídeo, pausar no fim do trecho e legendas | Pronto. As preferências ficam salvas no navegador |
+| Um botão "Ver trecho atual em Libras" sob o vídeo, que abre o VLibras sozinho, espera ele iniciar e repete o envio até o avatar responder, com o andamento num aviso abaixo do botão (com o painel aberto, clicar no texto do trecho também funciona) | Pronto. Num teste a frio, com um clique só, o avatar sinalizou em 7,7 s. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
+| Controles de acessibilidade, cada um junto do que muda: tamanho do texto e alto contraste no cabeçalho, acompanhar o vídeo e pausar no fim do trecho na transcrição, legendas sob o vídeo | Pronto. As preferências ficam salvas no navegador |
+| Dica de uma linha e "Ajuda" recolhida, no lugar da caixa longa de instruções | Pronto |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
 | Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
@@ -229,6 +230,12 @@ v2.1/
   Não houve violação nem item incompleto. O "incompleto" que aparecia a 390 px, com o botão cobrindo a linha de status, não apareceu nas duas posições de rolagem testadas, e ele depende de onde a tela está.
 - Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham. Conferido de novo em 30/11/2026, com a paleta índigo, a 320 px com o texto em 150%.
 - Em 30/11/2026, no Chromium, os temas claro, escuro e de alto contraste foram vistos com o foco do teclado visível nos três (anel violeta nos temas claro e escuro, amarelo no alto contraste), e o título da aba e os títulos da página saem em Title Case.
+- Em 30/11/2026, no Chromium, a 1280×720, com a página recarregada e o VLibras nunca aberto, um clique em "Ver trecho atual em Libras" abriu o painel, mostrou "Abrindo o VLibras…" e "Preparando o avatar…", e terminou com "Trecho de 0:19 enviado ao avatar", com o avatar sinalizando.
+  A tradução (`POST /translate`) respondeu 200 em 7,5 s, mas a partida a frio já levou perto de 22 s em outra medida (o painel aparece em 3 s e mostra "Iniciando" de 9 s a 19 s), e num painel de teste oculto o widget nem terminou de iniciar em 60 s.
+  Nesse caso o aviso "O avatar demorou demais para iniciar" apareceu como projetado. Sem trecho escolhido, o aviso pede um horário e o painel não abre.
+- Em 30/11/2026, a 1024×576 com o texto em 150%, o bloco fixo do vídeo (vídeo, legendas, botão e aviso) cabe na tela e agora tem fundo próprio, e a 320 px com o texto em 150% não há rolagem horizontal.
+  O axe 4.10.2 também rodou nesta versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com o aviso sob o botão de Libras, a "Ajuda" aberta, o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco: nenhuma violação e nenhum item incompleto.
+  A 390 px a medição foi feita com a tela no alto e com a tela rolada até a transcrição, que é onde o botão "Voltar" cobria a linha de status.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
@@ -236,7 +243,7 @@ v2.1/
 - **A tradução do VLibras depende da rede.**
   Com uma VPN ligada, a chamada a `traducao2.vlibras.gov.br/translate` falhou no preflight de CORS (inclusive no site oficial gov.br), e o avatar soletrou as palavras letra por letra.
   Sem a VPN, a mesma chamada passou (HTTP 200) e o avatar passou a sinalizar, no Chrome e no navegador embutido do app.
-  A página não consegue corrigir isso, então avisa em "Como usar".
+  A página não consegue corrigir isso, então avisa na "Ajuda" e, quando o avatar não responde, no aviso abaixo do botão de Libras.
 - **Só foi visto em navegadores Chromium.**
   Faltam o Firefox, o Safari e um celular de verdade, que também têm mecanismos próprios de bloqueio e de CORS.
 - **O avatar depende de detalhes do widget.**
@@ -248,9 +255,10 @@ v2.1/
 ## Antes de uma sessão com o avatar
 
 1. Desligue VPN e proxy, ou peça isso a quem vai participar.
-2. Abra a página e, logo em seguida, abra o painel do VLibras (o botão flutuante à direita, ou o atalho "Pular para o VLibras" no teclado).
-   Na primeira vez ele demorou mais de 12 s para iniciar e, nesse tempo, ignora os cliques. Espere o avatar aparecer.
-   Depois, use "Ver em Libras" em um trecho, ou clique no texto dele.
+2. Abra a página, escolha o horário de um trecho e use o botão "Ver trecho atual em Libras", logo abaixo do vídeo.
+   Ele abre o VLibras sozinho. Na primeira vez o avatar demorou de uns 8 s a uns 22 s para iniciar e, nesse tempo, ignora o texto, então o botão repete o envio até o avatar responder, e o aviso abaixo dele mostra o andamento.
+   Para não deixar essa espera cair na hora da avaliação, peça a quem vai participar que use o botão uma vez antes da Fase 3. O atalho "Pular para o VLibras" leva o foco do teclado ao botão flutuante do widget.
+   Com o painel aberto, também dá para clicar no texto de um trecho.
 3. Confira se o avatar faz sinais. Se ele só soletrar as palavras, letra por letra, a rede está bloqueando o serviço de tradução.
 4. Se o widget perguntar se pode coletar dados anônimos de uso, a resposta é de quem está usando a página. O player não responde por ela.
 

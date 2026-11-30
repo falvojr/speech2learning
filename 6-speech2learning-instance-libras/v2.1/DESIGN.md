@@ -65,7 +65,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
   Siglas e nomes com maiúscula no meio ou com número (IAs, VLibras, Speech2Learning) ficam como estão.
   A regra vale para os títulos da página (h1 a h3), para o título da aba e para o título em português de cada vídeo, e o `titleCasePtBr` (em `presenters.js`) a aplica.
   Os testes (`tests/titulos.test.js`) e o `npm run check:content` conferem, e dizem como o título ficaria certo.
-  Rótulos de botões, de campos e o resumo de "Mais ajustes" não são títulos e continuam com a primeira palavra em maiúscula só.
+  Rótulos de botões, de campos e o resumo da "Ajuda" não são títulos e continuam com a primeira palavra em maiúscula só.
 - O título principal leva a palavra-chave na cor de destaque ("Player **Acessível**"). É só ênfase: o texto do título continua inteiro, e a cor passa de 4,5:1 sobre o fundo nos três temas.
 - Algarismos tabulares nos horários, para eles não balançarem.
 - O tamanho do texto é um ajuste da pessoa (87,5% a 150%) aplicado na raiz, e tudo acompanha.
@@ -76,9 +76,14 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 - Em telas largas (60 rem ou mais), o vídeo fica fixo ao lado da transcrição. Em telas estreitas, os blocos empilham.
   A coluna do vídeo estica até a altura da transcrição, porque um elemento fixo só acompanha a rolagem dentro da coluna em que está.
   Sem isso, o vídeo saía da tela depois de uns 25% da transcrição (medido em 28/11/2026), e um teste (`tests/layout.test.js`) confere a regra.
-- O tamanho do texto e o alto contraste ficam sempre à vista, na mesma linha do título dos ajustes em telas largas.
-  Os outros três ajustes (acompanhar o vídeo, pausar no fim do trecho e legendas) ficam recolhidos em "Mais ajustes", que abre na linha de baixo.
-  Em telas estreitas, os itens quebram linha em vez de estourar a tela.
+- Cada ajuste fica junto do que ele muda, e nenhum fica recolhido.
+  O tamanho do texto e o alto contraste, que valem para a página toda, ficam numa barra à direita do título, no cabeçalho.
+  "Acompanhar o vídeo na transcrição" e "Pausar no fim do trecho" ficam sob o título da transcrição, e "Legendas sobre o vídeo" fica sob o vídeo.
+  Em telas estreitas, a barra do cabeçalho vai para baixo do título, e os itens quebram linha em vez de estourar a tela.
+- O botão "Ver trecho atual em Libras" e o aviso dele ficam dentro do bloco fixo do vídeo, para estarem sempre à vista em telas largas.
+  O bloco tem fundo próprio, porque entre o vídeo, as legendas e o botão há vãos, e sem fundo a descrição do vídeo, que rola por trás, aparecia por eles (visto a 1024×576 com o texto em 150%).
+  Em telas estreitas o bloco não acompanha a rolagem.
+- A ajuda é uma dica de uma linha, sempre visível, e um bloco "Ajuda" recolhido com o resto do texto.
 - Com um vídeo só, a lista de vídeos não aparece. Ela volta quando a galeria tiver dois vídeos ou mais.
 - A 1280×720, que é mais ou menos o tamanho de uma tela compartilhada em videochamada, o vídeo e os três primeiros trechos cabem na primeira tela.
 - A linha de cada trecho tem duas colunas (horário e texto).
@@ -98,12 +103,12 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 | --- | --- |
 | Horário do trecho | Botão em forma de pílula, com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
 | Trecho | Linha sem borda, com fundo suave sob o mouse. O trecho atual tem fundo `--realce-fundo` e contorno completo de 2 px |
-| Ver em Libras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário. O nome acessível traz o horário por extenso ("Ver em Libras, trecho de 14 segundos") |
-| Aviso do trecho | Parágrafo pequeno abaixo do botão, só quando a pessoa precisa fazer algo para ver o avatar (por exemplo, abrir o VLibras). Sai quando o painel abre. Não é uma região viva, porque o leitor de tela já ouve o mesmo texto pela região de avisos |
+| Ver trecho atual em Libras | O único botão cheio da tela (fundo `--realce`, texto `--fundo`), na largura do vídeo e logo abaixo dele. É a ação principal do avatar. Ao passar o mouse, as cores se invertem (fundo `--realce-fundo`, texto `--realce`) |
+| Aviso do botão | Parágrafo pequeno abaixo do botão, com duas linhas de altura reservadas. É uma região de status (`role="status"`), então o leitor de tela também lê cada estado: abrindo, preparando, enviado, sem resposta ou demorou |
+| Ajuda | Bloco recolhível nativo (`details`), fechado de início, com o triângulo nativo e o título em texto de destaque. O título leva a classe `vlibras-links`, como os outros controles |
 | Voltar ao trecho atual | Botão com borda de 2 px e fundo da página, à direita, preso ao topo da tela enquanto a transcrição rola. Só aparece quando o trecho atual sai da tela, e a faixa dele tem altura zero, para não empurrar a transcrição |
 | Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido. A lista só aparece com dois vídeos ou mais |
 | Tamanho do texto | Dois botões com borda (A− e A+) e o valor entre eles |
-| Mais ajustes | Bloco recolhível nativo (`details`), fechado de início, com o triângulo nativo e o título em texto azul. O título leva a classe `vlibras-links`, como os outros controles |
 | Campos marcáveis | Caixas nativas, de 1,375 rem, com `accent-color` |
 | Avisos | Faixa com fundo e borda de 2 px, nunca só cor |
 
@@ -138,7 +143,7 @@ Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistem
 3. Tela de 320 px com o texto em 150%: não pode haver rolagem horizontal.
 4. Tela de 1280×720 e de 1024×576: o vídeo e os primeiros trechos têm de caber na primeira tela, e o vídeo tem de continuar à vista enquanto se rola a transcrição inteira.
 5. Navegação só por teclado, do começo ao fim, com o foco sempre visível.
-   Com "Mais ajustes" fechado, os três ajustes de dentro não podem receber foco, e com ele aberto a ordem é a da tela.
+   Com a "Ajuda" fechada, o texto de dentro não pode receber foco, e com ela aberta a ordem é a da tela.
 6. Com o vídeo tocando, role a transcrição para longe do trecho atual: a tela não pode voltar sozinha, o botão "Voltar ao trecho atual" tem de aparecer, e ao ativá-lo o foco tem de ir para o horário do trecho.
-7. Com o VLibras, abra e feche o painel: ao fechar, o vídeo tem de voltar à largura de antes, e pedir um trecho com o painel fechado tem de mostrar o aviso na linha do trecho.
+7. Com o VLibras, abra e feche o painel: ao fechar, o vídeo tem de voltar à largura de antes. Com a página recarregada e o painel nunca aberto, um clique em "Ver trecho atual em Libras" tem de abrir o painel, mostrar o andamento no aviso sob o botão e terminar com "Trecho de 0:14 enviado ao avatar", sem outro clique. Sem trecho escolhido, o aviso tem de pedir um horário, e o painel não pode abrir.
 8. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).

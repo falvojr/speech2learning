@@ -21,8 +21,11 @@ export const SPEECH_TO_TEXT = ['transcribe'];
  * - sign(target): pede ao avatar que sinalize o texto de target, que é o que o adaptador precisa para achar o texto na página. Devolve se o pedido foi enviado.
  * - observePanel(onChange): avisa a largura que o avatar ocupa na tela (0 se estiver fechado) e devolve uma função que encerra a observação.
  * - focusButton(): leva o foco do teclado ao botão que abre o avatar e devolve se conseguiu.
+ * - openPanel(): abre o painel do avatar, se ele estiver fechado, e devolve se fez o pedido.
+ * - panelState(): devolve { open, starting, ageMs }: se o painel está aberto na tela, se ele ainda mostra que está iniciando, e há quantos milissegundos ele está aberto (null se estiver fechado).
+ * - onTranslation(callback): avisa, com { url, status }, cada vez que o avatar pede uma tradução, e devolve uma função que encerra a escuta.
  */
-export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel', 'focusButton'];
+export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel', 'focusButton', 'openPanel', 'panelState', 'onTranslation'];
 
 /**
  * Garante, na hora de montar a aplicação, que a implementação cumpre a interface.

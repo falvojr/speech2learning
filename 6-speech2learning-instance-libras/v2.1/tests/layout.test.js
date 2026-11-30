@@ -38,16 +38,55 @@ test('em telas largas, o vídeo fica fixo e a coluna dele tem a altura da transc
   assert.match(rule(block, '.video-fixo'), /position:\s*sticky/);
   // Um elemento fixo só acompanha a rolagem dentro da coluna em que está, e uma coluna com a altura do conteúdo soltava o vídeo depois de uns 25% da transcrição.
   assert.match(rule(block, '.coluna-video'), /align-self:\s*stretch/);
+  // O bloco leva o vídeo, as legendas e o botão de Libras, com vãos entre eles: sem fundo próprio, a descrição que rola por trás aparecia pelos vãos (visto a 1024×576 com o texto em 150%).
+  assert.match(rule(block, '.video-fixo'), /background:\s*var\(--fundo\)/);
 });
 
-test('o tamanho do texto e o contraste ficam à vista, e os outros três ajustes ficam recolhidos em "Mais ajustes"', () => {
-  const details = /<details class="mais-ajustes">([\s\S]*?)<\/details>/.exec(html);
-  assert.ok(details, 'os ajustes recolhidos precisam estar em um <details>');
-  const idsIn = (text) => [...text.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
-  const inside = idsIn(details[1]);
-  const outside = idsIn(html.replace(details[0], ''));
-  assert.deepEqual(inside.sort(), ['legendas', 'pausar-trecho', 'seguir-video']);
-  for (const id of ['texto-menos', 'texto-mais', 'texto-valor', 'alto-contraste']) assert.ok(outside.includes(id), `${id} deveria ficar à vista`);
+const idsIn = (text) => [...text.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
+/** Devolve o HTML de um elemento pelo id, até o fim da tag que o fecha (contando as tags de mesmo nome aninhadas). */
+function elementById(id) {
+  const open = new RegExp(`<(\\w+)\\b[^>]*\\bid="${id}"[^>]*>`).exec(html);
+  assert.ok(open, `não achei o elemento #${id}`);
+  const tag = open[1];
+  let depth = 0;
+  for (const match of html.slice(open.index).matchAll(new RegExp(`</?${tag}\\b[^>]*>`, 'g'))) {
+    depth += match[0].startsWith('</') ? -1 : 1;
+    if (depth === 0) return html.slice(open.index, open.index + match.index + match[0].length);
+  }
+  throw new Error(`O elemento #${id} não fecha.`);
+}
+
+test('cada ajuste fica onde age: texto e contraste no cabeçalho, acompanhar e pausar na transcrição, legendas e Libras no vídeo, e nada recolhido em "Mais ajustes"', () => {
+  const header = /<header class="topo">([\s\S]*?)<\/header>/.exec(html)?.[1] ?? '';
+  const headerIds = idsIn(header);
+  for (const id of ['texto-menos', 'texto-mais', 'texto-valor', 'alto-contraste']) assert.ok(headerIds.includes(id), `${id} deveria ficar no cabeçalho`);
+  assert.ok(!headerIds.some((id) => ['seguir-video', 'pausar-trecho', 'legendas'].includes(id)), 'as opções de reprodução não ficam no cabeçalho');
+
+  const transcript = idsIn(elementById('transcricao'));
+  for (const id of ['seguir-video', 'pausar-trecho']) assert.ok(transcript.includes(id), `${id} deveria ficar na transcrição`);
+
+  const video = idsIn(elementById('video'));
+  for (const id of ['legendas', 'ver-em-libras', 'libras-estado']) assert.ok(video.includes(id), `${id} deveria ficar na coluna do vídeo`);
+
+  assert.doesNotMatch(html, /mais-ajustes|Mais ajustes/, 'o bloco recolhido "Mais ajustes" não existe mais');
+});
+
+test('o botão de Libras e o aviso dele ficam dentro do bloco fixo do vídeo, para estarem sempre à vista, e o aviso é uma região de status', () => {
+  const fixed = /<div class="video-fixo">([\s\S]*?)<\/div>\s*<\/div>/.exec(html)?.[1] ?? '';
+  assert.match(fixed, /<video id="player"/);
+  assert.match(fixed, /<button type="button" id="ver-em-libras" class="vlibras-links">Ver trecho atual em Libras<\/button>/);
+  assert.match(fixed, /<p id="libras-estado" class="estado-libras" role="status"><\/p>/);
+  assert.equal([...html.matchAll(/id="ver-em-libras"/g)].length, 1, 'é um botão só, e não um por trecho');
+  assert.match(rule(css, '.estado-libras'), /min-height:/, 'a altura do aviso fica reservada, para ele não empurrar a descrição');
+});
+
+test('a ajuda e a dica de uma linha ficam abaixo do vídeo, e a ajuda começa recolhida e com todo o texto de antes', () => {
+  const help = /<details class="ajuda">([\s\S]*?)<\/details>/.exec(html);
+  assert.ok(help, 'a ajuda precisa ser um <details>');
+  assert.doesNotMatch(help[0], /\bopen\b/, 'recolhida de início');
+  assert.match(html, /<p class="dica">/);
+  assert.match(help[1], /O avatar é um apoio para quando não há intérprete de Libras\./);
+  assert.match(help[1], /uma VPN ou um proxy/, 'a nota de rede continua na ajuda');
 });
 
 test('o título do bloco recolhido (summary) também leva a classe de exclusão do VLibras', () => {

@@ -18,17 +18,13 @@
   <a class="pular vlibras-links" id="pular-vlibras" href="#vlibras-access-wrapper" hidden>Pular para o VLibras</a>
 
   <header class="topo">
-    <h1>Player <span class="destaque">Acessível</span></h1>
-    <p>Transcrição navegável e avatar de Libras sob demanda</p>
-  </header>
-
-  <main>
-    <noscript><p class="aviso">Este player precisa de JavaScript para funcionar.</p></noscript>
-    <div id="avisos-visiveis"></div>
-
-    <!-- O tamanho do texto e o contraste ficam à vista, e os outros ajustes ficam recolhidos para a leitura vir primeiro. -->
+    <div class="topo-titulo">
+      <h1>Player <span class="destaque">Acessível</span></h1>
+      <p>Transcrição navegável e avatar de Libras sob demanda</p>
+    </div>
+    <!-- O tamanho do texto e o contraste ficam à vista, no cabeçalho. As opções de cada parte da tela ficam junto dela: a transcrição leva "Acompanhar" e "Pausar", e o vídeo leva "Legendas". -->
     <section class="ajustes" aria-labelledby="ajustes-titulo">
-      <h2 id="ajustes-titulo">Ajustes de Leitura</h2>
+      <h2 id="ajustes-titulo" class="so-leitor">Ajustes de Leitura</h2>
       <div class="tamanho" role="group" aria-labelledby="tamanho-rotulo">
         <span id="tamanho-rotulo">Tamanho do texto</span>
         <button type="button" class="vlibras-links" id="texto-menos" aria-label="Diminuir o texto">A−</button>
@@ -36,15 +32,12 @@
         <button type="button" class="vlibras-links" id="texto-mais" aria-label="Aumentar o texto">A+</button>
       </div>
       <label class="vlibras-links"><input type="checkbox" id="alto-contraste"> Alto contraste</label>
-      <details class="mais-ajustes">
-        <summary class="vlibras-links">Mais ajustes: acompanhar, pausar e legendas</summary>
-        <div class="mais-ajustes-lista">
-          <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
-          <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
-          <label class="vlibras-links"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
-        </div>
-      </details>
     </section>
+  </header>
+
+  <main>
+    <noscript><p class="aviso">Este player precisa de JavaScript para funcionar.</p></noscript>
+    <div id="avisos-visiveis"></div>
 
     <!-- Com um vídeo só, a lista não ajuda ninguém, então o código a esconde (veja startPlayerPage). -->
     <section id="galeria" class="videos" aria-labelledby="videos-titulo">
@@ -55,25 +48,39 @@
     <div class="palco">
       <section id="video" class="coluna-video" aria-labelledby="video-titulo" tabindex="-1">
         <h2 id="video-titulo">Vídeo</h2>
+        <!-- O botão de Libras fica logo abaixo do vídeo, dentro do bloco que acompanha a rolagem, para estar sempre à vista (veja startPlayerPage). -->
         <div class="video-fixo">
           <video id="player" controls preload="metadata" crossorigin="anonymous"></video>
+          <label class="vlibras-links opcao-video"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
+          <div class="acao-libras">
+            <button type="button" id="ver-em-libras" class="vlibras-links">Ver trecho atual em Libras</button>
+            <p id="libras-estado" class="estado-libras" role="status"></p>
+          </div>
         </div>
         <p id="descricao" class="descricao"></p>
 
         <section class="como-usar" aria-labelledby="como-usar-titulo">
-          <h3 id="como-usar-titulo">Como Usar</h3>
-          <ol>
-            <li>Leia a transcrição e escolha o horário de um trecho para ir até ele no vídeo.</li>
-            <li>Para ver um trecho em Libras, abra o VLibras no botão que aparece flutuando na tela. Na primeira vez, ele pode demorar para iniciar: espere o avatar aparecer.</li>
-            <li>Depois, use "Ver em Libras" no trecho que quiser, ou clique no texto dele. O avatar sinaliza o texto.</li>
-          </ol>
-          <p>O avatar é um apoio para quando não há intérprete de Libras.</p>
-          <p>Se o avatar só soletrar as palavras, letra por letra, e nunca fizer um sinal, a sua rede (uma VPN ou um proxy, por exemplo) pode estar bloqueando o serviço de tradução do VLibras. Desligue e recarregue a página.</p>
+          <h3 id="como-usar-titulo" class="so-leitor">Como Usar</h3>
+          <p class="dica">Escolha um horário na transcrição para ir até o trecho. Com o VLibras aberto, também dá para clicar no texto.</p>
+          <details class="ajuda">
+            <summary class="vlibras-links">Ajuda</summary>
+            <ol>
+              <li>Leia a transcrição e escolha o horário de um trecho para ir até ele no vídeo.</li>
+              <li>Para ver o trecho atual em Libras, use o botão "Ver trecho atual em Libras", logo abaixo do vídeo. Na primeira vez, o VLibras abre sozinho e demora para iniciar, e o aviso abaixo do botão mostra o andamento.</li>
+              <li>Com o painel do VLibras aberto, também dá para clicar no texto de qualquer trecho. O avatar sinaliza o texto.</li>
+            </ol>
+            <p>O avatar é um apoio para quando não há intérprete de Libras.</p>
+            <p>Se o avatar só soletrar as palavras, letra por letra, e nunca fizer um sinal, a sua rede (uma VPN ou um proxy, por exemplo) pode estar bloqueando o serviço de tradução do VLibras. Desligue e recarregue a página.</p>
+          </details>
         </section>
       </section>
 
       <section id="transcricao" class="coluna-transcricao" aria-labelledby="transcricao-titulo" tabindex="-1">
         <h2 id="transcricao-titulo">Transcrição</h2>
+        <div class="opcoes-transcricao">
+          <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
+          <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
+        </div>
         <!-- O botão só aparece quando o trecho atual sai da tela (veja setActive), a faixa dele não ocupa altura, e ele fica à direita, onde a linha de status não tem texto. -->
         <div class="voltar-area"><button type="button" id="voltar-ao-trecho" class="vlibras-links" hidden>Voltar ao trecho atual</button></div>
         <p id="transcricao-estado" class="estado" role="status">Carregando…</p>

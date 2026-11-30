@@ -3,7 +3,7 @@
 Vídeo gravado por Venilton FalvoJr para ser o conteúdo da galeria do player.
 Ele apresenta a pesquisa e, ao mesmo tempo, recebe a pessoa que vai participar de uma entrevista.
 Explica o que vai acontecer, deixa claro que o player é que está sendo avaliado e já serve de material para explorar a transcrição e o avatar de Libras.
-O texto abaixo tem cerca de 430 palavras, o que dá entre 3 e 3,5 minutos em ritmo natural, com pausas curtas entre as frases.
+O texto abaixo tem cerca de 450 palavras, o que dá entre 3 e 3,5 minutos em ritmo natural, com pausas curtas entre as frases.
 
 ## Texto para gravar
 
@@ -24,8 +24,9 @@ O player que você vai explorar reúne esses recursos.
 
 Ele funciona assim.
 Cada trecho da transcrição tem um horário, e ao escolher esse horário o vídeo vai direto para aquele ponto.
-Para ver um trecho em Libras, abra o VLibras, que é o botão flutuante na lateral da tela, e use o botão "Ver em Libras" no trecho que você quiser.
-Se preferir, é só clicar no texto do trecho. O avatar sinaliza o texto escolhido.
+Para ver um trecho em Libras, escolha o horário do trecho e use o botão "Ver trecho atual em Libras", logo abaixo do vídeo.
+O VLibras, o avatar de Libras, abre sozinho e pode demorar um pouco na primeira vez.
+Se preferir, com o avatar aberto é só clicar no texto do trecho. O avatar sinaliza o texto escolhido.
 
 Na nossa conversa, vou pedir três coisas.
 Primeiro, que você explore o player do seu jeito e vá comentando em voz alta o que pensa, o que achou fácil e o que confundiu.
@@ -70,9 +71,10 @@ Estas notas não são para ler no vídeo.
 - Antes de cada entrevista com o avatar, combine com quem vai participar de desligar a VPN e o proxy.
   Com uma VPN ligada, o serviço de tradução do VLibras falhou e o avatar só soletrou as palavras.
   A lista "Antes de uma sessão com o avatar", no README do player, traz o passo a passo.
-- Na primeira vez que o painel do VLibras abre, ele demorou mais de 12 s para iniciar nos testes de 29/11/2026 e, nesse tempo, ignora os cliques nos trechos.
-  Peça a quem vai participar que abra o VLibras logo ao abrir a página, antes da Fase 3, e espere o avatar aparecer.
-  A caixa "Como usar" também avisa disso.
+- Na primeira vez que o painel do VLibras abre, ele demorou cerca de 20 s para iniciar nos testes de 30/11/2026 e, nesse tempo, ignora o texto enviado.
+  O botão "Ver trecho atual em Libras" abre o painel sozinho e repete o envio até o avatar responder, e o aviso abaixo do botão mostra o andamento ("Preparando o avatar").
+  Mesmo assim, vale pedir a quem vai participar que use o botão uma vez antes da Fase 3, para a espera da primeira vez não cair na hora da avaliação.
+  A ajuda da página também avisa disso.
 - O texto não apresenta resultados das entrevistas (ainda não há dados) nem as limitações do avatar encontradas no estudo com intérpretes, para não influenciar a avaliação.
 - Pessoas surdas participam de uma fase futura, com nova emenda ao CEP.
   O vídeo não promete nada a elas.

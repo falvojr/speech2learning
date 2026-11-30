@@ -264,3 +264,83 @@ test('observePanel devolve uma função que encerra todas as observações', () 
   assert.ok(observers.every((observer) => observer.disconnected));
   assert.equal(listeners.resize, undefined, 'o ouvinte de resize também sai');
 });
+
+test('panelState diz se o painel está aberto, se ainda mostra "iniciando" e há quanto tempo está aberto', () => {
+  const { document, window, state, panel, closePanel } = createPanelEnvironment();
+  let clock = 1000;
+  const gateway = new VLibrasGateway({ document, window, now: () => clock });
+  assert.deepEqual(gateway.panelState(), { open: false, starting: false, ageMs: null }, 'sem painel criado');
+
+  state.rootExists = true;
+  state.panel = panel({ textContent: 'Iniciando…' });
+  assert.deepEqual(gateway.panelState(), { open: true, starting: true, ageMs: 0 });
+
+  clock += 12000;
+  state.panel.textContent = 'Tradutor Dicionário Guia Rápido';
+  assert.deepEqual(gateway.panelState(), { open: true, starting: false, ageMs: 12000 }, 'o tempo conta desde a primeira vez que o painel apareceu');
+
+  closePanel(state.panel);
+  assert.deepEqual(gateway.panelState(), { open: false, starting: false, ageMs: null }, 'fechado, o painel inert e fora da tela não conta como aberto');
+
+  clock += 5000;
+  Object.assign(state.panel, { inert: false, opacity: 1, left: 700, right: 1000 });
+  assert.equal(gateway.panelState().ageMs, 0, 'ao reabrir, a contagem recomeça');
+});
+
+test('openPanel clica no botão flutuante do widget só quando o painel está fechado', () => {
+  const { document, window, state, panel } = createPanelEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+  const baseGetElementById = document.getElementById;
+  const button = clickable();
+  const wrapper = { shadowRoot: null };
+  document.getElementById = (id) => (id === 'vlibras-access-wrapper' ? wrapper : baseGetElementById(id));
+
+  assert.equal(gateway.openPanel(), false, 'sem o botão do widget na página');
+  wrapper.shadowRoot = { getElementById: (id) => (id === 'vlibras-button' ? button : null) };
+
+  assert.equal(gateway.openPanel(), true);
+  assert.equal(button.clicks, 1);
+
+  state.rootExists = true;
+  state.panel = panel();
+  assert.equal(gateway.openPanel(), false, 'com o painel aberto, o clique fecharia o painel, então não é feito');
+  assert.equal(button.clicks, 1);
+});
+
+test('onTranslation avisa só os pedidos de tradução do widget e para de avisar quando a escuta termina', () => {
+  const { document, window } = createEnvironment();
+  const observers = [];
+  window.PerformanceObserver = class {
+    constructor(callback) { this.callback = callback; this.disconnected = false; observers.push(this); }
+    observe(options) { this.options = options; }
+    disconnect() { this.disconnected = true; }
+  };
+  const gateway = new VLibrasGateway({ document, window });
+  const heard = [];
+  const stop = gateway.onTranslation((entry) => heard.push(entry));
+
+  assert.deepEqual(observers[0].options, { type: 'resource' });
+  const entry = (name, responseStatus) => ({ name, responseStatus });
+  observers[0].callback({
+    getEntries: () => [
+      entry('https://vlibras.gov.br/app/assets/avatar.data', 200),
+      entry('https://traducao2.vlibras.gov.br/translate', 200),
+      entry('https://traducao2.vlibras.gov.br/translate?x=1', 0),
+      entry('https://traducao2.vlibras.gov.br/translated-file.js', 200),
+    ],
+  });
+  assert.deepEqual(heard, [
+    { url: 'https://traducao2.vlibras.gov.br/translate', status: 200 },
+    { url: 'https://traducao2.vlibras.gov.br/translate?x=1', status: 0 },
+  ]);
+
+  stop();
+  assert.equal(observers[0].disconnected, true);
+});
+
+test('onTranslation devolve uma função vazia quando o navegador não tem PerformanceObserver', () => {
+  const { document, window } = createEnvironment();
+  const stop = new VLibrasGateway({ document, window }).onTranslation(() => {});
+  assert.equal(typeof stop, 'function');
+  assert.doesNotThrow(stop);
+});

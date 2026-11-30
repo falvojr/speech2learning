@@ -4,7 +4,8 @@ import { openLearningObject } from '../core/use-cases/open-learning-object.js';
 import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
-import { formatClock, formatDate, gotoLabel, SIGN_BUTTON_LABEL, signingFeedback, signLabel } from '../adapters/presenters.js';
+import { requestSigning } from '../core/use-cases/request-signing.js';
+import { formatClock, formatDate, gotoLabel, librasStatusMessage } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -24,6 +25,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
     trechos: $('trechos'),
     estado: $('transcricao-estado'),
     voltar: $('voltar-ao-trecho'),
+    libras: $('ver-em-libras'),
+    librasEstado: $('libras-estado'),
     pularVlibras: $('pular-vlibras'),
     descricao: $('descricao'),
     avisos: $('avisos'),
@@ -40,9 +43,9 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const root = document.documentElement;
   const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   const prefs = loadPreferences(window);
-  // avatarWidth é a largura que o painel do avatar ocupa (0 se estiver fechado) e fica null enquanto não for possível observar o painel.
   // activeVisible diz se o trecho atual está à vista na tela, e quem o atualiza é o observador de interseção (veja setActive).
-  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, avatarWidth: null, activeVisible: true };
+  // signing numera os pedidos de sinalização, para um pedido novo cancelar o anterior (veja signCurrent).
+  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, activeVisible: true, signing: 0 };
 
   // ---------- Avisos ----------
 
@@ -143,7 +146,6 @@ export function startPlayerPage({ document, window, repository, avatar, language
           { class: 'trecho', 'data-index': String(segment.index) },
           h('button', { type: 'button', class: 'ir', 'data-acao': 'ir', 'aria-label': gotoLabel(segment.start) }, formatClock(segment.start)),
           h('p', { class: 'texto' }, segment.text),
-          h('button', { type: 'button', class: 'sinalizar', 'data-acao': 'sinalizar', 'aria-label': signLabel(segment.start) }, SIGN_BUTTON_LABEL),
         ),
       ),
     );
@@ -272,29 +274,35 @@ export function startPlayerPage({ document, window, repository, avatar, language
     window.requestAnimationFrame(watchPause);
   }
 
-  // Quando a pessoa precisa fazer algo para ver o avatar (abrir o painel, por exemplo), o aviso também aparece na linha do trecho, e não só para o leitor de tela.
-  // Ele sai quando outro trecho é enviado ou quando o painel abre.
-  function showSigningNote(item, message) {
-    el.trechos.querySelector('.retorno')?.remove();
-    if (item && message) item.append(h('p', { class: 'retorno' }, message));
+  // O aviso do pedido de Libras fica abaixo do botão, à vista, e é uma região de status, então o leitor de tela também o lê.
+  const showLibras = (status, time) => {
+    el.librasEstado.textContent = librasStatusMessage(status, { time });
+  };
+
+  // Pede ao avatar o trecho atual (o destacado na transcrição) e acompanha o pedido até o avatar responder.
+  // O VLibras abre sozinho, se estiver fechado, e ignora o texto enquanto inicia, então o pedido se repete até a resposta (veja requestSigning).
+  async function signCurrent() {
+    if (!state.opened) return;
+    if (state.active < 0) {
+      state.signing += 1;
+      showLibras('sem-trecho');
+      return;
+    }
+    // Valida o trecho e entrega o parágrafo ao avatar, que seleciona o texto e pede a sinalização.
+    const { index } = prepareSegmentForSigning(state.opened.transcript, state.active);
+    const time = formatClock(state.opened.transcript.segments[index].start);
+    const element = el.trechos.children[index].querySelector('.texto');
+    state.signing += 1;
+    const request = state.signing;
+    await requestSigning({ avatar, element, isCancelled: () => request !== state.signing, onStatus: (status) => showLibras(status, time) });
   }
 
-  function selectForSigning(index) {
-    // Valida o trecho e entrega o parágrafo ao avatar, que seleciona o texto e pede a sinalização.
-    prepareSegmentForSigning(state.opened.transcript, index);
-    const item = el.trechos.children[index];
-    const requested = avatar.sign(item.querySelector('.texto'));
-    const { message, visible } = signingFeedback({ requested, panelWidth: state.avatarWidth });
-    announce(message);
-    showSigningNote(item, visible ? message : null);
-  }
+  el.libras.addEventListener('click', signCurrent);
 
   el.trechos.addEventListener('click', (event) => {
-    const button = event.target.closest('button[data-acao]');
+    const button = event.target.closest('button[data-acao="ir"]');
     if (!button || !state.opened) return;
-    const index = Number(button.closest('li').dataset.index);
-    if (button.dataset.acao === 'ir') goTo(index);
-    else selectForSigning(index);
+    goTo(Number(button.closest('li').dataset.index));
   });
 
   el.video.addEventListener('timeupdate', () => {
@@ -317,11 +325,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
   // ---------- Avatar e versão ----------
 
   // O painel do avatar também fica fixo à direita e cobre o texto, então a página reserva a largura que ele ocupa (veja --avatar-largura no CSS).
-  avatar.observePanel((width) => {
-    state.avatarWidth = width;
-    root.style.setProperty('--avatar-largura', `${width}px`);
-    if (width > 0) showSigningNote(null);
-  });
+  avatar.observePanel((width) => root.style.setProperty('--avatar-largura', `${width}px`));
 
   avatar.load().then(({ ready }) => {
     if (!ready) {

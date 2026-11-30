@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, SIGN_BUTTON_LABEL, signingFeedback, signLabel, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -80,28 +80,22 @@ test('isTitleCasePtBr aceita só o título já em Title Case', () => {
   }
 });
 
-test('signLabel começa pelo texto do botão e traz o horário por extenso', () => {
-  assert.equal(signLabel(14), 'Ver em Libras, trecho de 14 segundos');
-  assert.equal(signLabel(65), 'Ver em Libras, trecho de 1 minuto e 5 segundos');
-  // O nome acessível precisa conter o texto visível (WCAG 2.5.3), senão quem controla a tela por voz não acerta o botão.
-  assert.ok(signLabel(0).startsWith(SIGN_BUTTON_LABEL));
+test('o botão de ver o trecho em Libras tem um nome só, que diz a ação e o alvo', () => {
+  assert.equal(SIGN_BUTTON_LABEL, 'Ver trecho atual em Libras');
 });
 
-test('signingFeedback só pede uma mensagem na tela quando a pessoa precisa abrir o VLibras', () => {
-  const open = signingFeedback({ requested: true, panelWidth: 300 });
-  assert.deepEqual(open, { message: 'Trecho enviado ao VLibras.', visible: false });
+test('librasStatusMessage tem um texto para cada estado do pedido, e só diz "enviado" quando o avatar respondeu', () => {
+  const states = ['sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'enviado', 'sem-resposta', 'demorou'];
+  const messages = states.map((status) => librasStatusMessage(status, { time: '0:14' }));
+  assert.ok(messages.every((message) => message.length > 10), 'todos os estados têm texto');
+  assert.equal(new Set(messages).size, states.length, 'cada estado tem o seu texto');
 
-  const closed = signingFeedback({ requested: true, panelWidth: 0 });
-  assert.equal(closed.visible, true);
-  assert.match(closed.message, /Abra o VLibras/);
-  assert.doesNotMatch(closed.message, /enviado/, 'com o painel fechado, nada foi enviado ao avatar');
-
-  const unknown = signingFeedback({ requested: true, panelWidth: null });
-  assert.equal(unknown.visible, true);
-  assert.match(unknown.message, /Se o avatar não aparecer/);
-  assert.doesNotMatch(unknown.message, /enviado/, 'sem saber se o painel está aberto, não se afirma que algo foi enviado');
-
-  const unavailable = signingFeedback({ requested: false, panelWidth: 300 });
-  assert.equal(unavailable.visible, true);
-  assert.match(unavailable.message, /não está disponível/);
+  assert.equal(librasStatusMessage('enviado', { time: '0:14' }), 'Trecho de 0:14 enviado ao avatar.');
+  assert.equal(librasStatusMessage('enviado'), 'Trecho enviado ao avatar.');
+  for (const status of states.filter((state) => state !== 'enviado')) {
+    assert.doesNotMatch(librasStatusMessage(status, { time: '0:14' }), /enviado/, `${status}: nada foi enviado ao avatar`);
+  }
+  assert.match(librasStatusMessage('preparando'), /meio minuto/, 'avisa que a primeira vez demora');
+  assert.match(librasStatusMessage('sem-resposta'), /VPN/, 'aponta a rede como causa provável');
+  assert.equal(librasStatusMessage('qualquer-outro'), '');
 });

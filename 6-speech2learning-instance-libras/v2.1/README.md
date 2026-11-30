@@ -240,12 +240,13 @@ v2.1/
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
 | Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real: o roteiro de teste com NVDA e Narrator está em [TESTE-LEITOR-DE-TELA.md](TESTE-LEITOR-DE-TELA.md) |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
+| Declaração de acessibilidade: um bloco recolhido no rodapé, curto, e o texto completo em [ACESSIBILIDADE.md](ACESSIBILIDADE.md), com o que o player cumpre (AA e alguns critérios AAA), o que não cumpre (1.2.6), o que foi testado e as limitações. O contraste de 7:1 e os alvos de 44 px entram aqui | Pronto. O texto diz "feito para a WCAG 2.2 AA", e não "em conformidade", porque falta o teste com leitor de tela e uma revisão critério a critério |
 | Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
 | Gateway do Whisper para preparar o conteúdo | Pronto e testado com o vídeo de exemplo (motor local). Falta rodar com o vídeo final e ver como saem os nomes próprios |
 
 ## O que foi verificado
 
-- Os testes automáticos passam (`npm test`: entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, conferidor do conteúdo, contraste das cores nos três temas, controles e layout do HTML e adaptador do VLibras).
+- Os testes automáticos passam (`npm test`: entidades, casos de uso, leitor de VTT, apresentação em português, repositório, publicação, conferidor do conteúdo, contraste das cores nos três temas, em 4,5:1 e em 7:1, controles e layout do HTML, incluindo o piso dos alvos de 44 px e a declaração de acessibilidade e adaptador do VLibras).
 - Com o painel do avatar aberto, o horário, o tamanho do texto, os rótulos e o botão de pedir o trecho (que se chamava "Selecionar para o VLibras" e hoje é "Ver em Libras") funcionam (cliques reais, no Chromium).
   O painel não cobre mais o texto em telas de 800 a 1920 px.
 - No widget real (Chromium, 1280×720), em 29/11/2026: ao abrir o painel a página reserva 300 px, ao fechar ela volta à largura inteira (o vídeo passa de 391 para 513 px), e pedir um trecho com o painel fechado mostra o aviso na linha do trecho.
@@ -275,6 +276,13 @@ v2.1/
   Ele ficou primeiro na coluna do vídeo e foi mudado de lugar porque essa coluna rola para trás do vídeo fixo, e um glossário no fim dela não seria alcançado por quem lê a transcrição.
   O axe 4.10.2 rodou com o glossário aberto, a "Ajuda" aberta, a barra de avanço visível e o botão "Voltar ao trecho atual" visível, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste: nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição. Sem essa exclusão, o único apontamento é a regra `region` no elemento do próprio widget, como antes.
   Pelo teclado, o Tab chega ao "Glossário (4 termos)" depois de "Pausar no fim do trecho" e antes dos horários, o Enter abre, o Espaço fecha e o foco fica no título. Com o bloco aberto, o texto das definições não recebe foco.
+- Em 30/11/2026, para a declaração de acessibilidade (decisão 44), o teste de contraste passou a exigir 7:1 nos pares de texto, e ele achou 4 pares abaixo disso (6,1:1 a 6,6:1 no tema claro e 5,9:1 no escuro).
+  O texto de apoio e o destaque do tema claro e o destaque do tema escuro mudaram um pouco de luminosidade, sem mudar o tom, e hoje o par mais baixo de texto tem 7,1:1.
+  Os alvos de toque foram medidos no Chromium, com o texto a 87,5%, 100%, 125% e 150%: antes do ajuste, a 87,5% nenhum controle chegava a 44 px (38,5 px nos botões e nos campos, 42 px no botão de Libras e 40 px nos atalhos para pular), e depois os 45 controles medidos (botões, campos, resumos, atalhos e horários) têm no mínimo 44 px nos quatro tamanhos (o menor mede 48,6 × 44 px, a 87,5%).
+  O rodapé novo, com a declaração aberta, não gera rolagem horizontal a 320 px, nem com o texto em 150%, e o Tab chega ao resumo da declaração depois dos horários e, com ela aberta, aos dois links.
+  O axe 4.10.2 rodou com essa versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a declaração aberta, a "Ajuda" aberta, o glossário aberto, a barra de avanço a 40% com o aviso "O avatar está sinalizando o trecho de 0:19", o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco (a 390 px, também com a tela rolada até a transcrição): nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição.
+  A regra `color-contrast-enhanced` (7:1, nível AAA) também rodou nas mesmas combinações e não achou nada.
+  Roda de novo na versão congelada.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
@@ -311,12 +319,15 @@ v2.1/
 
 ## Critérios de acessibilidade
 
-- WCAG 2.2, nível AA.
+- WCAG 2.2, nível AA, mais alguns critérios AAA: contraste de 7:1 no texto (1.4.6), alvos de toque de 44 px (2.5.5) e glossário das palavras incomuns (3.1.3, só nos vídeos que têm um).
+  O critério AAA 1.2.6 (língua de sinais em vídeo gravado) **não é cumprido**: o avatar é um apoio experimental, e não um intérprete.
+  A WCAG não recomenda exigir o nível AAA inteiro como política geral, então o projeto mostra, critério a critério, o que vai além do AA.
 - Uso completo só com teclado, com foco visível.
 - Leitura correta por leitor de tela, inclusive as marcações de tempo.
 - Texto ampliável até 200% sem perda de conteúdo.
 - Contraste adequado, modo de alto contraste e respeito à preferência de movimento reduzido.
 - Verificação automática (axe e contraste), revisão manual com teclado e leitor de tela, e as entrevistas como validação com pessoas.
+- A declaração completa, com o que foi testado, o que falta e as limitações, está em [ACESSIBILIDADE.md](ACESSIBILIDADE.md), e uma versão curta fica no rodapé da página.
 
 ## Regras de versão
 

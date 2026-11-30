@@ -57,5 +57,6 @@ Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
 - O vídeo continua à vista enquanto se lê a transcrição, do primeiro ao último trecho, em telas largas.
 - Um leitor de tela lê cada controle com um nome claro (o horário é lido por extenso).
 - A página não tem rolagem horizontal em 320 px, nem com o texto em 150%.
-- O contraste passa do nível AA da WCAG 2.2 nos três temas (claro, escuro e alto contraste), e isso é conferido por teste automático.
+- O contraste do texto passa de 7:1 (nível AAA da WCAG 1.4.6) nos três temas (claro, escuro e alto contraste), e isso é conferido por teste automático. Os alvos de toque têm no mínimo 44 px (WCAG 2.5.5, também AAA).
+- O que o player cumpre e o que não cumpre está em [ACESSIBILIDADE.md](ACESSIBILIDADE.md). O critério 1.2.6 (língua de sinais em vídeo gravado) não é cumprido: o avatar é um apoio experimental e não substitui um intérprete.
 - O axe-core não encontra violações na página (o widget do VLibras fica de fora da medição, porque não é nosso código).

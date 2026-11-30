@@ -101,6 +101,15 @@
 
   <footer class="rodape">
     <p>Speech2Learning · <span id="versao">versão em desenvolvimento</span></p>
+    <!-- A declaração é curta e honesta sobre o que o player cumpre e o que não cumpre. O texto completo, com as evidências, fica em ACESSIBILIDADE.md. -->
+    <!-- A classe vlibras-links vale também para os links, para o widget do VLibras não interceptar o clique. -->
+    <details class="declaracao">
+      <summary class="vlibras-links">Declaração de Acessibilidade</summary>
+      <p>O player foi feito para a WCAG 2.2, nível AA, e cumpre alguns critérios do nível AAA: contraste de 7:1 no texto, alvos de toque de 44 px e, nos vídeos que têm um, o glossário dos termos.</p>
+      <p>Um critério AAA não é cumprido: o 1.2.6, que pede língua de sinais em vídeo gravado. O avatar do VLibras é um apoio experimental, não substitui uma pessoa intérprete e não acompanha o ritmo do vídeo.</p>
+      <p>Isso vale para o player. O widget do VLibras é do governo federal e tem a própria acessibilidade.</p>
+      <p>O que foi testado, o que ainda falta e as limitações conhecidas estão em <a class="vlibras-links" href="https://github.com/falvojr/speech2learning/blob/main/6-speech2learning-instance-libras/v2.1/ACESSIBILIDADE.md">ACESSIBILIDADE.md</a>. Se você encontrar uma barreira, conte a quem conduz a entrevista ou <a class="vlibras-links" href="https://github.com/falvojr/speech2learning/issues">abra uma issue no repositório</a>.</p>
+    </details>
   </footer>
 
   <div id="avisos" class="so-leitor" role="status" aria-live="polite"></div>

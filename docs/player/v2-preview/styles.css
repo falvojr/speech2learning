@@ -4,16 +4,17 @@
 /* ---------- Tokens ---------- */
 
 :root {
-  /* Cores do tema claro. Todos os pares de texto passam de 4,5:1, e as bordas de controles passam de 3:1. */
+  /* Cores do tema claro. Todos os pares de texto passam de 7:1 (WCAG 1.4.6, nível AAA), e as bordas de controles passam de 3:1. */
+  /* O teste tests/contraste.test.js confere os dois mínimos nos três temas. */
   --fundo: #fbfaff;
   --superficie: #f0eefb;
   --texto: #1b1a2e;
-  --suave: #55536f;
-  --realce: #4a3fc4;
+  --suave: #4a4860;
+  --realce: #4036b1;
   --realce-fundo: #e8e5fb;
   --borda: #767497;
   --divisor: #dcd9ef;
-  --foco: #4a3fc4;
+  --foco: #4036b1;
   --aviso-fundo: #fff4d6;
   --aviso-borda: #8a5a00;
 
@@ -36,7 +37,8 @@
 
   --raio: 0.625rem;
   --raio-grande: 0.875rem;
-  --alvo: 2.75rem;
+  /* Alvo de toque de 44 px (WCAG 2.5.5, nível AAA). Em rem ele acompanha o texto, mas a 87,5% 2,75 rem dá só 38,5 px, então 44 px é o piso. */
+  --alvo: max(2.75rem, 44px);
   --medida: 70ch;
 
   color-scheme: light;
@@ -49,11 +51,11 @@
     --superficie: #1e1c40;
     --texto: #edecf8;
     --suave: #bcbad8;
-    --realce: #a8a3ff;
+    --realce: #bbb7ff;
     --realce-fundo: #2b2863;
     --borda: #8e8ac4;
     --divisor: #2f2c5c;
-    --foco: #a8a3ff;
+    --foco: #bbb7ff;
     --aviso-fundo: #3a2f08;
     --aviso-borda: #d9a82b;
     color-scheme: dark;
@@ -126,6 +128,7 @@ p, li {
   left: -999px;
   top: var(--espaco-2);
   z-index: 10;
+  min-height: var(--alvo);
   padding: var(--espaco-2) var(--espaco-4);
   background: var(--fundo);
   color: var(--realce);
@@ -174,7 +177,7 @@ main { padding-block: var(--espaco-4) var(--espaco-8); }
   color: var(--suave);
 }
 
-/* A palavra-chave do título vai na cor de destaque, que já passa de 4,5:1 sobre o fundo nos três temas. */
+/* A palavra-chave do título vai na cor de destaque, que passa de 7:1 sobre o fundo nos três temas. */
 /* É só ênfase visual: o texto do título continua inteiro para o leitor de tela, e a cor não é o único sinal. */
 .topo h1 .destaque {
   color: var(--realce);
@@ -298,7 +301,7 @@ video {
 
 #ver-em-libras {
   width: 100%;
-  min-height: 3rem;
+  min-height: max(3rem, var(--alvo));
   font-weight: 600;
   color: var(--fundo);
   background: var(--realce);
@@ -363,9 +366,10 @@ video {
   color: var(--suave);
 }
 
-/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. O glossário usa o mesmo bloco. */
+/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. O glossário e a declaração de acessibilidade usam o mesmo bloco. */
 .ajuda summary,
-.detalhes-glossario summary {
+.detalhes-glossario summary,
+.declaracao summary {
   min-height: var(--alvo);
   padding-block: var(--espaco-2);
   color: var(--realce);
@@ -512,6 +516,20 @@ video {
   color: var(--suave);
   font-size: var(--texto-pequeno);
   border-top: 1px solid var(--divisor);
+}
+
+/* Os links do rodapé usam a cor de destaque (sem ela o navegador pinta de azul e roxo, fora da paleta) e mantêm o sublinhado, para a cor não ser o único sinal. */
+.rodape a {
+  color: var(--realce);
+}
+
+/* A declaração de acessibilidade fica recolhida, para o rodapé não ganhar texto que quase ninguém precisa a cada visita. */
+.declaracao {
+  max-width: var(--medida);
+}
+
+.declaracao p {
+  margin: 0 0 var(--espaco-2);
 }
 
 /* ---------- Telas largas ---------- */

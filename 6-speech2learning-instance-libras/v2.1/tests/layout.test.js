@@ -103,7 +103,7 @@ test('o glossário começa escondido e fechado, fica no alto da coluna da transc
   assert.ok(transcription.indexOf('class="opcoes-transcricao"') < transcription.indexOf('id="glossario"'), 'depois das opções da transcrição');
   assert.ok(transcription.indexOf('id="glossario"') < transcription.indexOf('id="trechos"'), 'e antes da lista de trechos, para quem usa o teclado chegar a ele sem passar por todos os horários');
   assert.ok(!/<section id="video"[\s\S]*?<\/section>\s*<\/section>/.exec(html)?.[0].includes('id="glossario"'), 'e não na coluna do vídeo');
-  assert.match(css, /\.ajuda summary,\s*\.detalhes-glossario summary\s*\{[^}]*min-height:\s*var\(--alvo\)/, 'o alvo de toque do glossário é o mesmo da ajuda');
+  assert.match(css, /\.ajuda summary,\s*\.detalhes-glossario summary,\s*\.declaracao summary\s*\{[^}]*min-height:\s*var\(--alvo\)/, 'o alvo de toque do glossário e o da declaração são os mesmos da ajuda');
 });
 
 test('o título do bloco recolhido (summary) também leva a classe de exclusão do VLibras', () => {
@@ -152,4 +152,40 @@ test('a barra de avanço do avatar fica entre o botão e o aviso, não é lida p
 
 test('o botão "Voltar ao trecho atual" vem antes da lista de trechos, para quem usa o teclado chegar nele sem passar por todos os trechos', () => {
   assert.ok(html.indexOf('id="voltar-ao-trecho"') < html.indexOf('id="trechos"'));
+});
+
+// A declaração de acessibilidade (ACESSIBILIDADE.md e o rodapé) afirma que os alvos têm 44 px (WCAG 2.5.5, AAA).
+// Medido no Chromium em 30/11/2026: a 87,5% de texto, 2,75 rem dava só 38,5 px, e o botão de Libras (3 rem) e os atalhos para pular ficavam com 42 e 40 px.
+test('o alvo de toque tem o piso de 44 px mesmo com o texto pequeno, e o botão de Libras e os atalhos para pular usam esse mesmo alvo', () => {
+  assert.match(css, /--alvo:\s*max\(\s*2\.75rem,\s*44px\s*\)/, 'em rem o alvo encolhe com o texto, então 44 px é o piso');
+  assert.match(rule(css, '#ver-em-libras'), /min-height:\s*max\(\s*3rem,\s*var\(--alvo\)\s*\)/);
+  assert.match(rule(css, '.pular'), /min-height:\s*var\(--alvo\)/);
+  assert.match(rule(css, 'button'), /min-height:\s*var\(--alvo\)/);
+  assert.match(rule(css, 'label'), /min-height:\s*var\(--alvo\)/);
+});
+
+test('a declaração de acessibilidade fica recolhida no rodapé, com os dois links, e diz que o critério 1.2.6 não é cumprido', () => {
+  const footer = /<footer class="rodape">([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? '';
+  const details = /<details class="declaracao">([\s\S]*?)<\/details>/.exec(footer);
+  assert.ok(details, 'a declaração é um <details> dentro do rodapé');
+  assert.doesNotMatch(details[0], /\bopen\b/, 'recolhida de início, para o rodapé não ganhar texto a cada visita');
+  assert.match(details[1], /<summary class="vlibras-links">Declaração de Acessibilidade<\/summary>/);
+  assert.match(details[1], /WCAG 2\.2, nível AA/);
+  assert.match(details[1], /1\.2\.6/, 'o rodapé não esconde o critério que o player não cumpre');
+  assert.match(details[1], /apoio experimental/, 'e diz o que o avatar é');
+  const links = [...details[1].matchAll(/<a\b([^>]*)>/g)].map((match) => match[1]);
+  assert.equal(links.length, 2, 'um link para o texto completo e outro para relatar uma barreira');
+  for (const attributes of links) assert.match(attributes, /class="vlibras-links"/, 'o widget do VLibras não pode interceptar o clique nos links');
+  assert.match(links[0], /href="https:\/\/github\.com\/falvojr\/speech2learning\/blob\/main\/6-speech2learning-instance-libras\/v2\.1\/ACESSIBILIDADE\.md"/);
+  assert.match(links[1], /href="https:\/\/github\.com\/falvojr\/speech2learning\/issues"/);
+  assert.match(css, /\.rodape a\s*\{[^}]*color:\s*var\(--realce\)/, 'o link do rodapé usa a cor de destaque, e não o azul e o roxo do navegador');
+});
+
+test('o texto completo da declaração existe, tem o critério 1.2.6 como não cumprido e cita só o que os testes sustentam', () => {
+  const declaration = readFileSync(new URL('../ACESSIBILIDADE.md', import.meta.url), 'utf8');
+  assert.match(declaration, /^\| 1\.2\.6 [^|]*\|\s*\*\*Não cumprido\*\*/m, 'a linha do 1.2.6 diz "Não cumprido"');
+  assert.match(declaration, /^\| 1\.4\.6 [^|]*\|\s*Cumprido/m);
+  assert.match(declaration, /^\| 2\.5\.5 [^|]*\|\s*Cumprido/m);
+  assert.match(declaration, /tests\/contraste\.test\.js/, 'o contraste tem um teste que o sustenta');
+  assert.doesNotMatch(declaration, /—/, 'sem travessão, como no resto dos textos do projeto');
 });

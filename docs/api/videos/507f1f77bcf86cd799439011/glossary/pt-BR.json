@@ -1,0 +1,29 @@
+{
+  "_sobre": [
+    "Glossário do vídeo de exemplo (Revolução das IAs Generativas), em RASCUNHO: as definições ainda não foram validadas por uma pessoa.",
+    "Os termos e as definições vêm da fala do próprio vídeo. Este vídeo sai do catálogo quando o vídeo das entrevistas entrar, e o glossário dele (content/glossario-apresentacao-da-pesquisa.json) é o que vale para as entrevistas."
+  ],
+  "validado": false,
+  "termos": [
+    {
+      "termo": "Clonagem de voz",
+      "definicao": "Técnica que cria uma voz sintética parecida com a de uma pessoa real. No vídeo, a voz do apresentador foi emprestada pelo próprio Venilton.",
+      "fonte": "Fala do vídeo (0:19): a voz foi emprestada por meio de uma técnica avançada de clonagem de voz."
+    },
+    {
+      "termo": "GPT",
+      "definicao": "Sigla de Generative Pre-trained Transformer, um modelo de inteligência artificial que se destaca no processamento de linguagem natural: ele compreende, gera e traduz textos.",
+      "fonte": "Fala do vídeo: o modelo GPT, o Generative Pre-trained Transformer, compreende, gera e traduz textos."
+    },
+    {
+      "termo": "IAs Generativas",
+      "definicao": "Sistemas capazes de criar, adaptar e aprimorar conteúdos de maneira autônoma, como imagens, músicas, textos, vozes e avatares virtuais.",
+      "fonte": "Fala do vídeo: sistemas capazes de criar, adaptar e aprimorar conteúdos de maneira autônoma."
+    },
+    {
+      "termo": "Processamento de linguagem natural",
+      "definicao": "Área da inteligência artificial que trata da linguagem humana: compreender, gerar e traduzir textos.",
+      "fonte": "Fala do vídeo: processamento de linguagem natural, compreendendo, gerando e traduzindo textos."
+    }
+  ]
+}

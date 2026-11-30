@@ -4,8 +4,10 @@
 /**
  * @typedef {{ index: number, start: number, end: number, text: string }} Segment
  * @typedef {{ language: string, version: string, segments: readonly Segment[] }} Transcript
- * @typedef {{ name: string, description: string, subtitleUrl: string, transcriptUrl?: string, transcriptVersion?: string }} Localization
- * @typedef {{ id: string, videoUrl: string, originalLanguage: string, localizations: Record<string, Localization>, transcript: Transcript | null }} LearningObject
+ * @typedef {{ name: string, description: string, subtitleUrl: string, transcriptUrl?: string, transcriptVersion?: string, glossaryUrl?: string }} Localization
+ * @typedef {{ term: string, definition: string, source: string }} GlossaryTerm
+ * @typedef {{ validated: boolean, terms: readonly GlossaryTerm[] }} Glossary
+ * @typedef {{ id: string, videoUrl: string, originalLanguage: string, localizations: Record<string, Localization>, transcript: Transcript | null, glossary: Glossary | null }} LearningObject
  */
 
 export class DomainError extends Error {
@@ -49,12 +51,44 @@ export function createTranscript({ language, version = 'v0', segments }) {
   return Object.freeze({ language, version, segments: Object.freeze(list) });
 }
 
+/** O texto sem acentos e em minúsculas, para comparar termos sem se importar com a grafia. */
+export const normalizeText = (text) =>
+  String(text ?? '')
+    .normalize('NFD')
+    .replace(/\p{M}+/gu, '')
+    .toLowerCase();
+
+/**
+ * O glossário de um vídeo: os termos que a pessoa pode não conhecer e a definição de cada um.
+ * É um recurso de texto, que não muda o que o avatar sinaliza. Os termos saem em ordem alfabética, sem repetição (acentos e maiúsculas não contam).
+ * `validated` diz se uma pessoa conferiu as definições, e as entrevistas só aceitam um glossário validado.
+ * `source` diz de onde a definição vem, para quem for validá-la poder conferir, e não aparece na página.
+ * @param {{ terms: Array<{ term: string, definition: string, source?: string }>, validated?: boolean }} data
+ * @returns {Glossary}
+ */
+export function createGlossary({ terms, validated = false }) {
+  if (!Array.isArray(terms) || terms.length === 0) throw new DomainError('O glossário precisa de ao menos um termo.', 'SEM_TERMOS');
+  const seen = new Set();
+  const list = terms.map((item, index) => {
+    const term = clean(item?.term);
+    const definition = clean(item?.definition);
+    if (!term) throw new DomainError(`O termo ${index + 1} do glossário está sem nome.`, 'TERMO_VAZIO');
+    if (!definition) throw new DomainError(`O termo "${term}" está sem definição.`, 'DEFINICAO_VAZIA');
+    const key = normalizeText(term);
+    if (seen.has(key)) throw new DomainError(`O termo "${term}" aparece mais de uma vez no glossário.`, 'TERMO_REPETIDO');
+    seen.add(key);
+    return Object.freeze({ term, definition, source: clean(item?.source) });
+  });
+  list.sort((a, b) => a.term.localeCompare(b.term, 'pt-BR', { sensitivity: 'base' }));
+  return Object.freeze({ validated: validated === true, terms: Object.freeze(list) });
+}
+
 /**
  * Um objeto de aprendizagem audível (aqui, um vídeo) e seus metadados.
- * @param {{ id: string, videoUrl: string, originalLanguage: string, localizations: Record<string, Localization>, transcript?: Transcript | null }} data
+ * @param {{ id: string, videoUrl: string, originalLanguage: string, localizations: Record<string, Localization>, transcript?: Transcript | null, glossary?: Glossary | null }} data
  * @returns {LearningObject}
  */
-export function createLearningObject({ id, videoUrl, originalLanguage, localizations, transcript = null }) {
+export function createLearningObject({ id, videoUrl, originalLanguage, localizations, transcript = null, glossary = null }) {
   if (!id) throw new DomainError('O vídeo precisa de um identificador.', 'ID_AUSENTE');
   if (!videoUrl) throw new DomainError(`O vídeo ${id} precisa de um endereço.`, 'VIDEO_AUSENTE');
   if (!localizations || Object.keys(localizations).length === 0) throw new DomainError(`O vídeo ${id} precisa de ao menos um idioma.`, 'SEM_LOCALIZACAO');
@@ -65,6 +99,7 @@ export function createLearningObject({ id, videoUrl, originalLanguage, localizat
     originalLanguage: originalLanguage || Object.keys(localizations)[0],
     localizations: Object.freeze({ ...localizations }),
     transcript,
+    glossary,
   });
 }
 

@@ -1,4 +1,5 @@
 import { createLearningObject, createTranscript, localizationFor } from '../core/entities.js';
+import { parseGlossary } from './glossary.js';
 import { parseVtt } from './vtt.js';
 
 export class RepositoryError extends Error {
@@ -17,6 +18,7 @@ export class RepositoryError extends Error {
  * Cada contrato segue o mesmo formato que o player v1 já usa (docs/api/mockV2.json): id, url e metadata.localizations[idioma] com name, description e subtitleUrl.
  * Endereços relativos são resolvidos a partir do arquivo em que aparecem.
  * Opcional: transcriptVersion no idioma (v0, v1, ...), e sem ele a transcrição é v0.
+ * Opcional: glossaryUrl no idioma, com o glossário do vídeo (veja parseGlossary). Um glossário ausente ou inválido não impede o vídeo de abrir: o vídeo fica sem glossário, e o conferidor de conteúdo (tools/check-content.mjs) é quem avisa.
  */
 export class StaticFilesRepository {
   #catalogUrl;
@@ -71,7 +73,7 @@ export class StaticFilesRepository {
     const resolve = (value) => (value ? new URL(value, contractUrl).href : value);
     const localizations = {};
     for (const [tag, data] of Object.entries(contract?.metadata?.localizations ?? {})) {
-      localizations[tag] = { ...data, subtitleUrl: resolve(data.subtitleUrl), transcriptUrl: resolve(data.transcriptUrl) };
+      localizations[tag] = { ...data, subtitleUrl: resolve(data.subtitleUrl), transcriptUrl: resolve(data.transcriptUrl), glossaryUrl: resolve(data.glossaryUrl) };
     }
     try {
       return createLearningObject({ id: contract.id, videoUrl: resolve(contract.url), originalLanguage: contract.metadata?.originalLanguage, localizations });
@@ -101,6 +103,16 @@ export class StaticFilesRepository {
     } catch (error) {
       throw new RepositoryError(`A legenda não pôde ser lida: ${error.message}`, 'FORMATO');
     }
-    return createLearningObject({ ...object, transcript });
+    return createLearningObject({ ...object, transcript, glossary: await this.#glossary(localization.glossaryUrl) });
+  }
+
+  /** O glossário do vídeo, ou null se o vídeo não tem um ou se o arquivo não pôde ser lido. */
+  async #glossary(url) {
+    if (!url) return null;
+    try {
+      return parseGlossary(await (await this.#request(url)).json());
+    } catch {
+      return null;
+    }
   }
 }

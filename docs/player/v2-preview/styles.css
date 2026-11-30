@@ -363,12 +363,31 @@ video {
   color: var(--suave);
 }
 
-/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. */
-.ajuda summary {
+/* O bloco recolhido usa o triângulo nativo do summary, que o leitor de tela anuncia como aberto ou fechado. O glossário usa o mesmo bloco. */
+.ajuda summary,
+.detalhes-glossario summary {
   min-height: var(--alvo);
   padding-block: var(--espaco-2);
   color: var(--realce);
   cursor: pointer;
+}
+
+/* O glossário fica abaixo da ajuda, também sem caixa, e só aparece quando o vídeo tem um. */
+.glossario {
+  max-width: var(--medida);
+}
+
+.termos {
+  margin: 0 0 var(--espaco-3);
+}
+
+.termos dt {
+  margin-top: var(--espaco-3);
+  font-weight: 600;
+}
+
+.termos dd {
+  margin: var(--espaco-1) 0 0;
 }
 
 .como-usar ol {

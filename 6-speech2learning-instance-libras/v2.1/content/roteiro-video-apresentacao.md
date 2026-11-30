@@ -163,6 +163,9 @@ Os comandos rodam na pasta `v2.1`.
    Os erros novos entram em `content/glossario-transcricao.json`, para as próximas transcrições.
 5. Crie o contrato copiando [contrato-apresentacao-da-pesquisa.json](contrato-apresentacao-da-pesquisa.json) para `docs/api/apresentacao-da-pesquisa.json`.
    Só depois da revisão, acrescente `"transcriptVersion": "v1"` ao `pt-BR`.
+   O contrato já aponta (`glossaryUrl`) para o glossário do vídeo, que também precisa ser copiado, no próximo passo.
+   Valide o glossário: leia as definições de [glossario-apresentacao-da-pesquisa.json](glossario-apresentacao-da-pesquisa.json), corrija o que for preciso, troque `"validado"` para `true` e copie o arquivo para `docs/api/videos/apresentacao-da-pesquisa/glossary/pt-BR.json`.
+   Se na gravação você disser um termo de outro jeito, ou deixar de dizer algum, ajuste o glossário: o conferidor avisa quando um termo não aparece na transcrição.
 6. Troque a lista de `docs/api/catalog.json` por `{ "contracts": ["apresentacao-da-pesquisa.json"] }`.
    Para as entrevistas o catálogo lista só esse vídeo, e com um vídeo só a lista de vídeos nem aparece na página.
    O vídeo antigo sai do catálogo, mas pode continuar no repositório.
@@ -172,6 +175,6 @@ Os comandos rodam na pasta `v2.1`.
    npm run check:content -- --entrevista
    ```
 
-   Ele confere que o catálogo tem um vídeo só, que os arquivos existem, que a transcrição é a revisada (v1 ou mais) e que a frase de referência é um trecho próprio.
+   Ele confere que o catálogo tem um vídeo só, que os arquivos existem, que a transcrição é a revisada (v1 ou mais), que o glossário existe e foi validado e que a frase de referência é um trecho próprio.
    Ele não substitui ouvir o vídeo nem ler a transcrição.
 8. A revisão da transcrição deve ser feita antes de congelar a versão do player.

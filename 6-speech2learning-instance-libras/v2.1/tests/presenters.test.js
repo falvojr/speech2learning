@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, signingFraction, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, glossaryLabel, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, signingFraction, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -102,6 +102,11 @@ test('librasStatusMessage tem um texto para cada estado do pedido, e só diz "en
   assert.match(librasStatusMessage('preparando'), /meio minuto/, 'avisa que a primeira vez demora');
   assert.match(librasStatusMessage('sem-resposta'), /VPN/, 'aponta a rede como causa provável');
   assert.equal(librasStatusMessage('qualquer-outro'), '');
+});
+
+test('glossaryLabel diz quantos termos o glossário tem, no singular e no plural', () => {
+  assert.equal(glossaryLabel(7), 'Glossário (7 termos)');
+  assert.equal(glossaryLabel(1), 'Glossário (1 termo)');
 });
 
 test('signingFraction diz quanto do trecho o avatar já sinalizou, sempre entre 0 e 1', () => {

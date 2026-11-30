@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLearningObject, createTranscript } from '../src/core/entities.js';
+import { createGlossary, createLearningObject, createTranscript } from '../src/core/entities.js';
 import { assertPort, LEARNING_OBJECT_REPOSITORY } from '../src/core/ports.js';
 import { findActiveSegment } from '../src/core/use-cases/find-active-segment.js';
 import { goToSegment } from '../src/core/use-cases/go-to-segment.js';
@@ -73,8 +73,13 @@ test('openLearningObject entrega a transcrição e recusa vídeo sem transcriç�
   assert.equal(opened.title, 'Vídeo A');
   assert.equal(opened.transcript.segments.length, 3);
   assert.equal(opened.subtitleUrl, 'a.vtt');
+  assert.deepEqual(opened.glossary, [], 'sem glossário, a lista é vazia (e não null), para a página não precisar conferir');
 
-  const bad = { list: async () => [], getById: async () => withoutTranscript };
+  const glossary = createGlossary({ terms: [{ term: 'Avatar', definition: 'Personagem animado.' }] });
+  const withGlossary = { list: async () => [], getById: async () => createLearningObject({ id: 'a', videoUrl: 'a.mp4', localizations, transcript, glossary }) };
+  assert.deepEqual((await openLearningObject({ repository: withGlossary }, { id: 'a' })).glossary.map((item) => item.term), ['Avatar']);
+
+  const bad ={ list: async () => [], getById: async () => withoutTranscript };
   await assert.rejects(openLearningObject({ repository: bad }, { id: 'a' }), { code: 'SEM_TRANSCRICAO' });
 });
 

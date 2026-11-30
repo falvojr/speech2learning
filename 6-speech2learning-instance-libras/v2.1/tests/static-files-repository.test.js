@@ -88,6 +88,43 @@ test('arquivo ausente, erro de rede e JSON inválido viram erros claros', async 
   await assert.rejects(new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(semLista) }).list(), { code: 'FORMATO' });
 });
 
+const withGlossary = (extra = {}) => {
+  const files = baseFiles();
+  files['https://exemplo.test/api/abc.json'] = {
+    ...contract,
+    metadata: { ...contract.metadata, localizations: { ...contract.metadata.localizations, 'pt-BR': { ...contract.metadata.localizations['pt-BR'], glossaryUrl: 'videos/abc/glossary/pt-BR.json' } } },
+  };
+  return { ...files, ...extra };
+};
+const glossaryFile = { validado: true, termos: [{ termo: 'Libras', definicao: 'Língua Brasileira de Sinais.', fonte: 'Roteiro' }, { termo: 'Avatar', definicao: 'Personagem animado.' }] };
+
+test('getById carrega o glossário do idioma, com o endereço resolvido a partir do contrato', async () => {
+  const files = withGlossary({ 'https://exemplo.test/api/videos/abc/glossary/pt-BR.json': glossaryFile });
+  const repo = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(files) });
+  assert.equal((await repo.list())[0].localizations['pt-BR'].glossaryUrl, 'https://exemplo.test/api/videos/abc/glossary/pt-BR.json');
+  const object = await repo.getById('abc', 'pt-BR');
+  assert.equal(object.glossary.validated, true);
+  assert.deepEqual(object.glossary.terms.map((item) => item.term), ['Avatar', 'Libras']);
+});
+
+test('um vídeo sem glossaryUrl abre sem glossário, e o outro idioma não herda o glossário do primeiro', async () => {
+  const files = withGlossary({ 'https://exemplo.test/api/videos/abc/glossary/pt-BR.json': glossaryFile });
+  const repo = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(files) });
+  assert.equal((await repo.getById('abc', 'en-US')).glossary, null);
+  assert.equal((await new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(baseFiles()) }).getById('abc', 'pt-BR')).glossary, null);
+});
+
+test('um glossário ausente, quebrado ou inválido não impede o vídeo de abrir', async () => {
+  const ausente = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(withGlossary()) });
+  const quebrado = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(withGlossary({ 'https://exemplo.test/api/videos/abc/glossary/pt-BR.json': 'isto não é json' })) });
+  const invalido = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(withGlossary({ 'https://exemplo.test/api/videos/abc/glossary/pt-BR.json': { termos: [{ termo: 'Sem definição' }] } })) });
+  for (const repo of [ausente, quebrado, invalido]) {
+    const object = await repo.getById('abc', 'pt-BR');
+    assert.equal(object.glossary, null);
+    assert.equal(object.transcript.segments.length, 2, 'a transcrição abre do mesmo jeito');
+  }
+});
+
 test('legenda sem nenhum trecho válido vira erro de formato', async () => {
   const files = { ...baseFiles(), 'https://exemplo.test/api/videos/abc/pt-BR.vtt': 'WEBVTT\n' };
   const repo = new StaticFilesRepository({ catalogUrl: CATALOG, fetchFn: makeFetch(files) });

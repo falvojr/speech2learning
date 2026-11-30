@@ -134,13 +134,27 @@ const reviewed = (contract) => {
   return contract;
 };
 
-/** Escreve um contrato, a legenda e o vídeo de mentira. Use vtt: null ou video: false para deixar um deles de fora. */
-function writeVideo(apiDir, { id = ID, contract = template(id), vtt = formatVtt(cues(BOA)), video = true } = {}) {
+// Um glossário em ordem: os termos aparecem na transcrição de BOA, e cada um tem fonte.
+const glossaryFor = (overrides = {}) => ({
+  validado: true,
+  termos: [
+    { termo: 'Avatar', definicao: 'Personagem animado que faz os sinais da Libras.', fonte: 'Roteiro do vídeo.' },
+    { termo: 'Reconhecimento de fala', definicao: 'Tecnologia que transforma a fala em texto.', fonte: 'Roteiro do vídeo.' },
+  ],
+  ...overrides,
+});
+
+/** Escreve um contrato, a legenda, o glossário e o vídeo de mentira. Use vtt: null, glossary: null ou video: false para deixar um deles de fora. */
+function writeVideo(apiDir, { id = ID, contract = template(id), vtt = formatVtt(cues(BOA)), video = true, glossary = glossaryFor() } = {}) {
   const dir = join(apiDir, 'videos', id);
   mkdirSync(join(dir, 'subtitle'), { recursive: true });
   writeFileSync(join(apiDir, `${id}.json`), typeof contract === 'string' ? contract : JSON.stringify(contract));
   if (vtt !== null) writeFileSync(join(dir, 'subtitle', 'pt-BR.vtt'), vtt);
   if (video) writeFileSync(join(dir, 'main.mp4'), 'vídeo de mentira');
+  if (glossary !== null) {
+    mkdirSync(join(dir, 'glossary'), { recursive: true });
+    writeFileSync(join(dir, 'glossary', 'pt-BR.json'), typeof glossary === 'string' ? glossary : JSON.stringify(glossary));
+  }
 }
 
 /** Monta docs/api num diretório temporário, com o catálogo e os vídeos pedidos, e apaga tudo no fim. */
@@ -265,9 +279,56 @@ test('um vídeo pesado gera aviso, e não erro', async () => {
 });
 
 // ---------------------------------------------------------------------------
+// Glossário
+
+test('um glossário em ordem passa, e o relatório diz quantos termos ele tem e se está validado', async () => {
+  await withSite({}, async (apiDir) => {
+    const result = await checkContent({ apiDir });
+    assert.deepEqual(result.errors, []);
+    assert.deepEqual(result.warnings, []);
+    assert.equal(result.videos[0].languages[0].glossaryTerms, 2);
+    assert.match(formatReport(result).join('\n'), /glossário de 2 termos \(validado\)/);
+  });
+  await withSite({ videos: [{ glossary: glossaryFor({ validado: false }) }] }, async (apiDir) => {
+    const result = await checkContent({ apiDir });
+    assert.equal(result.ok, true, 'fora do modo entrevista, o rascunho não impede nada');
+    assert.match(formatReport(result).join('\n'), /glossário de 2 termos \(rascunho\)/);
+  });
+});
+
+test('um glossaryUrl que aponta para um arquivo que não existe é erro, e o player abriria o vídeo sem avisar', async () => {
+  await withSite({ videos: [{ glossary: null }] }, async (apiDir) => {
+    const { ok, errors } = await checkContent({ apiDir });
+    assert.equal(ok, false);
+    assert.match(errors.join('\n'), /apresentacao-da-pesquisa \(pt-BR\): o glossaryUrl aponta para um arquivo que não está no repositório/);
+  });
+});
+
+test('um glossário que não tem o formato certo é apontado com o motivo', async () => {
+  await withSite({ videos: [{ glossary: { validado: true, termos: [{ termo: 'Avatar' }] } }] }, async (apiDir) => {
+    assert.match((await checkContent({ apiDir })).errors.join('\n'), /o glossário docs\/api\/videos\/apresentacao-da-pesquisa\/glossary\/pt-BR\.json não pôde ser lido: O termo "Avatar" está sem definição/);
+  });
+  await withSite({ videos: [{ glossary: '{ não é json' }] }, async (apiDir) => {
+    assert.match((await checkContent({ apiDir })).errors.join('\n'), /não pôde ser lido/);
+  });
+});
+
+test('termo sem fonte e termo que a transcrição não menciona são avisos, e não erros', async () => {
+  const glossary = glossaryFor({ termos: [{ termo: 'Avatar', definicao: 'Personagem animado.' }, { termo: 'Podcast', definicao: 'Programa de áudio.', fonte: 'Roteiro.' }] });
+  await withSite({ videos: [{ glossary }] }, async (apiDir) => {
+    const { ok, warnings } = await checkContent({ apiDir });
+    assert.equal(ok, true);
+    const text = warnings.join('\n');
+    assert.match(text, /o termo "Avatar" do glossário está sem fonte/);
+    assert.match(text, /o termo "Podcast" do glossário não aparece na transcrição/);
+    assert.doesNotMatch(text, /"Avatar" do glossário não aparece/, 'a conferência ignora acentos e maiúsculas, e "avatar" está na transcrição');
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Modo entrevista
 
-const interview = (apiDir, options = {}) => checkContent({ apiDir, interview: true, referenceSentence: FRASE, ...options });
+const interview =(apiDir, options = {}) => checkContent({ apiDir, interview: true, referenceSentence: FRASE, ...options });
 
 test('para as entrevistas, o vídeo revisado com a frase em um trecho só passa', async () => {
   await withSite({ videos: [{ contract: reviewed(template()) }] }, async (apiDir) => {
@@ -307,6 +368,22 @@ test('para as entrevistas, o vídeo precisa ter o idioma das entrevistas', async
   contract.metadata.localizations = { 'en-US': contract.metadata.localizations['pt-BR'] };
   await withSite({ videos: [{ contract }] }, async (apiDir) => {
     assert.match((await interview(apiDir)).errors.join('\n'), /não tem o idioma pt-BR/);
+  });
+});
+
+test('para as entrevistas, o glossário ainda em rascunho não passa', async () => {
+  await withSite({ videos: [{ contract: reviewed(template()), glossary: glossaryFor({ validado: false }) }] }, async (apiDir) => {
+    const { ok, errors } = await interview(apiDir);
+    assert.equal(ok, false);
+    assert.match(errors.join('\n'), /o glossário ainda é um rascunho \("validado": false\)/);
+  });
+});
+
+test('para as entrevistas, o vídeo precisa ter glossário', async () => {
+  const contract = reviewed(template());
+  delete contract.metadata.localizations['pt-BR'].glossaryUrl;
+  await withSite({ videos: [{ contract, glossary: null }] }, async (apiDir) => {
+    assert.match((await interview(apiDir)).errors.join('\n'), /falta o glossário \(glossaryUrl no contrato\)/);
   });
 });
 

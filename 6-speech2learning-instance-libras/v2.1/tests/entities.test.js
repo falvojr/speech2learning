@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createLearningObject, createSegment, createTranscript, DomainError, localizationFor } from '../src/core/entities.js';
+import { createGlossary, createLearningObject, createSegment, createTranscript, DomainError, localizationFor, normalizeText } from '../src/core/entities.js';
 
 test('createSegment limpa o texto e congela o objeto', () => {
   const segment = createSegment({ start: 1, end: 2.5, text: '  Olá,\n  mundo  ' }, 3);
@@ -37,6 +37,39 @@ test('createLearningObject exige id, endereço e idiomas', () => {
   const object = createLearningObject({ id: '1', videoUrl: 'v', localizations: loc });
   assert.equal(object.originalLanguage, 'pt-BR');
   assert.equal(object.transcript, null);
+  assert.equal(object.glossary, null, 'um vídeo sem glossário fica com glossary null');
+});
+
+test('normalizeText tira acentos e maiúsculas, para comparar termos sem se importar com a grafia', () => {
+  assert.equal(normalizeText('Reconhecimento de Fala'), 'reconhecimento de fala');
+  assert.equal(normalizeText('Transcrição'), 'transcricao');
+  assert.equal(normalizeText(undefined), '');
+});
+
+test('createGlossary limpa os textos, ordena os termos e congela o resultado', () => {
+  const glossary = createGlossary({
+    validated: true,
+    terms: [
+      { term: '  VLibras ', definition: 'Ferramenta   do governo.', source: 'gov.br' },
+      { term: 'Avatar', definition: 'Personagem animado.' },
+      { term: 'Ênfase', definition: 'Destaque.' },
+    ],
+  });
+  assert.equal(glossary.validated, true);
+  assert.deepEqual(glossary.terms.map((item) => item.term), ['Avatar', 'Ênfase', 'VLibras'], 'ordem alfabética do português, e o acento não atrapalha');
+  assert.equal(glossary.terms[2].definition, 'Ferramenta do governo.');
+  assert.equal(glossary.terms[1].source, '', 'sem fonte, a fonte é um texto vazio');
+  assert.ok(Object.isFrozen(glossary) && Object.isFrozen(glossary.terms) && Object.isFrozen(glossary.terms[0]));
+  assert.equal(createGlossary({ terms: [{ term: 'A', definition: 'B' }] }).validated, false, 'sem validação explícita, é rascunho');
+  assert.equal(createGlossary({ terms: [{ term: 'A', definition: 'B' }], validated: 'sim' }).validated, false, 'só true vale como validado');
+});
+
+test('createGlossary recusa lista vazia, termo sem nome ou sem definição, e termo repetido', () => {
+  assert.throws(() => createGlossary({ terms: [] }), { code: 'SEM_TERMOS' });
+  assert.throws(() => createGlossary({ terms: undefined }), { code: 'SEM_TERMOS' });
+  assert.throws(() => createGlossary({ terms: [{ term: ' ', definition: 'x' }] }), { code: 'TERMO_VAZIO' });
+  assert.throws(() => createGlossary({ terms: [{ term: 'Avatar', definition: ' ' }] }), { code: 'DEFINICAO_VAZIA', message: /"Avatar" está sem definição/ });
+  assert.throws(() => createGlossary({ terms: [{ term: 'Transcrição', definition: 'a' }, { term: 'transcricao', definition: 'b' }] }), { code: 'TERMO_REPETIDO' });
 });
 
 test('localizationFor escolhe o idioma pedido, o idioma-base, o original ou o primeiro', () => {

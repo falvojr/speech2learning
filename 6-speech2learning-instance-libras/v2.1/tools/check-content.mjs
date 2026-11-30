@@ -13,10 +13,11 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseGlossary } from '../src/adapters/glossary.js';
 import { isTitleCasePtBr, titleCasePtBr } from '../src/adapters/presenters.js';
 import { StaticFilesRepository } from '../src/adapters/static-files-repository.js';
 import { parseVtt } from '../src/adapters/vtt.js';
-import { createTranscript } from '../src/core/entities.js';
+import { createTranscript, normalizeText } from '../src/core/entities.js';
 
 const projectDir = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const defaultApiDir = resolve(projectDir, '../../docs/api');
@@ -163,6 +164,32 @@ function localFile(url, { docsDir, pagesBase }) {
   }
 }
 
+/**
+ * Lê o glossário de um idioma do vídeo e confere o que o player não confere, porque ele abre o vídeo mesmo com o glossário quebrado.
+ * Erros: o arquivo não está no repositório ou não tem o formato certo. Avisos: termo sem fonte, e termo que a transcrição não menciona.
+ * @returns {import('../src/core/entities.js').Glossary | null} null se o glossário não pôde ser lido
+ */
+function checkGlossary({ url, label, transcript, where, errors, warnings }) {
+  const file = localFile(new URL(url), where);
+  if (!file || !existsSync(file) || !statSync(file).isFile()) {
+    errors.push(`${label}: o glossaryUrl aponta para um arquivo que não está no repositório.`);
+    return null;
+  }
+  let glossary;
+  try {
+    glossary = parseGlossary(JSON.parse(readFileSync(file, 'utf8').replace(/^﻿/, '')));
+  } catch (error) {
+    errors.push(`${label}: o glossário ${displayPath(where.docsDir, file)} não pôde ser lido: ${error.message}`);
+    return null;
+  }
+  const spoken = transcript ? normalizeText(transcript.segments.map((segment) => segment.text).join(' ')) : null;
+  for (const { term, source } of glossary.terms) {
+    if (!source) warnings.push(`${label}: o termo "${term}" do glossário está sem fonte, e quem for validar a definição não tem como conferir de onde ela vem.`);
+    if (spoken !== null && !spoken.includes(normalizeText(term))) warnings.push(`${label}: o termo "${term}" do glossário não aparece na transcrição. Confira se o vídeo o diz.`);
+  }
+  return glossary;
+}
+
 /** Um fetch que lê do disco, para o repositório do player enxergar os arquivos como se estivessem no GitHub Pages. */
 function createDiskFetch({ docsDir, pagesBase, problems }) {
   return async (input) => {
@@ -239,6 +266,7 @@ export async function checkContent({ apiDir = defaultApiDir, pagesBase = PAGES_B
     }
 
     const transcripts = {};
+    const glossaries = {};
     for (const [tag, data] of Object.entries(item.localizations)) {
       const label = `${item.id} (${tag})`;
       if (!String(data.name ?? '').trim()) errors.push(`${label}: falta o título (name).`);
@@ -262,12 +290,16 @@ export async function checkContent({ apiDir = defaultApiDir, pagesBase = PAGES_B
         const overlap = transcript.segments.find((segment, index) => index > 0 && segment.start < transcript.segments[index - 1].end - 0.001);
         if (overlap) warnings.push(`${label}: o trecho de ${formatTime(overlap.start)} começa antes de o anterior terminar, e o destaque do trecho atual pode errar.`);
       }
+      const glossary = data.glossaryUrl ? checkGlossary({ url: data.glossaryUrl, label, transcript, where, errors, warnings }) : null;
+      glossaries[tag] = glossary;
       entry.languages.push({
         tag,
         title: data.name ?? '',
         version: transcript?.version ?? null,
         segments: transcript?.segments.length ?? 0,
         duration: transcript?.segments.at(-1).end ?? 0,
+        glossaryTerms: glossary?.terms.length ?? null,
+        glossaryValidated: glossary?.validated ?? null,
       });
     }
 
@@ -275,7 +307,12 @@ export async function checkContent({ apiDir = defaultApiDir, pagesBase = PAGES_B
       const label = `${item.id} (${language})`;
       const transcript = transcripts[language];
       if (!item.localizations[language]) errors.push(`${item.id}: o vídeo não tem o idioma ${language}, que é o das entrevistas.`);
-      else if (transcript) {
+      else {
+        // O glossário não é obrigatório para o player abrir o vídeo, mas faz parte da versão avaliada, e só vale com as definições validadas por uma pessoa.
+        if (!item.localizations[language].glossaryUrl) errors.push(`${label}: falta o glossário (glossaryUrl no contrato). As entrevistas pedem o glossário do vídeo.`);
+        else if (glossaries[language] && !glossaries[language].validated) errors.push(`${label}: o glossário ainda é um rascunho ("validado": false). As entrevistas pedem as definições validadas por uma pessoa.`);
+      }
+      if (item.localizations[language] && transcript) {
         if (Number(transcript.version.slice(1)) < 1) errors.push(`${label}: a transcrição ainda é a automática (${transcript.version}), e as entrevistas pedem a revisada (v1 ou mais).`);
         if (!referenceSentence) errors.push('Não há frase de referência para conferir.');
         else {
@@ -301,7 +338,8 @@ export function formatReport({ videos, errors, warnings }, { interview = false }
     if (video.file) lines.push(`  Arquivo: ${video.file}, ${formatMegabytes(video.bytes)}`);
     for (const language of video.languages) {
       const version = language.version ? `transcrição ${language.version}, ${language.segments} trechos, ${formatTime(language.duration)}` : 'transcrição que não pôde ser lida';
-      lines.push(`  ${language.tag}: "${language.title}", ${version}`);
+      const glossary = language.glossaryTerms == null ? '' : `, glossário de ${language.glossaryTerms} termos (${language.glossaryValidated ? 'validado' : 'rascunho'})`;
+      lines.push(`  ${language.tag}: "${language.title}", ${version}${glossary}`);
     }
     if (video.reference?.status === 'ok') lines.push(`  Frase de referência: um trecho só, em ${formatTime(video.reference.start)}, com ${percent(video.reference.coverage)} das palavras da frase.`);
     lines.push('');

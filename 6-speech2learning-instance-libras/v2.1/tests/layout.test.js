@@ -89,6 +89,23 @@ test('a ajuda e a dica de uma linha ficam abaixo do vídeo, e a ajuda começa re
   assert.match(help[1], /uma VPN ou um proxy/, 'a nota de rede continua na ajuda');
 });
 
+test('o glossário começa escondido e fechado, fica no alto da coluna da transcrição e é uma lista de definições com título para o leitor de tela', () => {
+  const section = /<section id="glossario" class="glossario" aria-labelledby="glossario-titulo" hidden>([\s\S]*?)<\/section>/.exec(html);
+  assert.ok(section, 'o bloco existe e começa escondido, porque só os vídeos com glossário o mostram');
+  assert.match(section[1], /<h3 id="glossario-titulo" class="so-leitor">Glossário<\/h3>/, 'quem navega por títulos acha o glossário');
+  assert.match(section[1], /<details class="detalhes-glossario">/);
+  assert.doesNotMatch(section[1], /\bopen\b/, 'fechado de início, para não aumentar a tela');
+  assert.match(section[1], /<summary id="glossario-resumo" class="vlibras-links">/, 'o título do bloco recolhido leva a classe de exclusão do VLibras');
+  assert.match(section[1], /<dl id="glossario-lista" class="termos"><\/dl>/, 'termo e definição são uma lista de definições (dl, dt e dd)');
+  // A coluna do vídeo some atrás do vídeo fixo quando a página rola (medido em 30/11/2026), então um glossário no fim dela não seria alcançado por quem lê a transcrição.
+  const transcription = /<section id="transcricao"[\s\S]*?<\/main>/.exec(html)?.[0] ?? '';
+  assert.ok(transcription.includes('id="glossario"'), 'o glossário fica na coluna da transcrição');
+  assert.ok(transcription.indexOf('class="opcoes-transcricao"') < transcription.indexOf('id="glossario"'), 'depois das opções da transcrição');
+  assert.ok(transcription.indexOf('id="glossario"') < transcription.indexOf('id="trechos"'), 'e antes da lista de trechos, para quem usa o teclado chegar a ele sem passar por todos os horários');
+  assert.ok(!/<section id="video"[\s\S]*?<\/section>\s*<\/section>/.exec(html)?.[0].includes('id="glossario"'), 'e não na coluna do vídeo');
+  assert.match(css, /\.ajuda summary,\s*\.detalhes-glossario summary\s*\{[^}]*min-height:\s*var\(--alvo\)/, 'o alvo de toque do glossário é o mesmo da ajuda');
+});
+
 test('o título do bloco recolhido (summary) também leva a classe de exclusão do VLibras', () => {
   const summaries = [...html.matchAll(/<summary\b[^>]*>/g)].map((match) => match[0]);
   assert.ok(summaries.length >= 1, 'o teste precisa achar o summary');

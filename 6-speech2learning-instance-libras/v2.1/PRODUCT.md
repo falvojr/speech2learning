@@ -33,7 +33,7 @@ Quando uma decisão visual e uma decisão de acessibilidade entram em conflito, 
 ## Restrições
 
 - Sem dependências, sem fontes externas e sem etapa de build, para o código publicado ser igual ao código-fonte.
-- O VLibras é um widget fechado: ele tem um botão fixo à direita, não tem API e só sinaliza o texto que a pessoa seleciona. A interface se organiza em torno disso.
+- O VLibras é um widget do governo: ele tem um botão fixo à direita, um painel que não pode ser movido e nenhum manual para quem o embute. Depois de carregar, ele publica uma API que o manual não descreve (`window.vlibras`), e o player a usa com um plano B (selecionar o texto e clicar nele). A interface se organiza em torno disso.
 - A versão avaliada nas entrevistas é uma só, congelada antes da primeira. A interface precisa ficar estável a partir daí.
 - Português do Brasil.
 

@@ -5,7 +5,7 @@ import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
 import { requestSigning } from '../core/use-cases/request-signing.js';
-import { formatClock, formatDate, gotoLabel, librasStatusMessage } from '../adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, librasStatusMessage, signingFraction } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -27,6 +27,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     voltar: $('voltar-ao-trecho'),
     libras: $('ver-em-libras'),
     librasEstado: $('libras-estado'),
+    librasBarra: $('libras-progresso'),
     pularVlibras: $('pular-vlibras'),
     descricao: $('descricao'),
     avisos: $('avisos'),
@@ -275,12 +276,16 @@ export function startPlayerPage({ document, window, repository, avatar, language
   }
 
   // O aviso do pedido de Libras fica abaixo do botão, à vista, e é uma região de status, então o leitor de tela também o lê.
-  const showLibras = (status, time) => {
+  // A barra de avanço só mostra, para quem enxerga, o quanto do trecho o avatar já sinalizou, e não é lida: o aviso já diz o essencial, e a barra mudaria a cada sinal.
+  const showLibras = (status, time, progress) => {
     el.librasEstado.textContent = librasStatusMessage(status, { time });
+    const signing = status === 'sinalizando';
+    el.librasBarra.classList.toggle('ativo', signing);
+    el.librasBarra.style.setProperty('--progresso', String(signing ? signingFraction(progress) : 0));
   };
 
-  // Pede ao avatar o trecho atual (o destacado na transcrição) e acompanha o pedido até o avatar responder.
-  // O VLibras abre sozinho, se estiver fechado, e ignora o texto enquanto inicia, então o pedido se repete até a resposta (veja requestSigning).
+  // Pede ao avatar o trecho atual (o destacado na transcrição) e acompanha o pedido até o avatar terminar.
+  // O VLibras abre sozinho, se estiver fechado, e só aceita o texto depois de iniciar, então o pedido espera e, sem resposta, se repete (veja requestSigning).
   async function signCurrent() {
     if (!state.opened) return;
     if (state.active < 0) {
@@ -288,13 +293,13 @@ export function startPlayerPage({ document, window, repository, avatar, language
       showLibras('sem-trecho');
       return;
     }
-    // Valida o trecho e entrega o parágrafo ao avatar, que seleciona o texto e pede a sinalização.
-    const { index } = prepareSegmentForSigning(state.opened.transcript, state.active);
+    // Valida o trecho. O texto vai ao avatar pela API do widget e, no plano B, o parágrafo é selecionado e clicado.
+    const { index, text } = prepareSegmentForSigning(state.opened.transcript, state.active);
     const time = formatClock(state.opened.transcript.segments[index].start);
     const element = el.trechos.children[index].querySelector('.texto');
     state.signing += 1;
     const request = state.signing;
-    await requestSigning({ avatar, element, isCancelled: () => request !== state.signing, onStatus: (status) => showLibras(status, time) });
+    await requestSigning({ avatar, element, text, isCancelled: () => request !== state.signing, onStatus: (status, progress) => showLibras(status, time, progress) });
   }
 
   el.libras.addEventListener('click', signCurrent);

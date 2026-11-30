@@ -203,7 +203,7 @@ v2.1/
 | Transcrição navegável com marcação de tempo, clique no horário e destaque do trecho atual, que continua nas pausas entre as falas | Pronto |
 | A tela acompanha o vídeo na transcrição sem puxar a pessoa de volta quando ela rola para ler adiante, e o botão "Voltar ao trecho atual" leva de volta | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
-| Um botão "Ver trecho atual em Libras" sob o vídeo, que abre o VLibras sozinho, espera ele iniciar e repete o envio até o avatar responder, com o andamento num aviso abaixo do botão (com o painel aberto, clicar no texto do trecho também funciona) | Pronto. Num teste a frio, com um clique só, o avatar sinalizou em 7,7 s. A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
+| Um botão "Ver trecho atual em Libras" sob o vídeo, que abre o VLibras sozinho, espera ele iniciar, manda o trecho ao avatar pela API do widget (com a seleção do texto como plano B) e acompanha o avatar até ele terminar, com o andamento num aviso e numa barra abaixo do botão (com o painel aberto, clicar no texto do trecho também funciona) | Pronto. Num teste a frio no Chromium, com um clique só, o avatar sinalizou o trecho pedido e o aviso terminou com "O avatar terminou o trecho" (a partida a frio levou de 8 s a mais de 40 s, conforme o teste). A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
 | Controles de acessibilidade, cada um junto do que muda: tamanho do texto e alto contraste no cabeçalho, acompanhar o vídeo e pausar no fim do trecho na transcrição, legendas sob o vídeo | Pronto. As preferências ficam salvas no navegador |
 | Dica de uma linha e "Ajuda" recolhida, no lugar da caixa longa de instruções | Pronto |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
@@ -236,6 +236,11 @@ v2.1/
 - Em 30/11/2026, a 1024×576 com o texto em 150%, o bloco fixo do vídeo (vídeo, legendas, botão e aviso) cabe na tela e agora tem fundo próprio, e a 320 px com o texto em 150% não há rolagem horizontal.
   O axe 4.10.2 também rodou nesta versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com o aviso sob o botão de Libras, a "Ajuda" aberta, o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco: nenhuma violação e nenhum item incompleto.
   A 390 px a medição foi feita com a tela no alto e com a tela rolada até a transcrição, que é onde o botão "Voltar" cobria a linha de status.
+- Em 30/11/2026, no Chromium, com a API do widget (decisão 42), a página recarregada e o VLibras nunca aberto, um clique em "Ver trecho atual em Libras" abriu o painel, mostrou "Abrindo o VLibras…" e "Preparando o avatar…", fez um único envio (um `POST /translate` com HTTP 200, sem selecionar nem clicar no texto), mostrou "O avatar está sinalizando o trecho de 0:19" com a barra de avanço enchendo de 1 a 10 sinais e terminou com "O avatar terminou o trecho de 0:19".
+  Foram 23,6 s até o início e cerca de 48 s de sinalização, mas num painel de teste oculto, que distorce o tempo, então a velocidade real do avatar ainda precisa ser medida numa janela visível.
+  Numa tentativa anterior o aviso terminou em "O avatar não respondeu", embora o avatar estivesse sinalizando: a animação de boas-vindas do widget, que ele dispara logo depois de carregar, tomou o lugar do trecho (a flag de boas-vindas do widget continua ligada e a glosa do trecho continua gravada, então o estado parecia certo). O código passou a esperar o início da boas-vindas, a conferir a contagem de sinais e a enviar o texto de novo se ela o atropelar.
+  O axe 4.10.2 também rodou nesta versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a barra de avanço visível a 40%, o aviso "O avatar está sinalizando o trecho de 0:19" (o estado foi posto no DOM, sem o avatar), a "Ajuda" aberta e o botão "Voltar ao trecho atual" visível: nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição. Sem essa exclusão, o único apontamento é a regra `region` no elemento do próprio widget, como antes.
+  Pelo teclado, o Tab chega ao botão "Ver trecho atual em Libras", segue para a "Ajuda" e depois para as caixas da transcrição, e a barra de avanço não recebe foco. O botão mostra o anel de foco de 3 px (amarelo no alto contraste). A 320 px com o texto em 150% não há rolagem horizontal, e a barra tem a largura do botão.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
@@ -247,8 +252,9 @@ v2.1/
 - **Só foi visto em navegadores Chromium.**
   Faltam o Firefox, o Safari e um celular de verdade, que também têm mecanismos próprios de bloqueio e de CORS.
 - **O avatar depende de detalhes do widget.**
-  A classe `vlibras-links` e o clique no parágrafo vêm do código do widget (versão 7.12) e não estão no manual.
-  Eles precisam ser conferidos quando o widget for atualizado.
+  A classe `vlibras-links` e a API `window.vlibras` (`translateAndPlay`, `status`, `countGloss`, `gloss`) vêm do código do widget (versão 7.12) e não estão no manual, e a página carrega o widget sem versão fixa.
+  Sem a API, o player cai no plano B, que é selecionar o texto do trecho e clicar nele, e que também não está documentado.
+  Os dois caminhos precisam ser conferidos quando o widget for atualizado.
 - **Telas estreitas.**
   Abaixo de 48rem (cerca de 768 px) a página reserva espaço só para o botão do VLibras, e o painel aberto cobre parte do texto.
 
@@ -256,7 +262,7 @@ v2.1/
 
 1. Desligue VPN e proxy, ou peça isso a quem vai participar.
 2. Abra a página, escolha o horário de um trecho e use o botão "Ver trecho atual em Libras", logo abaixo do vídeo.
-   Ele abre o VLibras sozinho. Na primeira vez o avatar demorou de uns 8 s a uns 22 s para iniciar e, nesse tempo, ignora o texto, então o botão repete o envio até o avatar responder, e o aviso abaixo dele mostra o andamento.
+   Ele abre o VLibras sozinho. Na primeira vez o avatar demorou de uns 8 s a mais de 40 s para iniciar, então o botão espera o avatar ficar pronto antes de mandar o trecho, e o aviso abaixo dele mostra o andamento.
    Para não deixar essa espera cair na hora da avaliação, peça a quem vai participar que use o botão uma vez antes da Fase 3. O atalho "Pular para o VLibras" leva o foco do teclado ao botão flutuante do widget.
    Com o painel aberto, também dá para clicar no texto de um trecho.
 3. Confira se o avatar faz sinais. Se ele só soletrar as palavras, letra por letra, a rede está bloqueando o serviço de tradução.
@@ -266,7 +272,8 @@ v2.1/
 
 - Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso, mas como exige uma API com custo, fica para um modo de laboratório).
 - Glossário para termos técnicos.
-- Sincronia automática entre o avatar e o vídeo: o widget do VLibras não permite, e isso exigiria outra pilha tecnológica.
+- Sincronia automática entre o avatar e o vídeo: o avatar sinaliza no ritmo dele, que não acompanha a fala (num teste, um trecho de uns 7 s levou dezenas de segundos, mas num painel de teste oculto, então a razão ainda precisa ser medida), e uma sincronia de verdade exigiria outra pilha tecnológica.
+  O widget tem uma API, então um revezamento trecho a trecho (o vídeo pausa, o avatar sinaliza e o vídeo segue) é possível e está em estudo.
 
 ## Critérios de acessibilidade
 

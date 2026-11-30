@@ -338,6 +338,68 @@ test('onTranslation avisa só os pedidos de tradução do widget e para de avisa
   assert.equal(observers[0].disconnected, true);
 });
 
+// A API que o widget 7.12 publica em window.vlibras depois que o player carrega (lida no código dele e testada ao vivo em 30/11/2026).
+const publishedApi = (overrides = {}) => ({
+  isLoaded: true,
+  status: 'idle',
+  isPlayingWelcome: false,
+  isTranslating: false,
+  countGloss: { count: 0, max: 0 },
+  translateAndPlay: async () => {},
+  ...overrides,
+});
+
+test('apiState devolve null enquanto o player não carregou, e também numa versão do widget sem a API', () => {
+  const { document, window } = createEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+  assert.equal(gateway.apiState(), null, 'sem window.vlibras');
+
+  window.vlibras = { status: 'idle' };
+  assert.equal(gateway.apiState(), null, 'sem translateAndPlay não é a API que o gateway conhece');
+
+  window.vlibras = publishedApi({ isLoaded: false });
+  assert.equal(gateway.apiState(), null, 'com o player ainda carregando');
+});
+
+test('apiState traduz o estado publicado pelo widget e tolera campos que faltem', () => {
+  const { document, window } = createEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+
+  window.vlibras = publishedApi({ status: 'playing', isTranslating: true, countGloss: { count: 3, max: 10 }, gloss: 'VOZ OUVIR' });
+  assert.deepEqual(gateway.apiState(), { status: 'playing', translating: true, count: 3, max: 10, gloss: 'VOZ OUVIR' });
+
+  // Antes do primeiro texto o widget não tem glosa (undefined), e a animação de boas-vindas toca com status "playing".
+  window.vlibras = publishedApi({ status: 'playing', isPlayingWelcome: true, countGloss: { count: 9, max: 15 }, gloss: undefined });
+  assert.equal(gateway.apiState().gloss, '', 'sem glosa, o que toca não é um texto pedido');
+  assert.ok(!('welcome' in gateway.apiState()), 'a flag de boas-vindas do widget não é confiável e não é repassada');
+
+  window.vlibras = { translateAndPlay: async () => {} };
+  assert.deepEqual(gateway.apiState(), { status: 'idle', translating: false, count: 0, max: 0, gloss: '' });
+});
+
+test('o widget troca o objeto window.vlibras a cada mudança de estado, então apiState lê o objeto atual', () => {
+  const { document, window } = createEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+  window.vlibras = publishedApi({ status: 'playing', countGloss: { count: 1, max: 2 } });
+  assert.equal(gateway.apiState().count, 1);
+  window.vlibras = publishedApi({ status: 'idle', countGloss: { count: 2, max: 2 } });
+  assert.deepEqual([gateway.apiState().status, gateway.apiState().count], ['idle', 2]);
+});
+
+test('playViaApi manda o texto a translateAndPlay e diz false se a API não existe ou a chamada falha', async () => {
+  const { document, window } = createEnvironment();
+  const gateway = new VLibrasGateway({ document, window });
+  assert.equal(await gateway.playViaApi('Oi.'), false, 'sem a API');
+
+  const sent = [];
+  window.vlibras = publishedApi({ translateAndPlay: async (text) => { sent.push(text); } });
+  assert.equal(await gateway.playViaApi('O texto do trecho.'), true);
+  assert.deepEqual(sent, ['O texto do trecho.']);
+
+  window.vlibras = publishedApi({ translateAndPlay: async () => { throw new Error('rede'); } });
+  assert.equal(await gateway.playViaApi('Oi.'), false, 'a falha da chamada não estoura para quem pediu');
+});
+
 test('onTranslation devolve uma função vazia quando o navegador não tem PerformanceObserver', () => {
   const { document, window } = createEnvironment();
   const stop = new VLibrasGateway({ document, window }).onTranslation(() => {});

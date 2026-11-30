@@ -5,7 +5,7 @@ import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
 import { requestSigning } from '../core/use-cases/request-signing.js';
-import { formatClock, formatDate, gotoLabel, librasStatusMessage, signingFraction } from '../adapters/presenters.js';
+import { formatClock, formatDate, glossaryLabel, gotoLabel, librasStatusMessage, signingFraction } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -30,6 +30,9 @@ export function startPlayerPage({ document, window, repository, avatar, language
     librasBarra: $('libras-progresso'),
     pularVlibras: $('pular-vlibras'),
     descricao: $('descricao'),
+    glossario: $('glossario'),
+    glossarioResumo: $('glossario-resumo'),
+    glossarioLista: $('glossario-lista'),
     avisos: $('avisos'),
     visiveis: $('avisos-visiveis'),
     versao: $('versao'),
@@ -152,6 +155,15 @@ export function startPlayerPage({ document, window, repository, avatar, language
     );
   }
 
+  // O glossário é uma lista de termos e definições, num bloco recolhido que só existe quando o vídeo tem glossário.
+  // Ao trocar de vídeo, ele volta a ficar fechado, para a pessoa não achar que as definições anteriores valem para o vídeo novo.
+  function renderGlossary(terms) {
+    el.glossario.hidden = terms.length === 0;
+    el.glossario.querySelector('details').open = false;
+    el.glossarioResumo.textContent = glossaryLabel(terms.length);
+    el.glossarioLista.replaceChildren(...terms.flatMap((item) => [h('dt', {}, item.term), h('dd', {}, item.definition)]));
+  }
+
   function setTrack(opened) {
     el.video.querySelectorAll('track').forEach((track) => track.remove());
     el.video.append(h('track', { kind: 'captions', srclang: opened.language, label: `Legendas (${opened.language})`, src: opened.subtitleUrl }));
@@ -162,6 +174,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     setStatus('Carregando a transcrição…');
     setActive(-1);
     el.trechos.replaceChildren();
+    renderGlossary([]);
     try {
       const opened = await openLearningObject({ repository }, { id, language });
       state.opened = opened;
@@ -173,6 +186,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
       el.descricao.textContent = opened.description;
       document.title = `${opened.title} · Player Acessível`;
       renderSegments(opened.transcript);
+      renderGlossary(opened.glossary);
       markCurrentVideo(id);
       const origin = opened.transcript.version === 'v0' ? 'gerada automaticamente' : 'revisada por uma pessoa';
       setStatus(`${opened.transcript.segments.length} trechos. Transcrição ${origin} (${opened.transcript.version}).`);

@@ -82,6 +82,15 @@
           <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
           <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
         </div>
+        <!-- O glossário fica aqui, na primeira tela de quem lê a transcrição, porque a coluna do vídeo some atrás do vídeo fixo quando a página rola. -->
+        <!-- Só aparece quando o vídeo tem um (veja renderGlossary). Explica termos em texto e não muda o que o avatar sinaliza. -->
+        <section id="glossario" class="glossario" aria-labelledby="glossario-titulo" hidden>
+          <h3 id="glossario-titulo" class="so-leitor">Glossário</h3>
+          <details class="detalhes-glossario">
+            <summary id="glossario-resumo" class="vlibras-links">Glossário</summary>
+            <dl id="glossario-lista" class="termos"></dl>
+          </details>
+        </section>
         <!-- O botão só aparece quando o trecho atual sai da tela (veja setActive), a faixa dele não ocupa altura, e ele fica à direita, onde a linha de status não tem texto. -->
         <div class="voltar-area"><button type="button" id="voltar-ao-trecho" class="vlibras-links" hidden>Voltar ao trecho atual</button></div>
         <p id="transcricao-estado" class="estado" role="status">Carregando…</p>

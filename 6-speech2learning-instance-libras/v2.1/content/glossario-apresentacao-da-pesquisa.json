@@ -1,0 +1,49 @@
+{
+  "_sobre": [
+    "Glossário do vídeo de apresentação da pesquisa, em RASCUNHO: as definições ainda não foram validadas por uma pessoa.",
+    "Cada termo é uma palavra ou expressão que o roteiro usa e que quem assiste pode não conhecer. O glossário é um recurso de texto e não muda o que o avatar sinaliza.",
+    "Cada definição tem uma fonte, para quem for validar poder conferir de onde ela vem. A fonte não aparece na página.",
+    "Para publicar: leia as definições, corrija o que for preciso e troque \"validado\" para true. O comando `npm run check:content -- --entrevista` recusa um glossário que ainda é rascunho.",
+    "Depois de validado, copie este arquivo para docs/api/videos/apresentacao-da-pesquisa/glossary/pt-BR.json, que é o endereço que o contrato (glossaryUrl) aponta.",
+    "Os termos precisam ser ditos no vídeo. O conferidor avisa se algum não aparece na transcrição, e um teste confere que todos aparecem no texto do roteiro.",
+    "Ficou de fora de propósito: a frase \"acessível não é o mesmo que inclusivo\", que é uma posição do autor e é melhor dita por ele no vídeo."
+  ],
+  "validado": false,
+  "termos": [
+    {
+      "termo": "Avatar",
+      "definicao": "Personagem animado que faz os sinais da Libras. Neste player, ele sinaliza o texto do trecho escolhido. O avatar é um apoio e não substitui os intérpretes de Libras.",
+      "fonte": "Roteiro do vídeo (o avatar é um apoio e não substitui os intérpretes) e página do VLibras no gov.br."
+    },
+    {
+      "termo": "Legenda",
+      "definicao": "O texto do que é dito no vídeo, mostrado sobre a imagem no ritmo da fala. Neste player, as legendas sobre o vídeo são opcionais e começam desligadas.",
+      "fonte": "Comportamento do player (README da v2.1, ajuste \"Legendas sobre o vídeo\")."
+    },
+    {
+      "termo": "Libras",
+      "definicao": "Língua Brasileira de Sinais, usada pelas comunidades surdas do Brasil. É uma língua completa, com gramática própria, e não é o português sinalizado.",
+      "fonte": "Roteiro do vídeo. O próprio roteiro pede para confirmar a redação com a tese antes de gravar."
+    },
+    {
+      "termo": "Reconhecimento de fala",
+      "definicao": "Tecnologia que transforma a fala de um áudio em texto escrito. É o ponto de partida da Speech2Learning: do texto saem a transcrição, a legenda e o que o avatar sinaliza.",
+      "fonte": "Roteiro do vídeo (a transcrição é usada para criar a legenda e o avatar de Libras)."
+    },
+    {
+      "termo": "Speech2Learning",
+      "definicao": "A pesquisa que transforma a fala em texto e, a partir do texto, cria outros recursos de acessibilidade: uma transcrição que dá para ler e navegar, legendas e um avatar que sinaliza em Libras.",
+      "fonte": "Roteiro do vídeo."
+    },
+    {
+      "termo": "Transcrição",
+      "definicao": "O texto do que foi dito no vídeo, dividido em trechos com horário. Ao escolher o horário de um trecho, o vídeo vai direto àquele ponto. A transcrição automática pode ter erros até uma pessoa revisá-la.",
+      "fonte": "README da v2.1 (a transcrição v0 é gerada pela máquina, e a v1 é revisada por uma pessoa) e roteiro do vídeo."
+    },
+    {
+      "termo": "VLibras",
+      "definicao": "Ferramenta do governo federal brasileiro de tradução automática para Libras, que torna computadores, celulares e a Web mais acessíveis para pessoas surdas. Ela mostra o resultado com um avatar.",
+      "fonte": "https://www.gov.br/governodigital/pt-br/acessibilidade-e-usuario/vlibras, consultada em 30/11/2026."
+    }
+  ]
+}

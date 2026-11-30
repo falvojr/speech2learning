@@ -40,6 +40,9 @@ Endereços relativos nos contratos são resolvidos a partir do próprio arquivo.
 Um campo opcional, `transcriptVersion` (por exemplo `"v1"`), indica que o texto foi revisado por uma pessoa.
 Sem ele, a transcrição é tratada como v0, gerada pela máquina, e o player mostra isso na tela.
 
+Outro campo opcional, `glossaryUrl`, aponta para o glossário do vídeo naquele idioma (veja "Glossário dos vídeos", mais abaixo).
+Sem ele, o vídeo abre sem o bloco "Glossário".
+
 O Whisper roda uma vez, na preparação do conteúdo, no computador de quem prepara (faster-whisper com o modelo large-v3-turbo).
 Nenhum áudio sai da máquina, e não há chave de API nem custo por minuto.
 O motivo da escolha, com as fontes, está em [TRANSCRICAO.md](TRANSCRICAO.md).
@@ -103,6 +106,32 @@ Quando aparecer um erro novo, acrescente-o ao glossário.
 A revisão de uma pessoa continua necessária, porque o glossário só cobre os erros já conhecidos.
 Não usamos `initial_prompt` nem `hotwords` para evitar esses erros, porque no `large-v3-turbo` eles causaram loop e trechos pulados em outro pipeline.
 
+## Glossário dos vídeos
+
+O glossário explica, em texto, os termos de um vídeo que a pessoa pode não conhecer.
+Ele atende o critério AAA 3.1.3 da WCAG (palavras incomuns) e o item 6 do piloto, e aparece como o bloco "Glossário (N termos)", fechado, no alto da coluna da transcrição.
+É só texto: ele não muda o que o avatar sinaliza. Como o avatar soletra os termos que não têm sinal, um tratamento de sinais para eles exige validação de quem conhece a Libras, e fica para depois das entrevistas.
+
+O arquivo fica em `docs/api/videos/<id>/glossary/<idioma>.json`, o contrato aponta para ele com `glossaryUrl`, e as chaves são em português porque quem valida as definições é uma pessoa:
+
+```json
+{
+  "validado": false,
+  "termos": [
+    { "termo": "Avatar", "definicao": "Personagem animado que faz os sinais da Libras.", "fonte": "Roteiro do vídeo." }
+  ]
+}
+```
+
+- `validado` só vira `true` depois de uma pessoa ler e aprovar as definições. É o que o modo `--entrevista` do conferidor exige.
+- `fonte` diz de onde a definição vem, para quem valida poder conferir. Ela não aparece na página.
+- Os termos saem em ordem alfabética, e um termo não pode se repetir (acentos e maiúsculas não contam).
+- O termo tem de ser dito no vídeo. O conferidor avisa quando um termo não aparece na transcrição, e um teste confere que todo termo do glossário das entrevistas aparece no texto do roteiro.
+- Um glossário ausente ou quebrado não impede o vídeo de abrir, mas o conferidor aponta o problema como erro.
+
+O rascunho do glossário do vídeo das entrevistas está em [content/glossario-apresentacao-da-pesquisa.json](content/glossario-apresentacao-da-pesquisa.json).
+Este glossário de termos é outra coisa que o [glossário de correções](content/glossario-transcricao.json), que troca os erros do Whisper nos nomes do projeto.
+
 ## Como conferir o conteúdo
 
 Depois de mexer no catálogo, num contrato ou numa legenda, rode (a pasta de trabalho é esta, `v2.1`):
@@ -114,7 +143,7 @@ npm run check:content
 O comando lê `docs/api/catalog.json` e tudo o que ele lista com o mesmo repositório que o player usa, só que com os arquivos lidos do disco e sem rede.
 Por isso, o que passa ali o player consegue abrir.
 Ele aponta o arquivo que falta (vídeo, legenda ou contrato), um JSON quebrado, uma legenda que o player não consegue ler, um endereço fora do repositório, um identificador repetido e um título ausente.
-Também avisa de vídeo com mais de 30 MB, de descrição ausente e de trechos sobrepostos.
+Também avisa de vídeo com mais de 30 MB, de descrição ausente e de trechos sobrepostos, e confere o glossário: o arquivo tem de existir e ter o formato certo (erro), e um termo sem fonte ou que a transcrição não menciona vira aviso.
 Os testes (`npm test`) e o CI rodam essa conferência no catálogo que está no repositório.
 
 Para as entrevistas há um modo mais estrito:
@@ -123,7 +152,7 @@ Para as entrevistas há um modo mais estrito:
 npm run check:content -- --entrevista
 ```
 
-Além do básico, ele exige um vídeo só no catálogo, a transcrição revisada (v1 ou mais, no idioma `pt-BR`) e a frase de referência da Fase 3 em um trecho próprio.
+Além do básico, ele exige um vídeo só no catálogo, a transcrição revisada (v1 ou mais, no idioma `pt-BR`), o glossário com as definições validadas (`"validado": true`) e a frase de referência da Fase 3 em um trecho próprio.
 A frase é a única linha em negrito do texto para gravar, em [content/roteiro-video-apresentacao.md](content/roteiro-video-apresentacao.md).
 O conferidor a procura ignorando maiúsculas, acentos e pontuação, e aceita pequenas diferenças da transcrição automática.
 Ele avisa quando a frase ficou dividida em dois ou mais trechos, misturada com outro texto no mesmo trecho ou ausente.
@@ -206,6 +235,7 @@ v2.1/
 | Um botão "Ver trecho atual em Libras" sob o vídeo, que abre o VLibras sozinho, espera ele iniciar, manda o trecho ao avatar pela API do widget (com a seleção do texto como plano B) e acompanha o avatar até ele terminar, com o andamento num aviso e numa barra abaixo do botão (com o painel aberto, clicar no texto do trecho também funciona) | Pronto. Num teste a frio no Chromium, com um clique só, o avatar sinalizou o trecho pedido e o aviso terminou com "O avatar terminou o trecho" (a partida a frio levou de 8 s a mais de 40 s, conforme o teste). A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
 | Controles de acessibilidade, cada um junto do que muda: tamanho do texto e alto contraste no cabeçalho, acompanhar o vídeo e pausar no fim do trecho na transcrição, legendas sob o vídeo | Pronto. As preferências ficam salvas no navegador |
 | Dica de uma linha e "Ajuda" recolhida, no lugar da caixa longa de instruções | Pronto |
+| Glossário em texto, um bloco recolhido no alto da coluna da transcrição, com os termos do vídeo e as definições (critério AAA 3.1.3 da WCAG e item 6 do piloto). Só aparece nos vídeos que têm glossário, e não muda o que o avatar sinaliza | Pronto para o vídeo de exemplo, com as definições tiradas da fala do vídeo. O glossário do vídeo das entrevistas está em rascunho, e uma pessoa precisa validar as definições (veja "Glossário dos vídeos") |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
 | Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
@@ -241,6 +271,10 @@ v2.1/
   Numa tentativa anterior o aviso terminou em "O avatar não respondeu", embora o avatar estivesse sinalizando: a animação de boas-vindas do widget, que ele dispara logo depois de carregar, tomou o lugar do trecho (a flag de boas-vindas do widget continua ligada e a glosa do trecho continua gravada, então o estado parecia certo). O código passou a esperar o início da boas-vindas, a conferir a contagem de sinais e a enviar o texto de novo se ela o atropelar.
   O axe 4.10.2 também rodou nesta versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a barra de avanço visível a 40%, o aviso "O avatar está sinalizando o trecho de 0:19" (o estado foi posto no DOM, sem o avatar), a "Ajuda" aberta e o botão "Voltar ao trecho atual" visível: nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição. Sem essa exclusão, o único apontamento é a regra `region` no elemento do próprio widget, como antes.
   Pelo teclado, o Tab chega ao botão "Ver trecho atual em Libras", segue para a "Ajuda" e depois para as caixas da transcrição, e a barra de avanço não recebe foco. O botão mostra o anel de foco de 3 px (amarelo no alto contraste). A 320 px com o texto em 150% não há rolagem horizontal, e a barra tem a largura do botão.
+- Em 30/11/2026, no Chromium, o glossário do vídeo de exemplo (decisão 43) apareceu no alto da coluna da transcrição, com 4 termos em ordem alfabética, fechado de início, a 1280 e a 390 px.
+  Ele ficou primeiro na coluna do vídeo e foi mudado de lugar porque essa coluna rola para trás do vídeo fixo, e um glossário no fim dela não seria alcançado por quem lê a transcrição.
+  O axe 4.10.2 rodou com o glossário aberto, a "Ajuda" aberta, a barra de avanço visível e o botão "Voltar ao trecho atual" visível, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste: nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição. Sem essa exclusão, o único apontamento é a regra `region` no elemento do próprio widget, como antes.
+  Pelo teclado, o Tab chega ao "Glossário (4 termos)" depois de "Pausar no fim do trecho" e antes dos horários, o Enter abre, o Espaço fecha e o foco fica no título. Com o bloco aberto, o texto das definições não recebe foco.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
@@ -271,7 +305,7 @@ v2.1/
 ## O que fica de fora por enquanto
 
 - Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso, mas como exige uma API com custo, fica para um modo de laboratório).
-- Glossário para termos técnicos.
+- Tratamento dos termos técnicos que o avatar só soletra (sinais ou paráfrases para eles). O glossário de hoje só explica os termos em texto, e mexer no que o avatar sinaliza exige validação de quem conhece a Libras.
 - Sincronia automática entre o avatar e o vídeo: o avatar sinaliza no ritmo dele, que não acompanha a fala (num teste, um trecho de uns 7 s levou dezenas de segundos, mas num painel de teste oculto, então a razão ainda precisa ser medida), e uma sincronia de verdade exigiria outra pilha tecnológica.
   O widget tem uma API, então um revezamento trecho a trecho (o vídeo pausa, o avatar sinaliza e o vídeo segue) é possível e está em estudo.
 

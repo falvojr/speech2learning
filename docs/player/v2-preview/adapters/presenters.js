@@ -87,6 +87,14 @@ export function librasStatusMessage(status, { time } = {}) {
 }
 
 /**
+ * O título do bloco recolhido do glossário, com quantos termos ele tem: "Glossário (7 termos)".
+ * @param {number} count
+ */
+export function glossaryLabel(count) {
+  return `Glossário (${count} ${count === 1 ? 'termo' : 'termos'})`;
+}
+
+/**
  * Quanto do trecho o avatar já sinalizou, de 0 a 1, para a barra de avanço (o avatar informa o sinal atual e o total de sinais).
  * @param {{ count?: number, max?: number }} [progress]
  */

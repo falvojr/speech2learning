@@ -41,7 +41,9 @@ export function visiblePanelWidth({ rect, viewportWidth, opacity = 1, inert = fa
 /**
  * Gateway do VLibras, o avatar de Libras do governo federal.
  *
- * O VLibras é um widget fechado: não há API para comandar a sinalização, o elemento dele não pode ser movido no DOM (a inicialização quebra) e ele só sinaliza sob demanda, a partir do texto que a pessoa seleciona.
+ * O VLibras é um widget do governo, sem manual para quem o embute: o elemento dele não pode ser movido no DOM (a inicialização quebra) e o painel é fixo à direita.
+ * Na versão 7.12, depois que o player carrega, o widget publica `window.vlibras` com `translateAndPlay` e o estado do avatar (veja apiState e playViaApi).
+ * Essa API não está no manual, então ela é a primeira escolha, e o envio por seleção de texto (veja sign) continua como plano B para uma versão que a tire.
  * Este gateway carrega o widget, no modo padrão, e concentra o que depende dos detalhes dele.
  *
  * Importante: chame load() logo no início da página, antes de qualquer espera por dados.
@@ -179,6 +181,43 @@ export class VLibrasGateway {
   }
 
   /**
+   * Estado do avatar pela API que o widget publica em `window.vlibras` depois que o player carrega (versão 7.12, medido em 30/11/2026).
+   * `status` é 'playing', 'paused' ou 'idle', `count` e `max` dizem em qual sinal o avatar está, e `gloss` é a glosa do último texto que o widget recebeu ('' antes do primeiro).
+   * A animação de boas-vindas não traz glosa, e o widget só grava a glosa quando recebe um texto, então ela distingue o trecho pedido do que já estava tocando.
+   * A flag de boas-vindas do widget (`isPlayingWelcome`) não serve para isso: ela começa ligada e ficou ligada enquanto o avatar sinalizava o nosso texto (medido em 30/11/2026).
+   * Antes de o player carregar, ou numa versão do widget sem essa API, devolve null, e o pedido cai no envio por seleção de texto.
+   * @returns {{ status: string, translating: boolean, count: number, max: number, gloss: string } | null}
+   */
+  apiState() {
+    const api = this.#api();
+    if (!api || api.isLoaded === false) return null;
+    return {
+      status: String(api.status ?? 'idle'),
+      translating: api.isTranslating === true,
+      count: Number(api.countGloss?.count) || 0,
+      max: Number(api.countGloss?.max) || 0,
+      gloss: typeof api.gloss === 'string' ? api.gloss : '',
+    };
+  }
+
+  /**
+   * Manda o texto ao avatar pela API do widget (`translateAndPlay`), que traduz e sinaliza, e interrompe a animação de boas-vindas ou o trecho anterior.
+   * O painel precisa estar aberto: com ele fechado, o widget pausa a animação.
+   * @param {string} text
+   * @returns {Promise<boolean>} false se o widget não tem a API ou se a chamada falhou
+   */
+  async playViaApi(text) {
+    const api = this.#api();
+    if (!api) return false;
+    try {
+      await api.translateAndPlay(text);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
    * Avisa a largura, em pixels, que o painel do avatar ocupa na tela, e 0 quando o painel está fechado.
    * O painel fica num shadow DOM aberto, que o widget só cria na primeira vez em que é aberto.
    * Aberto e fechado se distinguem pelo que aparece na janela (veja visiblePanelWidth), e a medida é refeita quando o painel muda de classe ou de estado, quando a janela muda de tamanho e quando as animações dele terminam.
@@ -250,6 +289,12 @@ export class VLibrasGateway {
       panelObserver?.disconnect();
       win.removeEventListener('resize', report);
     };
+  }
+
+  /** A API do widget, ou null se ela não existe (antes de o player carregar, ou numa versão que não a publica). */
+  #api() {
+    const api = this.#window.vlibras;
+    return api && typeof api.translateAndPlay === 'function' ? api : null;
   }
 
   /** O botão flutuante que abre o painel, dentro do shadow DOM do widget. */

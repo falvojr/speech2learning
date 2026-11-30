@@ -310,6 +310,28 @@ video {
   background: var(--realce-fundo);
 }
 
+/* A barra de avanço mostra quanto do trecho o avatar já sinalizou. Ela sempre ocupa o lugar e só some, para o aviso e a descrição do vídeo não se mexerem quando ela aparece. */
+.progresso-libras {
+  height: 0.25rem;
+  margin-top: var(--espaco-2);
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--realce-fundo);
+  opacity: 0;
+}
+
+.progresso-libras.ativo {
+  opacity: 1;
+}
+
+.progresso-libras > span {
+  display: block;
+  width: calc(var(--progresso, 0) * 100%);
+  height: 100%;
+  background: var(--realce);
+  transition: width 0.4s linear;
+}
+
 /* A altura de duas linhas fica reservada, para o aviso entrar e sair sem empurrar a descrição do vídeo. */
 .estado-libras {
   min-height: calc(2 * 1.6 * var(--texto-pequeno));
@@ -529,5 +551,16 @@ video {
 @media (forced-colors: active) {
   .trecho[aria-current="true"] {
     outline: 3px solid Highlight;
+  }
+
+  /* Neste modo o sistema troca todos os fundos, então a barra de avanço precisa de contorno e de uma cor própria para o preenchimento. */
+  .progresso-libras {
+    height: 0.5rem;
+    border: 1px solid CanvasText;
+  }
+
+  .progresso-libras > span {
+    forced-color-adjust: none;
+    background: Highlight;
   }
 }

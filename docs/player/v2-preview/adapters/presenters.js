@@ -53,8 +53,9 @@ export function formatDate(iso) {
 
 /**
  * Mensagem de cada estado de um pedido de sinalização (veja requestSigning), para aparecer abaixo do botão e ser lida pelo leitor de tela.
- * `time` é o horário do trecho pedido, como 0:14, e só entra na mensagem de enviado.
- * @param {string} status 'sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'enviado', 'sem-resposta' ou 'demorou'
+ * `time` é o horário do trecho pedido, como 0:14, e entra nas mensagens de enviado, sinalizando e concluído.
+ * 'sinalizando' e 'concluido' vêm da API do widget, e 'enviado' aparece quando o serviço de tradução respondeu mas o avatar não informou mais nada (o plano B, sem a API, sempre termina assim).
+ * @param {string} status 'sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'sinalizando', 'concluido', 'interrompido', 'enviado', 'sem-resposta' ou 'demorou'
  * @param {{ time?: string }} [options]
  * @returns {string} texto vazio para um estado desconhecido
  */
@@ -68,6 +69,12 @@ export function librasStatusMessage(status, { time } = {}) {
       return 'Abrindo o VLibras…';
     case 'preparando':
       return 'Preparando o avatar. Na primeira vez, isso pode levar até meio minuto.';
+    case 'sinalizando':
+      return time ? `O avatar está sinalizando o trecho de ${time}.` : 'O avatar está sinalizando o trecho.';
+    case 'concluido':
+      return time ? `O avatar terminou o trecho de ${time}.` : 'O avatar terminou o trecho.';
+    case 'interrompido':
+      return 'O VLibras foi fechado antes de o avatar terminar o trecho.';
     case 'enviado':
       return time ? `Trecho de ${time} enviado ao avatar.` : 'Trecho enviado ao avatar.';
     case 'sem-resposta':
@@ -77,6 +84,15 @@ export function librasStatusMessage(status, { time } = {}) {
     default:
       return '';
   }
+}
+
+/**
+ * Quanto do trecho o avatar já sinalizou, de 0 a 1, para a barra de avanço (o avatar informa o sinal atual e o total de sinais).
+ * @param {{ count?: number, max?: number }} [progress]
+ */
+export function signingFraction({ count, max } = {}) {
+  if (!(max > 0) || !(count > 0)) return 0;
+  return Math.min(1, count / max);
 }
 
 /**

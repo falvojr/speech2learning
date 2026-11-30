@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, signingFraction, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -85,7 +85,7 @@ test('o botão de ver o trecho em Libras tem um nome só, que diz a ação e o a
 });
 
 test('librasStatusMessage tem um texto para cada estado do pedido, e só diz "enviado" quando o avatar respondeu', () => {
-  const states = ['sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'enviado', 'sem-resposta', 'demorou'];
+  const states = ['sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'sinalizando', 'concluido', 'interrompido', 'enviado', 'sem-resposta', 'demorou'];
   const messages = states.map((status) => librasStatusMessage(status, { time: '0:14' }));
   assert.ok(messages.every((message) => message.length > 10), 'todos os estados têm texto');
   assert.equal(new Set(messages).size, states.length, 'cada estado tem o seu texto');
@@ -95,7 +95,20 @@ test('librasStatusMessage tem um texto para cada estado do pedido, e só diz "en
   for (const status of states.filter((state) => state !== 'enviado')) {
     assert.doesNotMatch(librasStatusMessage(status, { time: '0:14' }), /enviado/, `${status}: nada foi enviado ao avatar`);
   }
+  assert.equal(librasStatusMessage('sinalizando', { time: '0:14' }), 'O avatar está sinalizando o trecho de 0:14.');
+  assert.equal(librasStatusMessage('concluido', { time: '0:14' }), 'O avatar terminou o trecho de 0:14.');
+  assert.equal(librasStatusMessage('concluido'), 'O avatar terminou o trecho.');
+  assert.match(librasStatusMessage('interrompido'), /fechado/, 'diz que o painel foi fechado');
   assert.match(librasStatusMessage('preparando'), /meio minuto/, 'avisa que a primeira vez demora');
   assert.match(librasStatusMessage('sem-resposta'), /VPN/, 'aponta a rede como causa provável');
   assert.equal(librasStatusMessage('qualquer-outro'), '');
+});
+
+test('signingFraction diz quanto do trecho o avatar já sinalizou, sempre entre 0 e 1', () => {
+  assert.equal(signingFraction({ count: 4, max: 10 }), 0.4);
+  assert.equal(signingFraction({ count: 10, max: 10 }), 1);
+  assert.equal(signingFraction({ count: 12, max: 10 }), 1, 'nunca passa de 1');
+  assert.equal(signingFraction({ count: 0, max: 10 }), 0);
+  assert.equal(signingFraction({ count: 3, max: 0 }), 0, 'sem o total, a barra fica vazia');
+  assert.equal(signingFraction(), 0);
 });

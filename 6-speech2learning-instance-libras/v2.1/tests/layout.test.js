@@ -120,6 +120,19 @@ test('o título da página leva a palavra-chave na cor de destaque, e os cantos 
   assert.match(rule(css, '.trecho .ir'), /border-radius:\s*999px/);
 });
 
+test('a barra de avanço do avatar fica entre o botão e o aviso, não é lida pelo leitor de tela e sempre ocupa o lugar', () => {
+  assert.match(html, /<button type="button" id="ver-em-libras"[^>]*>[^<]*<\/button>\s*<div id="libras-progresso" class="progresso-libras" aria-hidden="true"><span><\/span><\/div>\s*<p id="libras-estado"/);
+  // O aviso já diz o essencial, e uma barra que muda a cada sinal só faria o leitor de tela falar demais.
+  const bar = rule(css, '.progresso-libras');
+  assert.match(bar, /\bheight:\s*0\.25rem/);
+  assert.match(bar, /\bopacity:\s*0\b/, 'sem trecho em andamento ela some, mas não deixa o lugar, para a descrição do vídeo não se mexer');
+  assert.doesNotMatch(bar, /display:\s*none/);
+  assert.match(rule(css, '.progresso-libras.ativo'), /opacity:\s*1/);
+  assert.match(css, /\.progresso-libras > span\s*\{[^}]*width:\s*calc\(var\(--progresso, 0\) \* 100%\)/);
+  const forced = /@media \(forced-colors: active\)\s*\{[\s\S]*?\n\}/.exec(css)?.[0] ?? '';
+  assert.match(forced, /\.progresso-libras > span\s*\{[^}]*forced-color-adjust:\s*none/, 'no modo de cores forçadas o preenchimento precisa de uma cor própria');
+});
+
 test('o botão "Voltar ao trecho atual" vem antes da lista de trechos, para quem usa o teclado chegar nele sem passar por todos os trechos', () => {
   assert.ok(html.indexOf('id="voltar-ao-trecho"') < html.indexOf('id="trechos"'));
 });

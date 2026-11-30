@@ -24,8 +24,10 @@ export const SPEECH_TO_TEXT = ['transcribe'];
  * - openPanel(): abre o painel do avatar, se ele estiver fechado, e devolve se fez o pedido.
  * - panelState(): devolve { open, starting, ageMs }: se o painel está aberto na tela, se ele ainda mostra que está iniciando, e há quantos milissegundos ele está aberto (null se estiver fechado).
  * - onTranslation(callback): avisa, com { url, status }, cada vez que o avatar pede uma tradução, e devolve uma função que encerra a escuta.
+ * - apiState(): devolve { status, translating, count, max, gloss } pela API que o widget publica depois de carregar o player, ou null se ela ainda não existe (ou não existe nessa versão do widget). `gloss` é a glosa do último texto recebido.
+ * - playViaApi(text): manda o texto ao avatar pela API e devolve se a chamada funcionou. É a primeira escolha, e sign(target) é o plano B.
  */
-export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel', 'focusButton', 'openPanel', 'panelState', 'onTranslation'];
+export const SIGN_AVATAR = ['load', 'isReady', 'sign', 'observePanel', 'focusButton', 'openPanel', 'panelState', 'onTranslation', 'apiState', 'playViaApi'];
 
 /**
  * Garante, na hora de montar a aplicação, que a implementação cumpre a interface.

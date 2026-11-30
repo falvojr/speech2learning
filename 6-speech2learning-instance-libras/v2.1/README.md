@@ -208,7 +208,7 @@ v2.1/
 | Dica de uma linha e "Ajuda" recolhida, no lugar da caixa longa de instruções | Pronto |
 | Tema claro, tema escuro (pela preferência do sistema) e tema de alto contraste | Pronto |
 | Legendas sobre o vídeo opcionais e desligadas por padrão | Pronto |
-| Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real |
+| Navegação por teclado, atalhos para pular ao vídeo, à transcrição e ao VLibras, e avisos para leitor de tela | Pronto. Falta testar com um leitor de tela real: o roteiro de teste com NVDA e Narrator está em [TESTE-LEITOR-DE-TELA.md](TESTE-LEITOR-DE-TELA.md) |
 | Número da versão no rodapé e aviso de transcrição automática (v0) ou revisada | Pronto |
 | Galeria com vídeos de uso livre e transcrição revisada | Tem um vídeo de exemplo. Faltam os vídeos finais |
 | Gateway do Whisper para preparar o conteúdo | Pronto e testado com o vídeo de exemplo (motor local). Falta rodar com o vídeo final e ver como saem os nomes próprios |

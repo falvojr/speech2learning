@@ -147,4 +147,4 @@ Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistem
    Com a "Ajuda" fechada, o texto de dentro não pode receber foco, e com ela aberta a ordem é a da tela.
 6. Com o vídeo tocando, role a transcrição para longe do trecho atual: a tela não pode voltar sozinha, o botão "Voltar ao trecho atual" tem de aparecer, e ao ativá-lo o foco tem de ir para o horário do trecho.
 7. Com o VLibras, abra e feche o painel: ao fechar, o vídeo tem de voltar à largura de antes. Com a página recarregada e o painel nunca aberto, um clique em "Ver trecho atual em Libras" tem de abrir o painel, mostrar o andamento no aviso sob o botão, com a barra de avanço enchendo, e terminar com "O avatar terminou o trecho de 0:14" (ou "Trecho de 0:14 enviado ao avatar", se o widget não tiver a API), sem outro clique. Sem trecho escolhido, o aviso tem de pedir um horário, e o painel não pode abrir.
-8. Leitor de tela (ainda por fazer com NVDA, VoiceOver e TalkBack).
+8. Leitor de tela: o roteiro de teste com NVDA e Narrator está em [TESTE-LEITOR-DE-TELA.md](TESTE-LEITOR-DE-TELA.md) e ainda não foi executado. O VoiceOver e o TalkBack ficam para a v2.2.

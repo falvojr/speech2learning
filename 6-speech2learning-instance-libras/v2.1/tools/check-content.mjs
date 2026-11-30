@@ -13,6 +13,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isTitleCasePtBr, titleCasePtBr } from '../src/adapters/presenters.js';
 import { StaticFilesRepository } from '../src/adapters/static-files-repository.js';
 import { parseVtt } from '../src/adapters/vtt.js';
 import { createTranscript } from '../src/core/entities.js';
@@ -241,6 +242,7 @@ export async function checkContent({ apiDir = defaultApiDir, pagesBase = PAGES_B
     for (const [tag, data] of Object.entries(item.localizations)) {
       const label = `${item.id} (${tag})`;
       if (!String(data.name ?? '').trim()) errors.push(`${label}: falta o título (name).`);
+      else if (/^pt\b/i.test(tag) && !isTitleCasePtBr(data.name)) errors.push(`${label}: o título "${data.name}" não está em Title Case do português do Brasil. Use "${titleCasePtBr(data.name)}".`);
       if (!String(data.description ?? '').trim()) warnings.push(`${label}: falta a descrição (description).`);
       if (data.transcriptUrl) {
         const file = localFile(new URL(data.transcriptUrl), where);

@@ -73,6 +73,14 @@ test('o botão "Voltar ao trecho atual" começa escondido e fica numa faixa de a
   assert.match(css, /^\.voltar-area button\s*\{[^}]*position:\s*absolute/m);
 });
 
+test('o título da página leva a palavra-chave na cor de destaque, e os cantos e a pílula do horário vêm dos tokens', () => {
+  assert.match(html, /<h1>Player <span class="destaque">Acessível<\/span><\/h1>/);
+  assert.match(css, /\.topo h1 \.destaque\s*\{[^}]*color:\s*var\(--realce\)/);
+  assert.match(css, /--raio:\s*0\.625rem/);
+  assert.match(css, /--raio-grande:\s*0\.875rem/);
+  assert.match(rule(css, '.trecho .ir'), /border-radius:\s*999px/);
+});
+
 test('o botão "Voltar ao trecho atual" vem antes da lista de trechos, para quem usa o teclado chegar nele sem passar por todos os trechos', () => {
   assert.ok(html.indexOf('id="voltar-ao-trecho"') < html.indexOf('id="trechos"'));
 });

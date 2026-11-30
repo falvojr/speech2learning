@@ -225,7 +225,9 @@ v2.1/
   Em 29/11/2026 o axe 4.10.2 rodou de novo, com o botão "Voltar ao trecho atual", o aviso na linha do trecho, "Mais ajustes" aberto e o atalho "Pular para o VLibras" com foco, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste.
   Ele achou uma violação, a regra `region` no atalho "Pular para o VLibras" (que tinha `href="#"`), e hoje não há nenhuma.
   A 390 px o axe marca o contraste da linha de status ("32 trechos...") como "incompleto" enquanto o botão "Voltar ao trecho atual" a cobre em parte: ele não mede texto coberto por outro elemento, e não houve falha de contraste.
-- Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham.
+  A paleta índigo e o título em dois tons (30/11/2026) ainda não passaram pelo axe, porque o app barrou carregar a biblioteca de um CDN. O teste de contraste dos tokens (14 pares, nos três temas) passa, e falta rodar o axe nessa versão.
+- Em tela de 320 px (equivalente a 400% de zoom), não há rolagem horizontal, nem com o texto em 150%. As colunas empilham. Conferido de novo em 30/11/2026, com a paleta índigo, a 320 px com o texto em 150%.
+- Em 30/11/2026, no Chromium, os temas claro, escuro e de alto contraste foram vistos com o foco do teclado visível nos três (anel violeta nos temas claro e escuro, amarelo no alto contraste), e o título da aba e os títulos da página saem em Title Case.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos

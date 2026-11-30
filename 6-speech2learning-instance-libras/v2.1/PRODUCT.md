@@ -41,6 +41,7 @@ Quando uma decisão visual e uma decisão de acessibilidade entram em conflito, 
 
 Calmo, direto e em frases curtas.
 Os rótulos dizem a ação ("Ver em Libras", "Pausar no fim do trecho"), sem jargão.
+Os títulos seguem o Title Case do português do Brasil ("Ajustes de Leitura", "Apresentação da Pesquisa"), e os rótulos e as frases não.
 Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
 
 ## O que o player não promete

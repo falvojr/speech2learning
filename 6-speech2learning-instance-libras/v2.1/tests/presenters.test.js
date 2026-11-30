@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, gotoLabel, isoDuration, SIGN_BUTTON_LABEL, signingFeedback, signLabel, spokenTime } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, gotoLabel, isoDuration, isTitleCasePtBr, SIGN_BUTTON_LABEL, signingFeedback, signLabel, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -42,6 +42,42 @@ test('formatDate escreve a data no formato do Brasil e ignora o que não for dat
 test('gotoLabel traz o horário escrito e por extenso', () => {
   assert.equal(gotoLabel(20), '0:20, ir para 20 segundos');
   assert.equal(gotoLabel(65), '1:05, ir para 1 minuto e 5 segundos');
+});
+
+test('titleCasePtBr põe artigos, preposições e conjunções do meio em minúscula e o resto em maiúscula', () => {
+  assert.equal(titleCasePtBr('player acessível'), 'Player Acessível');
+  assert.equal(titleCasePtBr('ajustes de leitura'), 'Ajustes de Leitura');
+  assert.equal(titleCasePtBr('como usar'), 'Como Usar');
+  assert.equal(titleCasePtBr('apresentação da pesquisa Speech2Learning'), 'Apresentação da Pesquisa Speech2Learning');
+  assert.equal(titleCasePtBr('a pesquisa e o avatar de libras'), 'A Pesquisa e o Avatar de Libras');
+  assert.equal(titleCasePtBr('notas sobre acessibilidade'), 'Notas sobre Acessibilidade');
+  assert.equal(titleCasePtBr('o que é a libras'), 'O Que É a Libras', '"que" não fica em minúscula, porque pode ser pronome');
+  assert.equal(titleCasePtBr('  vídeos   do   curso  '), 'Vídeos do Curso', 'espaços repetidos viram um só');
+});
+
+test('titleCasePtBr abre com maiúscula a primeira palavra, a última e a que vem depois de dois-pontos', () => {
+  assert.equal(titleCasePtBr('de volta ao início'), 'De Volta ao Início');
+  assert.equal(titleCasePtBr('aula 1: o começo de tudo para'), 'Aula 1: O Começo de Tudo Para');
+  assert.equal(titleCasePtBr('mais ajustes: acompanhar, pausar e legendas'), 'Mais Ajustes: Acompanhar, Pausar e Legendas');
+  assert.equal(titleCasePtBr('(novo) guia de uso'), '(Novo) Guia de Uso', 'pontuação no começo da palavra não atrapalha');
+});
+
+test('titleCasePtBr não mexe em siglas, em nomes com maiúscula no meio nem em palavras com número', () => {
+  assert.equal(titleCasePtBr('Revolução das IAs Generativas'), 'Revolução das IAs Generativas');
+  assert.equal(titleCasePtBr('uso do VLibras na USP'), 'Uso do VLibras na USP');
+  assert.equal(titleCasePtBr('pesquisa speech2learning'), 'Pesquisa speech2learning', 'palavra com número fica como veio');
+  assert.equal(titleCasePtBr('guia do iPhone'), 'Guia do iPhone');
+  assert.equal(titleCasePtBr(''), '');
+  assert.equal(titleCasePtBr(undefined), '');
+});
+
+test('isTitleCasePtBr aceita só o título já em Title Case', () => {
+  for (const title of ['Player Acessível', 'Ajustes de Leitura', 'Vídeos', 'Como Usar', 'Transcrição', 'Revolução das IAs Generativas', 'Apresentação da Pesquisa Speech2Learning']) {
+    assert.equal(isTitleCasePtBr(title), true, title);
+  }
+  for (const title of ['Player acessível', 'Ajustes De Leitura', 'Como usar', 'Apresentação da pesquisa Speech2Learning', 'A Pesquisa E O Avatar']) {
+    assert.equal(isTitleCasePtBr(title), false, title);
+  }
 });
 
 test('signLabel começa pelo texto do botão e traz o horário por extenso', () => {

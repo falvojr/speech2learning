@@ -45,7 +45,7 @@ Em uma frase: a S2L é uma arquitetura de software, adaptada da Clean Architectu
 8. **A prévia do player é gerada, não editada.** `docs/player/v2-preview` é cópia de `6-speech2learning-instance-libras/v2.1/src`. Mude o código em `src/` e rode `npm run publish:preview` dentro de `v2.1/`. Os testes e o CI recusam uma prévia desatualizada. A pasta `docs/player/v2` só muda na liberação da versão, e nunca sem confirmação.
 9. **O núcleo do player não conhece o mundo de fora.** Em `v2.1/src/core` não entram DOM, rede nem frameworks. Isso fica nos adaptadores (`src/adapters`) e na interface (`src/ui`), e a montagem acontece só em `src/main.js`.
 10. **Estilo do código e dos textos do player.** As linhas vão até 240 colunas (veja o `.editorconfig` de `v2.1`), mas a legibilidade vem antes do limite: use a indentação e as boas práticas da linguagem. Em comentários e documentos, cada frase fica em uma linha e termina com ponto final ou dois-pontos, sem quebrar uma frase no meio. Tabelas do Markdown podem passar do limite.
-11. **A interface segue PRODUCT.md e DESIGN.md.** Cores só pelos tokens de `styles.css`, todos em rem, e todo par de cores precisa passar no teste de contraste (`npm test`). Mudou algo visual? Confira também o axe, o reflow em 320 px com o texto em 150% e o uso só com teclado.
+11. **A interface segue PRODUCT.md e DESIGN.md.** Cores só pelos tokens de `styles.css`, todos em rem, e todo par de cores precisa passar no teste de contraste (`npm test`). Títulos (h1 a h3, título da aba e título em português de cada vídeo) ficam em Title Case do português do Brasil, e os testes e o `npm run check:content` conferem. Mudou algo visual? Confira também o axe, o reflow em 320 px com o texto em 150% e o uso só com teclado.
 
 ## Como trabalhar
 

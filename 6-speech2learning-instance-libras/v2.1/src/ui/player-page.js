@@ -168,7 +168,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
       setTrack(opened);
       el.titulo.textContent = opened.title;
       el.descricao.textContent = opened.description;
-      document.title = `${opened.title} · Player acessível`;
+      document.title = `${opened.title} · Player Acessível`;
       renderSegments(opened.transcript);
       markCurrentVideo(id);
       const origin = opened.transcript.version === 'v0' ? 'gerada automaticamente' : 'revisada por uma pessoa';

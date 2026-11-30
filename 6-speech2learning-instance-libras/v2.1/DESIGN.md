@@ -27,26 +27,31 @@ Os tokens ficam no começo de `src/styles.css`, em três temas.
 O tema escuro segue a preferência do sistema, e o alto contraste é escolhido pela pessoa (ou pedido pelo sistema).
 O teste `tests/contraste.test.js` confere todos os pares abaixo a cada `npm test`.
 
+A identidade é discreta: fundos em índigo e destaque em violeta, nos temas claro e escuro, sem logo, nome de marca, foto nem gradiente.
+O violeta do destaque muda de tom entre os temas para passar nos pares de contraste: é claro (`#a8a3ff`) sobre o fundo escuro e é escuro (`#4a3fc4`) sobre o claro.
+Um violeta médio só (como `#766ffb` sobre `#151330`) falhava em 2 pares, com 4,2:1 sobre a superfície e 3,4:1 sobre o fundo do trecho atual.
+O alto contraste continua preto, branco e amarelo, e não leva o índigo.
+
 | Token | Papel | Claro | Escuro | Alto contraste |
 | --- | --- | --- | --- | --- |
-| `--fundo` | Fundo da página | `#fbfbf9` | `#111418` | `#000000` |
-| `--superficie` | Fundo dos ajustes e do trecho sob o mouse | `#f0f1ee` | `#1b2027` | `#000000` |
-| `--texto` | Texto principal | `#1a1d21` | `#eceff2` | `#ffffff` |
-| `--suave` | Texto de apoio | `#4b5560` | `#b4bdc6` | `#ffffff` |
-| `--realce` | Ações, links e destaque | `#0b57a4` | `#7db8f5` | `#ffe600` |
-| `--realce-fundo` | Fundo do horário e do trecho atual | `#e1edf9` | `#1c2d41` | `#1f1f00` |
-| `--borda` | Borda de botões e campos | `#6f7a86` | `#8c97a3` | `#ffffff` |
-| `--foco` | Anel de foco | `#0b57a4` | `#7db8f5` | `#ffe600` |
+| `--fundo` | Fundo da página | `#fbfaff` | `#14122e` | `#000000` |
+| `--superficie` | Fundo dos ajustes e do trecho sob o mouse | `#f0eefb` | `#1e1c40` | `#000000` |
+| `--texto` | Texto principal | `#1b1a2e` | `#edecf8` | `#ffffff` |
+| `--suave` | Texto de apoio | `#55536f` | `#bcbad8` | `#ffffff` |
+| `--realce` | Ações, links e destaque | `#4a3fc4` | `#a8a3ff` | `#ffe600` |
+| `--realce-fundo` | Fundo do horário e do trecho atual | `#e8e5fb` | `#2b2863` | `#1f1f00` |
+| `--borda` | Borda de botões e campos | `#767497` | `#8e8ac4` | `#ffffff` |
+| `--foco` | Anel de foco | `#4a3fc4` | `#a8a3ff` | `#ffe600` |
 | `--aviso-fundo` e `--aviso-borda` | Avisos | `#fff4d6` e `#8a5a00` | `#3a2f08` e `#d9a82b` | `#000000` e `#ffffff` |
 
 Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e elementos gráficos):
 
 | Par | Claro | Escuro | Alto contraste |
 | --- | --- | --- | --- |
-| Texto sobre o fundo | 16,3:1 | 16,0:1 | 21:1 |
-| Texto de apoio sobre o fundo | 7,3:1 | 9,7:1 | 21:1 |
-| Realce sobre o fundo | 7,0:1 | 8,8:1 | 16,6:1 |
-| Borda sobre o fundo | 4,2:1 | 6,2:1 | 21:1 |
+| Texto sobre o fundo | 16,4:1 | 15,5:1 | 21:1 |
+| Texto de apoio sobre o fundo | 7,1:1 | 9,7:1 | 21:1 |
+| Realce sobre o fundo | 7,2:1 | 8,1:1 | 16,6:1 |
+| Borda sobre o fundo | 4,3:1 | 5,7:1 | 21:1 |
 
 ## Tipografia
 
@@ -55,6 +60,13 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 - Largura da linha limitada a 70 caracteres (`--medida`), que cabe na faixa de 65 a 75 recomendada para leitura.
 - Escala: 0,875 rem (apoio), 1 rem (corpo), 1,125 rem (leitura e título 3), 1,375 rem (título 2) e de 1,625 a 2,25 rem (título 1, fluido).
 - Títulos com `text-wrap: balance`, e parágrafos e itens de lista com `text-wrap: pretty`, para evitar linhas órfãs.
+- Títulos em Title Case do português do Brasil: todas as palavras começam em maiúscula, menos os artigos, as preposições (com as contrações) e as conjunções do meio do título.
+  A primeira palavra, a última e a que vem depois de dois-pontos sempre começam em maiúscula.
+  Siglas e nomes com maiúscula no meio ou com número (IAs, VLibras, Speech2Learning) ficam como estão.
+  A regra vale para os títulos da página (h1 a h3), para o título da aba e para o título em português de cada vídeo, e o `titleCasePtBr` (em `presenters.js`) a aplica.
+  Os testes (`tests/titulos.test.js`) e o `npm run check:content` conferem, e dizem como o título ficaria certo.
+  Rótulos de botões, de campos e o resumo de "Mais ajustes" não são títulos e continuam com a primeira palavra em maiúscula só.
+- O título principal leva a palavra-chave na cor de destaque ("Player **Acessível**"). É só ênfase: o texto do título continua inteiro, e a cor passa de 4,5:1 sobre o fundo nos três temas.
 - Algarismos tabulares nos horários, para eles não balançarem.
 - O tamanho do texto é um ajuste da pessoa (87,5% a 150%) aplicado na raiz, e tudo acompanha.
 
@@ -73,6 +85,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
   Quando a coluna da transcrição fica estreita (menos de 28 rem), por tela pequena ou texto ampliado, o horário vai para cima do texto.
   Isso usa container query em `rem`, que acompanha o tamanho do texto.
 - Todas as colunas de grade usam `minmax(0, 1fr)`, para o conteúdo quebrar linha em vez de estourar a tela.
+- Os cantos são um pouco arredondados (`--raio`, 0,625 rem, para botões e campos, e `--raio-grande`, 0,875 rem, para blocos), e o horário do trecho e os itens da lista de vídeos são pílulas.
 - Quando o VLibras carrega, a página reserva 3,5 rem à direita, porque o botão dele é fixo e não pode ser movido.
 - Com o painel do avatar aberto (300 px), a página mede a largura dele (`--avatar-largura`) e reserva só o que passar da folga lateral do conteúdo, em telas de 48rem ou mais.
   Entre 800 e 1920 px, a folga entre o texto e o painel fica entre 40 e 48 px.
@@ -83,7 +96,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 
 | Componente | Como é |
 | --- | --- |
-| Horário do trecho | Botão com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
+| Horário do trecho | Botão em forma de pílula, com fundo `--realce-fundo`, texto em `--realce` e números tabulares. No trecho atual, fica preenchido com `--realce` |
 | Trecho | Linha sem borda, com fundo suave sob o mouse. O trecho atual tem fundo `--realce-fundo` e contorno completo de 2 px |
 | Ver em Libras | Botão discreto: sem caixa, texto sublinhado e menor. É uma ação de apoio e não deve competir com o horário. O nome acessível traz o horário por extenso ("Ver em Libras, trecho de 14 segundos") |
 | Aviso do trecho | Parágrafo pequeno abaixo do botão, só quando a pessoa precisa fazer algo para ver o avatar (por exemplo, abrir o VLibras). Sai quando o painel abre. Não é uma região viva, porque o leitor de tela já ouve o mesmo texto pela região de avisos |

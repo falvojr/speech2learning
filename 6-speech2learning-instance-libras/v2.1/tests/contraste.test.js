@@ -24,7 +24,7 @@ const contrast = (a, b) => {
   return (high + 0.05) / (low + 0.05);
 };
 
-// Texto precisa de 4,5:1. Bordas de controles e elementos gráficos precisam de 3:1.
+// Texto precisa de 4,5:1 (AA) e de 7:1 (AAA, veja abaixo). Bordas de controles e elementos gráficos precisam de 3:1.
 const PAIRS = [
   ['texto', 'fundo', 4.5], ['texto', 'superficie', 4.5], ['texto', 'realce-fundo', 4.5], ['texto', 'aviso-fundo', 4.5],
   ['suave', 'fundo', 4.5], ['suave', 'superficie', 4.5],
@@ -38,15 +38,28 @@ const THEMES = {
   'alto contraste': ':root[data-contraste="alto"] {',
 };
 
+/** Confere cada par e devolve as falhas, já com o contraste medido. `minimumOf` troca o mínimo de cada par. */
+function failuresIn(tokens, themeName, minimumOf = (minimum) => minimum) {
+  const failures = [];
+  for (const [foreground, background, minimum] of PAIRS) {
+    assert.ok(tokens[foreground] && tokens[background], `Falta o token ${foreground} ou ${background} no tema ${themeName}.`);
+    const needed = minimumOf(minimum);
+    const ratio = contrast(tokens[foreground], tokens[background]);
+    if (ratio < needed) failures.push(`${foreground} sobre ${background}: ${ratio.toFixed(2)}:1 (mínimo ${needed}:1)`);
+  }
+  return failures;
+}
+
 for (const [name, selector] of Object.entries(THEMES)) {
   test(`o tema ${name} tem contraste suficiente em todos os pares`, () => {
-    const tokens = tokensOf(selector);
-    const failures = [];
-    for (const [foreground, background, minimum] of PAIRS) {
-      assert.ok(tokens[foreground] && tokens[background], `Falta o token ${foreground} ou ${background} no tema ${name}.`);
-      const ratio = contrast(tokens[foreground], tokens[background]);
-      if (ratio < minimum) failures.push(`${foreground} sobre ${background}: ${ratio.toFixed(2)}:1 (mínimo ${minimum}:1)`);
-    }
-    assert.deepEqual(failures, []);
+    assert.deepEqual(failuresIn(tokensOf(selector), name), []);
+  });
+}
+
+// WCAG 1.4.6 (nível AAA): o texto passa de 7:1. A declaração de acessibilidade (ACESSIBILIDADE.md) afirma isso, então este teste a sustenta.
+// Só os pares de texto sobem para 7:1. Bordas e o anel de foco são elementos gráficos e seguem em 3:1 (WCAG 1.4.11).
+for (const [name, selector] of Object.entries(THEMES)) {
+  test(`o tema ${name} passa de 7:1 em todos os pares de texto (WCAG 1.4.6, AAA)`, () => {
+    assert.deepEqual(failuresIn(tokensOf(selector), name, (minimum) => (minimum === 4.5 ? 7 : minimum)), []);
   });
 }

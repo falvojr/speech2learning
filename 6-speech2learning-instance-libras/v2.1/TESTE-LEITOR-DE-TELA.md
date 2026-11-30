@@ -190,8 +190,10 @@ Se o aviso for "O avatar não respondeu…", a rede está bloqueando o serviço,
 ### T13. Rodapé
 
 1. Tecle D até o rodapé.
+2. Tecle Tab até "Declaração de Acessibilidade" e tecle Enter. Leia com NVDA + Seta para baixo, passe pelos dois links e feche.
 
 **Deve acontecer:** o rodapé diz "Speech2Learning · versão 2.1.0-preview.1, publicada em 30/11/2026" (ou a versão que estiver no ar). É assim que se confirma qual versão está sendo testada.
+"Declaração de Acessibilidade" é um bloco que abre e fecha, o NVDA diz o estado, e o texto traz o que o player cumpre, o critério 1.2.6 que não é cumprido e os dois links ("ACESSIBILIDADE.md" e "abra uma issue no repositório"), anunciados como links.
 
 ### T14. Painel do VLibras (só observação)
 
@@ -246,7 +248,7 @@ A lista "Vídeos" fica escondida enquanto o catálogo tem um vídeo só.
 **Regiões.** Cabeçalho, conteúdo principal, rodapé e as seções com nome: Ajustes de Leitura, o vídeo, Como Usar, Transcrição e Glossário.
 
 **Ordem do Tab** (sem contar os horários da transcrição):
-"Pular para o vídeo", "Pular para a transcrição", "Pular para o VLibras" (só depois de o avatar carregar), "Diminuir o texto", "Aumentar o texto", "Alto contraste", o vídeo (com os controles dele), "Legendas sobre o vídeo", "Ver trecho atual em Libras", "Ajuda", "Acompanhar o vídeo na transcrição", "Pausar no fim do trecho", "Glossário (N termos)", os 32 horários e, por último, o botão flutuante do VLibras.
+"Pular para o vídeo", "Pular para a transcrição", "Pular para o VLibras" (só depois de o avatar carregar), "Diminuir o texto", "Aumentar o texto", "Alto contraste", o vídeo (com os controles dele), "Legendas sobre o vídeo", "Ver trecho atual em Libras", "Ajuda", "Acompanhar o vídeo na transcrição", "Pausar no fim do trecho", "Glossário (N termos)", os 32 horários, "Declaração de Acessibilidade" (e, com o bloco aberto, os links "ACESSIBILIDADE.md" e "abra uma issue no repositório") e, por último, o botão flutuante do VLibras.
 O botão "Voltar ao trecho atual" entra entre o glossário e os horários, mas só quando o trecho atual sai da tela.
 
 **Avisos falados.** Três regiões de status: o aviso do botão de Libras, a linha "32 trechos. Transcrição gerada automaticamente (v0)." e um aviso invisível, educado (`aria-live="polite"`), que fala "Texto em NNN%.", "Vídeo carregado: …" e o limite do tamanho do texto.

@@ -17,7 +17,7 @@ Ele cuida da camada visual e não tem regras de teclado, foco nem ARIA, então n
 1. **Leitura primeiro.** A transcrição é o centro da tela. O resto (ajustes, lista de vídeos, instruções) apoia a leitura e não compete com ela.
 2. **Hierarquia por tamanho, peso e espaço**, não por caixas e sombras. Menos molduras, mais respiro.
 3. **A cor nunca é o único sinal.** O trecho atual tem fundo, contorno completo e o horário preenchido. O foco é um anel duplo. O estado marcado de um campo tem forma, não só cor.
-4. **Alvos de toque de 44 px** (2,75 rem) nos botões e nos campos.
+4. **Alvos de toque de no mínimo 44 px** nos botões, nos campos e nos atalhos para pular. O alvo é de 2,75 rem, para acompanhar o texto, com 44 px como piso: com o texto a 87,5%, 2,75 rem daria só 38,5 px (WCAG 2.5.5, nível AAA).
 5. **Tudo em rem**, para acompanhar o tamanho do texto que a pessoa escolhe.
 6. **Sem decoração.** Nada de gradiente, brilho, vidro, sombra pesada nem animação que não explique uma mudança.
 
@@ -25,10 +25,11 @@ Ele cuida da camada visual e não tem regras de teclado, foco nem ARIA, então n
 
 Os tokens ficam no começo de `src/styles.css`, em três temas.
 O tema escuro segue a preferência do sistema, e o alto contraste é escolhido pela pessoa (ou pedido pelo sistema).
-O teste `tests/contraste.test.js` confere todos os pares abaixo a cada `npm test`.
+O teste `tests/contraste.test.js` confere todos os pares abaixo a cada `npm test`: o texto passa de 7:1 (WCAG 1.4.6, nível AAA) nos três temas, e as bordas e o anel de foco passam de 3:1.
+Em 30/11/2026, antes de a declaração de acessibilidade afirmar isso, o teste mostrou 4 pares de texto abaixo de 7:1, e três cores foram escurecidas ou clareadas um pouco, sem mudar o tom: o texto de apoio e o destaque no tema claro (de `#55536f` e `#4a3fc4` para `#4a4860` e `#4036b1`) e o destaque no tema escuro (de `#a8a3ff` para `#bbb7ff`).
 
 A identidade é discreta: fundos em índigo e destaque em violeta, nos temas claro e escuro, sem logo, nome de marca, foto nem gradiente.
-O violeta do destaque muda de tom entre os temas para passar nos pares de contraste: é claro (`#a8a3ff`) sobre o fundo escuro e é escuro (`#4a3fc4`) sobre o claro.
+O violeta do destaque muda de tom entre os temas para passar nos pares de contraste: é claro (`#bbb7ff`) sobre o fundo escuro e é escuro (`#4036b1`) sobre o claro.
 Um violeta médio só (como `#766ffb` sobre `#151330`) falhava em 2 pares, com 4,2:1 sobre a superfície e 3,4:1 sobre o fundo do trecho atual.
 O alto contraste continua preto, branco e amarelo, e não leva o índigo.
 
@@ -37,20 +38,23 @@ O alto contraste continua preto, branco e amarelo, e não leva o índigo.
 | `--fundo` | Fundo da página | `#fbfaff` | `#14122e` | `#000000` |
 | `--superficie` | Fundo dos ajustes e do trecho sob o mouse | `#f0eefb` | `#1e1c40` | `#000000` |
 | `--texto` | Texto principal | `#1b1a2e` | `#edecf8` | `#ffffff` |
-| `--suave` | Texto de apoio | `#55536f` | `#bcbad8` | `#ffffff` |
-| `--realce` | Ações, links e destaque | `#4a3fc4` | `#a8a3ff` | `#ffe600` |
+| `--suave` | Texto de apoio | `#4a4860` | `#bcbad8` | `#ffffff` |
+| `--realce` | Ações, links e destaque | `#4036b1` | `#bbb7ff` | `#ffe600` |
 | `--realce-fundo` | Fundo do horário e do trecho atual | `#e8e5fb` | `#2b2863` | `#1f1f00` |
 | `--borda` | Borda de botões e campos | `#767497` | `#8e8ac4` | `#ffffff` |
-| `--foco` | Anel de foco | `#4a3fc4` | `#a8a3ff` | `#ffe600` |
+| `--foco` | Anel de foco | `#4036b1` | `#bbb7ff` | `#ffe600` |
 | `--aviso-fundo` e `--aviso-borda` | Avisos | `#fff4d6` e `#8a5a00` | `#3a2f08` e `#d9a82b` | `#000000` e `#ffffff` |
 
-Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e elementos gráficos):
+Contrastes medidos (mínimos adotados: 7:1 para texto, que é o nível AAA da WCAG, e 3:1 para bordas e elementos gráficos):
 
 | Par | Claro | Escuro | Alto contraste |
 | --- | --- | --- | --- |
 | Texto sobre o fundo | 16,4:1 | 15,5:1 | 21:1 |
-| Texto de apoio sobre o fundo | 7,1:1 | 9,7:1 | 21:1 |
-| Realce sobre o fundo | 7,2:1 | 8,1:1 | 16,6:1 |
+| Texto de apoio sobre o fundo | 8,5:1 | 9,7:1 | 21:1 |
+| Texto de apoio sobre a superfície | 7,7:1 | 8,6:1 | 21:1 |
+| Realce sobre o fundo | 8,5:1 | 9,8:1 | 16,6:1 |
+| Realce sobre a superfície | 7,7:1 | 8,8:1 | 16,6:1 |
+| Realce sobre o fundo do trecho atual (o par mais baixo de texto) | 7,2:1 | 7,1:1 | 13,2:1 |
 | Borda sobre o fundo | 4,3:1 | 5,7:1 | 21:1 |
 
 ## Tipografia
@@ -66,7 +70,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
   A regra vale para os títulos da página (h1 a h3), para o título da aba e para o título em português de cada vídeo, e o `titleCasePtBr` (em `presenters.js`) a aplica.
   Os testes (`tests/titulos.test.js`) e o `npm run check:content` conferem, e dizem como o título ficaria certo.
   Rótulos de botões, de campos e o resumo da "Ajuda" não são títulos e continuam com a primeira palavra em maiúscula só.
-- O título principal leva a palavra-chave na cor de destaque ("Player **Acessível**"). É só ênfase: o texto do título continua inteiro, e a cor passa de 4,5:1 sobre o fundo nos três temas.
+- O título principal leva a palavra-chave na cor de destaque ("Player **Acessível**"). É só ênfase: o texto do título continua inteiro, e a cor passa de 7:1 sobre o fundo nos três temas.
 - Algarismos tabulares nos horários, para eles não balançarem.
 - O tamanho do texto é um ajuste da pessoa (87,5% a 150%) aplicado na raiz, e tudo acompanha.
 
@@ -108,6 +112,7 @@ Contrastes medidos (mínimos da WCAG: 4,5:1 para texto e 3:1 para bordas e eleme
 | Barra de avanço | Faixa de 0,25 rem entre o botão e o aviso, preenchida com `--realce` sobre `--realce-fundo`, que mostra quanto do trecho o avatar já sinalizou. Só aparece enquanto o avatar sinaliza, mas o lugar dela é sempre reservado, para a descrição do vídeo não se mexer. Fica fora do leitor de tela (`aria-hidden`), porque mudaria a cada sinal, e o aviso já diz o essencial. Sem animação com movimento reduzido, e com contorno e cor do sistema no modo de cores forçadas |
 | Ajuda | Bloco recolhível nativo (`details`), fechado de início, com o triângulo nativo e o título em texto de destaque. O título leva a classe `vlibras-links`, como os outros controles |
 | Glossário | Bloco recolhível nativo (`details`), como a "Ajuda", fechado de início, no alto da coluna da transcrição (depois das opções e antes da lista). O título mostra a conta: "Glossário (4 termos)". Aberto, é uma lista de definições (`dl`): o termo em negrito e a definição abaixo, em ordem alfabética, sem caixa. Só existe quando o vídeo tem glossário, e some ao trocar de vídeo. Fica ali, e não na coluna do vídeo, porque essa coluna rola para trás do vídeo fixo e o glossário não seria alcançado por quem lê a transcrição. É um recurso de texto e não muda o que o avatar sinaliza |
+| Declaração de Acessibilidade | Bloco recolhível nativo (`details`), como a "Ajuda", fechado de início, no rodapé, abaixo da versão. Aberto, traz quatro parágrafos curtos: o que o player cumpre (WCAG 2.2 AA e alguns critérios AAA), o critério 1.2.6 que não cumpre e o avatar como apoio experimental, o limite da declaração (o widget do VLibras é de terceiros) e dois links, para o texto completo (`ACESSIBILIDADE.md`) e para relatar uma barreira. Os links usam `--realce` e ficam sublinhados. O que foi testado e o que falta ficam só no texto completo, que leva a data, para o rodapé não envelhecer |
 | Voltar ao trecho atual | Botão com borda de 2 px e fundo da página, à direita, preso ao topo da tela enquanto a transcrição rola. Só aparece quando o trecho atual sai da tela, e a faixa dele tem altura zero, para não empurrar a transcrição |
 | Vídeo na lista | Botão em forma de pílula. O vídeo aberto fica preenchido. A lista só aparece com dois vídeos ou mais |
 | Tamanho do texto | Dois botões com borda (A− e A+) e o valor entre eles |
@@ -133,14 +138,15 @@ Em `forced-colors: active`, o trecho atual ganha um contorno nas cores do sistem
 
 - Caixas dentro de caixas.
 - Uma barra de cor só em um lado de uma caixa arredondada para marcar o estado.
-- Cinza claro sobre fundo colorido ou sobre fundo claro. O texto de apoio tem de passar de 4,5:1.
+- Cinza claro sobre fundo colorido ou sobre fundo claro. O texto de apoio tem de passar de 7:1.
 - Gradientes, brilhos, vidro e sombras decorativas.
 - Texto justificado, texto em caixa-alta longo e tamanhos abaixo de 0,875 rem.
 - Ícones soltos no lugar de texto. Se um dia houver ícones, precisam de nome acessível e de um estilo único.
 
 ## Como verificar uma mudança visual
 
-1. `npm test` (inclui o teste de contraste dos tokens).
+1. `npm test` (inclui o teste de contraste dos tokens, em 4,5:1 e em 7:1).
+   Os alvos de 44 px não têm teste que meça pixels, porque o CI não tem navegador: meça os botões, os campos, os resumos e os atalhos com o texto a 87,5%, 100% e 150%, e confira que nenhum fica abaixo de 44 px.
 2. axe-core nos três temas, com a página aberta. O widget do VLibras fica fora da medição, porque ele cria um elemento direto no `body` que não pode ser movido e o axe aponta que ele está fora de uma região.
 3. Tela de 320 px com o texto em 150%: não pode haver rolagem horizontal.
 4. Tela de 1280×720 e de 1024×576: o vídeo e os primeiros trechos têm de caber na primeira tela, e o vídeo tem de continuar à vista enquanto se rola a transcrição inteira.

@@ -179,6 +179,19 @@ test('um catálogo em ordem passa, e o relatório mostra o que foi lido', async 
   });
 });
 
+test('o título em português que não está em Title Case é apontado, com a sugestão', async () => {
+  const contract = template();
+  contract.metadata.localizations['pt-BR'].name = 'Apresentação da pesquisa Speech2Learning';
+  contract.metadata.localizations['en-US'] = { ...contract.metadata.localizations['pt-BR'], name: 'the research presentation' };
+  await withSite({ videos: [{ contract }] }, async (apiDir) => {
+    const { ok, errors } = await checkContent({ apiDir });
+    assert.equal(ok, false);
+    const text = errors.join('\n');
+    assert.match(text, /o título "Apresentação da pesquisa Speech2Learning" não está em Title Case do português do Brasil\. Use "Apresentação da Pesquisa Speech2Learning"\./);
+    assert.doesNotMatch(text, /the research presentation/, 'só o português é conferido');
+  });
+});
+
 test('endereços absolutos do GitHub Pages são lidos do disco, como no contrato antigo', async () => {
   const contract = template();
   contract.url = `https://falvojr.github.io/speech2learning/api/videos/${ID}/main.mp4`;

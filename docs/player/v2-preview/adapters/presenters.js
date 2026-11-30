@@ -75,6 +75,47 @@ export function gotoLabel(seconds) {
   return `${formatClock(seconds)}, ir para ${spokenTime(seconds)}`;
 }
 
+/**
+ * Palavras que ficam em minúscula no meio de um título em português: artigos, preposições (com as contrações) e conjunções.
+ * "Que" fica de fora de propósito, porque ora é conjunção e ora é pronome ("O Que É a Libras").
+ */
+const TITLE_SMALL_WORDS = new Set([
+  'a', 'as', 'o', 'os', 'um', 'uma', 'uns', 'umas',
+  'de', 'do', 'da', 'dos', 'das', 'dum', 'duma', 'em', 'no', 'na', 'nos', 'nas', 'num', 'numa',
+  'por', 'pelo', 'pela', 'pelos', 'pelas', 'para', 'pra', 'com', 'sem', 'sob', 'sobre', 'ao', 'aos', 'à', 'às',
+  'até', 'entre', 'contra', 'desde', 'após', 'perante',
+  'e', 'ou', 'nem', 'mas',
+]);
+
+/**
+ * Põe um título em Title Case do português do Brasil.
+ * Todas as palavras começam em maiúscula, menos os artigos, as preposições e as conjunções do meio do título.
+ * A primeira palavra, a última e a que vem depois de dois-pontos (ou de ponto de interrogação ou exclamação) sempre começam em maiúscula.
+ * Siglas e nomes com maiúscula no meio ou com número (IAs, VLibras, Speech2Learning) ficam como estão.
+ * @param {string} text
+ */
+export function titleCasePtBr(text) {
+  const words = String(text ?? '').trim().split(/\s+/).filter(Boolean);
+  return words
+    .map((word, index) => {
+      const [, before, core, after] = /^([^\p{L}\p{N}]*)(.*?)([^\p{L}\p{N}]*)$/u.exec(word);
+      if (!core || /\d/.test(core) || /\p{Lu}/u.test(core.slice(1))) return word;
+      const opens = index === 0 || /[:?!]$/.test(words[index - 1]);
+      const closes = index === words.length - 1;
+      const small = TITLE_SMALL_WORDS.has(core.toLowerCase()) && !opens && !closes;
+      return before + (small ? core.toLowerCase() : core.charAt(0).toUpperCase() + core.slice(1)) + after;
+    })
+    .join(' ');
+}
+
+/**
+ * Diz se um título já está em Title Case do português do Brasil (veja titleCasePtBr).
+ * @param {string} text
+ */
+export function isTitleCasePtBr(text) {
+  return String(text ?? '').trim().replace(/\s+/g, ' ') === titleCasePtBr(text);
+}
+
 /** Texto que aparece no botão que pede ao avatar de Libras um trecho. A caixa "Como usar" e o roteiro do vídeo citam esse mesmo texto. */
 export const SIGN_BUTTON_LABEL = 'Ver em Libras';
 

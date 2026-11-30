@@ -97,7 +97,7 @@ O identificador é o nome da pasta do vídeo em `docs/api/videos/`, e o título 
 | Campo | Valor |
 | --- | --- |
 | Identificador | `apresentacao-da-pesquisa` |
-| Título | Apresentação da pesquisa Speech2Learning |
+| Título | Apresentação da Pesquisa Speech2Learning |
 | Descrição | Apresentação da pesquisa Speech2Learning e do que vai acontecer na entrevista. |
 
 A descrição é curta de propósito.

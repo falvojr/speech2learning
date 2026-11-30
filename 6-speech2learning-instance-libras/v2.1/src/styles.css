@@ -1,19 +1,19 @@
-/* Player acessível v2.1. Sem dependências e sem fontes externas. */
+/* Player Acessível v2.1. Sem dependências e sem fontes externas. */
 /* As decisões visuais estão em DESIGN.md, e o público e a premissa de design universal estão em PRODUCT.md. */
 
 /* ---------- Tokens ---------- */
 
 :root {
   /* Cores do tema claro. Todos os pares de texto passam de 4,5:1, e as bordas de controles passam de 3:1. */
-  --fundo: #fbfbf9;
-  --superficie: #f0f1ee;
-  --texto: #1a1d21;
-  --suave: #4b5560;
-  --realce: #0b57a4;
-  --realce-fundo: #e1edf9;
-  --borda: #6f7a86;
-  --divisor: #d9ddd9;
-  --foco: #0b57a4;
+  --fundo: #fbfaff;
+  --superficie: #f0eefb;
+  --texto: #1b1a2e;
+  --suave: #55536f;
+  --realce: #4a3fc4;
+  --realce-fundo: #e8e5fb;
+  --borda: #767497;
+  --divisor: #dcd9ef;
+  --foco: #4a3fc4;
   --aviso-fundo: #fff4d6;
   --aviso-borda: #8a5a00;
 
@@ -34,8 +34,8 @@
   --espaco-8: 2rem;
   --gutter: clamp(1rem, 4vw, 2rem);
 
-  --raio: 0.5rem;
-  --raio-grande: 0.75rem;
+  --raio: 0.625rem;
+  --raio-grande: 0.875rem;
   --alvo: 2.75rem;
   --medida: 70ch;
 
@@ -45,15 +45,15 @@
 /* Tema escuro, seguindo a preferência do sistema, a não ser que a pessoa tenha escolhido o alto contraste. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-contraste="alto"]) {
-    --fundo: #111418;
-    --superficie: #1b2027;
-    --texto: #eceff2;
-    --suave: #b4bdc6;
-    --realce: #7db8f5;
-    --realce-fundo: #1c2d41;
-    --borda: #8c97a3;
-    --divisor: #2d343c;
-    --foco: #7db8f5;
+    --fundo: #14122e;
+    --superficie: #1e1c40;
+    --texto: #edecf8;
+    --suave: #bcbad8;
+    --realce: #a8a3ff;
+    --realce-fundo: #2b2863;
+    --borda: #8e8ac4;
+    --divisor: #2f2c5c;
+    --foco: #a8a3ff;
     --aviso-fundo: #3a2f08;
     --aviso-borda: #d9a82b;
     color-scheme: dark;
@@ -163,6 +163,12 @@ main { padding-block: var(--espaco-4) var(--espaco-8); }
 .topo p {
   margin: 0;
   color: var(--suave);
+}
+
+/* A palavra-chave do título vai na cor de destaque, que já passa de 4,5:1 sobre o fundo nos três temas. */
+/* É só ênfase visual: o texto do título continua inteiro para o leitor de tela, e a cor não é o único sinal. */
+.topo h1 .destaque {
+  color: var(--realce);
 }
 
 main > section {
@@ -383,6 +389,7 @@ video {
   font-weight: 600;
   background: var(--realce-fundo);
   border-color: transparent;
+  border-radius: 999px;
 }
 
 .trecho[aria-current="true"] .ir {

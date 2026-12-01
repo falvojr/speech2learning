@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatClock, formatDate, glossaryLabel, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, SIGN_BUTTON_LABEL, signingFraction, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
+import { formatClock, formatDate, glossaryLabel, gotoLabel, isoDuration, isTitleCasePtBr, librasStatusMessage, relayStoppedMessage, SIGN_BUTTON_LABEL, signingFraction, spokenTime, titleCasePtBr } from '../src/adapters/presenters.js';
 
 test('formatClock escreve minutos e segundos, e horas quando houver', () => {
   assert.equal(formatClock(0), '0:00');
@@ -102,6 +102,27 @@ test('librasStatusMessage tem um texto para cada estado do pedido, e só diz "en
   assert.match(librasStatusMessage('preparando'), /meio minuto/, 'avisa que a primeira vez demora');
   assert.match(librasStatusMessage('sem-resposta'), /VPN/, 'aponta a rede como causa provável');
   assert.equal(librasStatusMessage('qualquer-outro'), '');
+});
+
+test('com o Libras trecho a trecho ligado, o aviso diz também o que o vídeo faz, e sem ele os avisos continuam os mesmos', () => {
+  assert.equal(librasStatusMessage('sinalizando', { time: '0:14', relay: true }), 'O avatar está sinalizando o trecho de 0:14. O vídeo segue quando ele terminar.');
+  assert.equal(librasStatusMessage('concluido', { time: '0:14', relay: true }), 'O avatar terminou o trecho de 0:14. O vídeo segue.');
+  assert.equal(librasStatusMessage('sinalizando', { time: '0:14', relay: false }), 'O avatar está sinalizando o trecho de 0:14.');
+  assert.match(librasStatusMessage('revezamento-ligado'), /para no fim de cada trecho.*espera o avatar.*segue sozinho/);
+  assert.equal(librasStatusMessage('revezamento-desligado'), 'Libras trecho a trecho desligado.');
+  assert.equal(librasStatusMessage('revezamento-seguiu'), 'O vídeo seguiu sem esperar o avatar.');
+});
+
+test('relayStoppedMessage explica por que o revezamento desligou e diz que o vídeo ficou parado', () => {
+  for (const reason of ['sem-resposta', 'demorou', 'indisponivel', 'interrompido', 'sem-confirmacao']) {
+    const message = relayStoppedMessage(reason, { time: '0:14' });
+    assert.match(message, /Libras trecho a trecho foi desligado/, `${reason}: diz que desligou`);
+    assert.match(message, /vídeo ficou parado: toque nele para seguir/, `${reason}: diz como seguir`);
+  }
+  assert.match(relayStoppedMessage('sem-confirmacao', { time: '0:14' }), /não informou quando o avatar terminou o trecho de 0:14/);
+  assert.match(relayStoppedMessage('sem-resposta'), /VPN/, 'repete a causa provável de a rede bloquear a tradução');
+  assert.match(relayStoppedMessage('interrompido'), /fechado/);
+  assert.match(relayStoppedMessage('qualquer-outro'), /não terminou o trecho/, 'um motivo desconhecido ainda diz que o avatar não terminou');
 });
 
 test('glossaryLabel diz quantos termos o glossário tem, no singular e no plural', () => {

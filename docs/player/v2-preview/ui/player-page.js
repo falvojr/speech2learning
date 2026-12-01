@@ -5,7 +5,8 @@ import { findActiveSegment } from '../core/use-cases/find-active-segment.js';
 import { goToSegment } from '../core/use-cases/go-to-segment.js';
 import { prepareSegmentForSigning } from '../core/use-cases/prepare-segment-for-signing.js';
 import { requestSigning } from '../core/use-cases/request-signing.js';
-import { formatClock, formatDate, glossaryLabel, gotoLabel, librasStatusMessage, signingFraction } from '../adapters/presenters.js';
+import { nextRelayStop, relaySegment } from '../core/use-cases/relay-signing.js';
+import { formatClock, formatDate, glossaryLabel, gotoLabel, librasStatusMessage, relayStoppedMessage, signingFraction } from '../adapters/presenters.js';
 import { h } from './dom.js';
 import { loadPreferences, savePreferences, SCALE_MAX, SCALE_MIN, SCALE_STEP } from './preferences.js';
 
@@ -42,6 +43,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
     contraste: $('alto-contraste'),
     seguir: $('seguir-video'),
     pausar: $('pausar-trecho'),
+    revezamento: $('revezamento'),
     legendas: $('legendas'),
   };
   const root = document.documentElement;
@@ -49,7 +51,11 @@ export function startPlayerPage({ document, window, repository, avatar, language
   const prefs = loadPreferences(window);
   // activeVisible diz se o trecho atual está à vista na tela, e quem o atualiza é o observador de interseção (veja setActive).
   // signing numera os pedidos de sinalização, para um pedido novo cancelar o anterior (veja signCurrent).
-  const state = { opened: null, active: -1, pauseAt: null, ownSeek: false, activeVisible: true, signing: 0 };
+  // pauseIndex é o trecho em que o vídeo vai parar quando chegar em pauseAt, e pauseByRelay diz se foi o Libras trecho a trecho que marcou essa parada (e não o ajuste "Pausar no fim do trecho").
+  const state = { opened: null, active: -1, pauseAt: null, pauseIndex: null, pauseByRelay: false, ownSeek: false, activeVisible: true, signing: 0 };
+  // O Libras trecho a trecho (veja relay-signing.js). Não vai para as preferências: pausa e retoma o vídeo sozinho, então começa sempre desligado.
+  // lastIndex é o último trecho que passou por ele, e step é o trecho que o avatar está sinalizando enquanto o vídeo espera (ou null).
+  const relay = { on: false, lastIndex: null, step: null };
 
   // ---------- Avisos ----------
 
@@ -179,6 +185,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
       const opened = await openLearningObject({ repository }, { id, language });
       state.opened = opened;
       state.pauseAt = null;
+      cancelRelayStep();
+      relay.lastIndex = null;
       el.video.pause();
       el.video.src = opened.object.videoUrl;
       setTrack(opened);
@@ -261,12 +269,17 @@ export function startPlayerPage({ document, window, repository, avatar, language
   }
 
   // Para no fim do trecho e volta ao fim exato dele, para o destaque não pular para o próximo.
+  // Com o Libras trecho a trecho ligado, é aqui que o avatar assume: o trecho que acabou de tocar vai para ele.
   function stopAtEnd() {
     const end = state.pauseAt;
+    const index = state.pauseIndex;
     state.pauseAt = null;
+    state.pauseIndex = null;
+    state.pauseByRelay = false;
     el.video.pause();
     markOwnSeek();
     el.video.currentTime = Math.max(0, end - 0.01);
+    if (relay.on && index != null) relayStep(index);
   }
 
   // O evento timeupdate só dispara umas 4 vezes por segundo, então este laço para o vídeo com mais precisão.
@@ -280,8 +293,14 @@ export function startPlayerPage({ document, window, repository, avatar, language
   }
 
   function goTo(index) {
-    const { seekTo, pauseAt } = goToSegment(state.opened.transcript, index, { pauseAtEnd: prefs.pauseAtEnd });
+    // Escolher um trecho é a pessoa mandando no vídeo: o que o avatar estava sinalizando deixa de esperar, e este trecho passa pelo revezamento de novo.
+    cancelRelayStep();
+    relay.lastIndex = null;
+    // Com o revezamento ligado o vídeo sempre para no fim do trecho, qualquer que seja o ajuste "Pausar no fim do trecho".
+    const { seekTo, pauseAt } = goToSegment(state.opened.transcript, index, { pauseAtEnd: prefs.pauseAtEnd || relay.on });
     state.pauseAt = pauseAt;
+    state.pauseIndex = pauseAt == null ? null : index;
+    state.pauseByRelay = pauseAt != null && !prefs.pauseAtEnd;
     markOwnSeek();
     el.video.currentTime = seekTo;
     el.video.play().catch(() => announce('Não foi possível iniciar o vídeo. Use o botão de reprodução.'));
@@ -291,8 +310,8 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   // O aviso do pedido de Libras fica abaixo do botão, à vista, e é uma região de status, então o leitor de tela também o lê.
   // A barra de avanço só mostra, para quem enxerga, o quanto do trecho o avatar já sinalizou, e não é lida: o aviso já diz o essencial, e a barra mudaria a cada sinal.
-  const showLibras = (status, time, progress) => {
-    el.librasEstado.textContent = librasStatusMessage(status, { time });
+  const showLibras = (status, time, progress, { relayed = false } = {}) => {
+    el.librasEstado.textContent = librasStatusMessage(status, { time, relay: relayed });
     const signing = status === 'sinalizando';
     el.librasBarra.classList.toggle('ativo', signing);
     el.librasBarra.style.setProperty('--progresso', String(signing ? signingFraction(progress) : 0));
@@ -302,6 +321,11 @@ export function startPlayerPage({ document, window, repository, avatar, language
   // O VLibras abre sozinho, se estiver fechado, e só aceita o texto depois de iniciar, então o pedido espera e, sem resposta, se repete (veja requestSigning).
   async function signCurrent() {
     if (!state.opened) return;
+    // Com o vídeo esperando o avatar no revezamento, o botão repete o trecho que está parado e o vídeo segue quando o avatar terminar.
+    if (relay.step != null) {
+      relayStep(relay.step);
+      return;
+    }
     if (state.active < 0) {
       state.signing += 1;
       showLibras('sem-trecho');
@@ -318,6 +342,79 @@ export function startPlayerPage({ document, window, repository, avatar, language
 
   el.libras.addEventListener('click', signCurrent);
 
+  // ---------- Libras trecho a trecho ----------
+
+  // Pede ao avatar o trecho em que o vídeo parou e, quando o avatar termina, põe o vídeo para tocar.
+  // Se o avatar não termina (sem resposta, painel fechado, sem a API do widget), o revezamento se desliga e o vídeo fica parado, em vez de repetir a falha a cada trecho.
+  async function relayStep(index) {
+    const transcript = state.opened.transcript;
+    const time = formatClock(transcript.segments[index].start);
+    const element = el.trechos.children[index]?.querySelector('.texto') ?? null;
+    relay.lastIndex = index;
+    relay.step = index;
+    state.signing += 1;
+    const request = state.signing;
+    let result;
+    try {
+      result = await relaySegment({ transcript, index, avatar, element, isCancelled: () => request !== state.signing, onStatus: (status, progress) => showLibras(status, time, progress, { relayed: true }) });
+    } catch {
+      result = { resume: false, reason: 'sem-resposta' };
+    }
+    // Outro pedido tomou o lugar deste (a pessoa tocou o vídeo, escolheu outro trecho ou repetiu este), e é ele quem decide o que vem a seguir.
+    if (request !== state.signing) return;
+    relay.step = null;
+    if (result.resume) {
+      el.video.play().catch(() => announce('Não foi possível seguir o vídeo. Use o botão de reprodução.'));
+      return;
+    }
+    setRelay(false, { silent: true });
+    el.librasBarra.classList.remove('ativo');
+    el.librasEstado.textContent = relayStoppedMessage(result.reason, { time });
+  }
+
+  // Cancela o trecho que o avatar estava sinalizando com o vídeo parado, sem mexer no vídeo nem no avatar (o widget não tem como parar só o trecho).
+  function cancelRelayStep() {
+    if (relay.step == null) return;
+    state.signing += 1;
+    relay.step = null;
+    el.librasBarra.classList.remove('ativo');
+  }
+
+  // O vídeo só para no fim de um trecho se alguém marcou onde. Com o revezamento ligado e o vídeo tocando, o fim do trecho que está sendo falado é marcado aqui.
+  function armRelayStop() {
+    if (!relay.on || !state.opened || state.pauseAt != null || el.video.paused || relay.step != null) return;
+    const stop = nextRelayStop(state.opened.transcript, el.video.currentTime, relay.lastIndex);
+    if (!stop) return;
+    state.pauseAt = stop.pauseAt;
+    state.pauseIndex = stop.index;
+    state.pauseByRelay = true;
+    window.requestAnimationFrame(watchPause);
+  }
+
+  // `silent` é para quando o revezamento desliga sozinho e já explicou o motivo.
+  function setRelay(on, { silent = false } = {}) {
+    relay.on = on;
+    el.revezamento.checked = on;
+    relay.lastIndex = null;
+    if (!on) {
+      cancelRelayStep();
+      // A parada que o próprio revezamento marcou sai junto com ele, senão o vídeo ainda pararia uma vez no fim do trecho. A do ajuste "Pausar no fim do trecho" fica.
+      if (state.pauseByRelay) {
+        state.pauseAt = null;
+        state.pauseIndex = null;
+        state.pauseByRelay = false;
+      }
+      if (!silent) showLibras('revezamento-desligado');
+      return;
+    }
+    showLibras('revezamento-ligado');
+    // O avatar demora a iniciar na primeira vez (de uns 8 s a mais de 40 s), então o painel abre agora, e não no fim do primeiro trecho, com o vídeo parado esperando.
+    if (avatar.isReady() && !avatar.panelState().open) avatar.openPanel();
+    armRelayStop();
+  }
+
+  el.revezamento.addEventListener('change', () => setRelay(el.revezamento.checked));
+
   el.trechos.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-acao="ir"]');
     if (!button || !state.opened) return;
@@ -327,6 +424,7 @@ export function startPlayerPage({ document, window, repository, avatar, language
   el.video.addEventListener('timeupdate', () => {
     if (state.pauseAt != null && el.video.currentTime >= state.pauseAt - 0.05) stopAtEnd();
     syncActive();
+    armRelayStop();
   });
 
   el.video.addEventListener('seeked', () => {
@@ -336,7 +434,21 @@ export function startPlayerPage({ document, window, repository, avatar, language
     }
     // A pessoa mexeu na barra do vídeo: a transcrição vai para onde o vídeo está, toque ele ou não.
     state.pauseAt = null;
+    state.pauseIndex = null;
+    state.pauseByRelay = false;
+    cancelRelayStep();
+    relay.lastIndex = null;
     syncActive({ force: true });
+  });
+
+  // Tocar o vídeo enquanto ele espera o avatar é a pessoa dizendo para seguir: o avatar deixa de ser esperado.
+  // O play que o próprio revezamento dá, quando o avatar termina, não passa por aqui, porque o trecho já foi encerrado antes.
+  el.video.addEventListener('play', () => {
+    if (relay.step != null) {
+      cancelRelayStep();
+      showLibras('revezamento-seguiu');
+    }
+    armRelayStop();
   });
 
   el.video.addEventListener('error', () => showNotice('video', 'Não foi possível carregar o vídeo. Verifique a conexão e tente de novo.'));

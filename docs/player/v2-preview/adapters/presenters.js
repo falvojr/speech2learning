@@ -55,12 +55,20 @@ export function formatDate(iso) {
  * Mensagem de cada estado de um pedido de sinalização (veja requestSigning), para aparecer abaixo do botão e ser lida pelo leitor de tela.
  * `time` é o horário do trecho pedido, como 0:14, e entra nas mensagens de enviado, sinalizando e concluído.
  * 'sinalizando' e 'concluido' vêm da API do widget, e 'enviado' aparece quando o serviço de tradução respondeu mas o avatar não informou mais nada (o plano B, sem a API, sempre termina assim).
- * @param {string} status 'sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'sinalizando', 'concluido', 'interrompido', 'enviado', 'sem-resposta' ou 'demorou'
- * @param {{ time?: string }} [options]
+ * Com `relay` (o Libras trecho a trecho ligado), 'sinalizando' e 'concluido' dizem também o que o vídeo faz a seguir.
+ * 'revezamento-ligado', 'revezamento-desligado' e 'revezamento-seguiu' são os avisos do próprio revezamento (veja relayStoppedMessage para quando ele desliga sozinho).
+ * @param {string} status 'sem-trecho', 'indisponivel', 'abrindo', 'preparando', 'sinalizando', 'concluido', 'interrompido', 'enviado', 'sem-resposta', 'demorou', 'revezamento-ligado', 'revezamento-desligado' ou 'revezamento-seguiu'
+ * @param {{ time?: string, relay?: boolean }} [options]
  * @returns {string} texto vazio para um estado desconhecido
  */
-export function librasStatusMessage(status, { time } = {}) {
+export function librasStatusMessage(status, { time, relay = false } = {}) {
   switch (status) {
+    case 'revezamento-ligado':
+      return 'Libras trecho a trecho ligado. O vídeo para no fim de cada trecho, espera o avatar terminar e segue sozinho.';
+    case 'revezamento-desligado':
+      return 'Libras trecho a trecho desligado.';
+    case 'revezamento-seguiu':
+      return 'O vídeo seguiu sem esperar o avatar.';
     case 'sem-trecho':
       return 'Escolha um horário na transcrição, ou toque o vídeo, para definir o trecho.';
     case 'indisponivel':
@@ -70,9 +78,9 @@ export function librasStatusMessage(status, { time } = {}) {
     case 'preparando':
       return 'Preparando o avatar. Na primeira vez, isso pode levar até meio minuto.';
     case 'sinalizando':
-      return time ? `O avatar está sinalizando o trecho de ${time}.` : 'O avatar está sinalizando o trecho.';
+      return `${time ? `O avatar está sinalizando o trecho de ${time}.` : 'O avatar está sinalizando o trecho.'}${relay ? ' O vídeo segue quando ele terminar.' : ''}`;
     case 'concluido':
-      return time ? `O avatar terminou o trecho de ${time}.` : 'O avatar terminou o trecho.';
+      return `${time ? `O avatar terminou o trecho de ${time}.` : 'O avatar terminou o trecho.'}${relay ? ' O vídeo segue.' : ''}`;
     case 'interrompido':
       return 'O VLibras foi fechado antes de o avatar terminar o trecho.';
     case 'enviado':
@@ -84,6 +92,20 @@ export function librasStatusMessage(status, { time } = {}) {
     default:
       return '';
   }
+}
+
+/**
+ * Aviso de quando o Libras trecho a trecho desliga sozinho, porque o avatar não terminou o trecho: o vídeo fica parado e a pessoa decide se segue.
+ * `reason` é o desfecho do pedido ao avatar (veja decideAfterSigning): 'sem-resposta', 'demorou', 'indisponivel', 'interrompido' ou 'sem-confirmacao'.
+ * Os motivos que já têm aviso próprio (veja librasStatusMessage) o repetem, e 'sem-confirmacao' é o caso em que o widget não informa quando o avatar termina.
+ * @param {string} reason
+ * @param {{ time?: string }} [options] `time` é o horário do trecho
+ */
+export function relayStoppedMessage(reason, { time } = {}) {
+  const base = reason === 'sem-confirmacao'
+    ? `O VLibras não informou quando o avatar terminou o trecho${time ? ` de ${time}` : ''}.`
+    : librasStatusMessage(reason, { time }) || 'O avatar não terminou o trecho.';
+  return `${base} O Libras trecho a trecho foi desligado e o vídeo ficou parado: toque nele para seguir.`;
 }
 
 /**

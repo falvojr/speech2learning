@@ -158,7 +158,7 @@ Se o NVDA ficar anunciando trecho a trecho, registre como "Atrapalha".
 1. Tecle Tab até "Ajuda" e tecle Enter.
 2. Leia com NVDA + Seta para baixo e feche.
 
-**Deve acontecer:** "Ajuda" é um bloco que abre e fecha, o NVDA diz o estado, e o texto traz os três passos de uso, a frase sobre o avatar ser um apoio e o aviso sobre VPN.
+**Deve acontecer:** "Ajuda" é um bloco que abre e fecha, o NVDA diz o estado, e o texto traz os quatro passos de uso (o último é o "Libras trecho a trecho"), a frase sobre o avatar ser um apoio e o aviso sobre VPN.
 
 ### T11. Botão de Libras sem trecho escolhido
 
@@ -186,6 +186,21 @@ Cada aviso deve ser falado uma vez só, sem repetir e sem narrar o avanço sinal
 A barra de avanço sob o botão não deve ser anunciada.
 O foco deve continuar no botão "Ver trecho atual em Libras", sem pular para o painel do avatar.
 Se o aviso for "O avatar não respondeu…", a rede está bloqueando o serviço, e isso não é um problema da página. Confira a VPN.
+
+### T12b. Libras trecho a trecho
+
+Precisa do avatar funcionando (VPN desligada). Leva uns 5 minutos, e a primeira parada espera a partida a frio do avatar.
+
+1. Tecle Tab até "Libras trecho a trecho" e **anote como o NVDA o anuncia**: o nome, o estado e se ele lê a descrição ("O vídeo para no fim de cada trecho…").
+2. Tecle Espaço para marcar. Anote o aviso falado ("Libras trecho a trecho ligado…").
+3. Tecle Tab até o horário do primeiro trecho (por exemplo "0:14, ir para 14 segundos") e tecle Enter. O vídeo toca.
+4. Espere o fim do trecho, sem teclar nada. Anote os avisos falados enquanto o vídeo está parado e o avatar sinaliza ("Preparando o avatar…", "O avatar está sinalizando o trecho de 0:14. O vídeo segue quando ele terminar.", "O avatar terminou o trecho de 0:14. O vídeo segue.").
+5. Quando o vídeo seguir, deixe-o chegar ao fim do trecho seguinte, e anote o que o NVDA fala.
+6. Com o vídeo parado esperando o avatar, tecle Enter em "Ver trecho atual em Libras" e veja se o trecho se repete. Depois toque o vídeo (Espaço no vídeo) e veja se ele segue sem esperar ("O vídeo seguiu sem esperar o avatar.").
+7. Desmarque "Libras trecho a trecho" (Espaço) e anote o aviso ("Libras trecho a trecho desligado.").
+
+**Deve acontecer:** a opção é uma caixa de marcar com nome e estado claros, os avisos do avatar são falados sem repetir a cada sinal (a barra de avanço não é lida), o vídeo para e segue sozinho, e a pessoa nunca fica sem saber o que o vídeo está esperando.
+**Anote** também o que atrapalha: avisos demais, uma espera sem aviso, ou o foco que muda de lugar sozinho quando o vídeo segue. Se o avatar falhar, o modo se desliga e o aviso diz o motivo e que o vídeo ficou parado.
 
 ### T13. Rodapé
 
@@ -224,6 +239,7 @@ Copie esta tabela e preencha. Na coluna de fala, cole o que o Visualizador de fa
 | T10 Ajuda | | | | |
 | T11 Libras sem trecho | | | | |
 | T12 Libras com avatar | | | | |
+| T12b Libras trecho a trecho | | | | |
 | T13 Rodapé | | | | |
 | T14 Painel do VLibras | | | | |
 
@@ -248,7 +264,7 @@ A lista "Vídeos" fica escondida enquanto o catálogo tem um vídeo só.
 **Regiões.** Cabeçalho, conteúdo principal, rodapé e as seções com nome: Ajustes de Leitura, o vídeo, Como Usar, Transcrição e Glossário.
 
 **Ordem do Tab** (sem contar os horários da transcrição):
-"Pular para o vídeo", "Pular para a transcrição", "Pular para o VLibras" (só depois de o avatar carregar), "Diminuir o texto", "Aumentar o texto", "Alto contraste", o vídeo (com os controles dele), "Legendas sobre o vídeo", "Ver trecho atual em Libras", "Ajuda", "Acompanhar o vídeo na transcrição", "Pausar no fim do trecho", "Glossário (N termos)", os 32 horários, "Declaração de Acessibilidade" (e, com o bloco aberto, os links "ACESSIBILIDADE.md" e "abra uma issue no repositório") e, por último, o botão flutuante do VLibras.
+"Pular para o vídeo", "Pular para a transcrição", "Pular para o VLibras" (só depois de o avatar carregar), "Diminuir o texto", "Aumentar o texto", "Alto contraste", o vídeo (com os controles dele), "Legendas sobre o vídeo", "Ver trecho atual em Libras", "Ajuda", "Acompanhar o vídeo na transcrição", "Pausar no fim do trecho", "Libras trecho a trecho", "Glossário (N termos)", os 32 horários, "Declaração de Acessibilidade" (e, com o bloco aberto, os links "ACESSIBILIDADE.md" e "abra uma issue no repositório") e, por último, o botão flutuante do VLibras.
 O botão "Voltar ao trecho atual" entra entre o glossário e os horários, mas só quando o trecho atual sai da tela.
 
 **Avisos falados.** Três regiões de status: o aviso do botão de Libras, a linha "32 trechos. Transcrição gerada automaticamente (v0)." e um aviso invisível, educado (`aria-live="polite"`), que fala "Texto em NNN%.", "Vídeo carregado: …" e o limite do tamanho do texto.

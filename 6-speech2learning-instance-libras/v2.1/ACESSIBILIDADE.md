@@ -53,6 +53,7 @@ O axe acha só uma parte dos problemas de acessibilidade, então "nenhuma viola�
 ## Limitações conhecidas
 
 - **O avatar é experimental.** Ele não acompanha o ritmo do vídeo (a velocidade real ainda não foi medida numa janela visível), a primeira partida leva de uns 8 s a mais de 40 s, e a sinalização depende de a rede deixar passar o serviço de tradução do VLibras (uma VPN pode fazer o avatar só soletrar).
+- **O "Libras trecho a trecho" é experimental.** Ele pausa e retoma o vídeo sozinho, só quando a pessoa marca a opção, que começa sempre desligada. Ele depende da API do widget (sem ela, ou se o avatar falha, o modo se desliga e o vídeo fica parado), cada parada espera o avatar inteiro, e ainda não foi testado com leitor de tela nem com uma sessão longa no widget real.
 - **O widget do VLibras não foi avaliado por inteiro.** Ninguém testou ainda se o painel dele pode ser operado só pelo teclado e se o leitor de tela o descreve. O botão "Ver trecho atual em Libras" usa uma API do widget que não está no manual, e a página carrega o widget sem versão fixa.
 - **O elemento de vídeo não tem nome acessível.** O leitor de tela deve falar só "vídeo". A tarefa T5 do roteiro registra o que ele fala de verdade, e dar um nome ao vídeo é uma correção pequena.
 - **Legendas e transcrição automáticas.** Podem errar nomes próprios e termos técnicos até serem revisadas.

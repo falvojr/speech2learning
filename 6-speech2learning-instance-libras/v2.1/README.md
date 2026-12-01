@@ -233,6 +233,7 @@ v2.1/
 | A tela acompanha o vídeo na transcrição sem puxar a pessoa de volta quando ela rola para ler adiante, e o botão "Voltar ao trecho atual" leva de volta | Pronto |
 | Pausa no fim do trecho (opcional), para ver o trecho em Libras com calma | Pronto |
 | Um botão "Ver trecho atual em Libras" sob o vídeo, que abre o VLibras sozinho, espera ele iniciar, manda o trecho ao avatar pela API do widget (com a seleção do texto como plano B) e acompanha o avatar até ele terminar, com o andamento num aviso e numa barra abaixo do botão (com o painel aberto, clicar no texto do trecho também funciona) | Pronto. Num teste a frio no Chromium, com um clique só, o avatar sinalizou o trecho pedido e o aviso terminou com "O avatar terminou o trecho" (a partida a frio levou de 8 s a mais de 40 s, conforme o teste). A sinalização depende de a rede deixar passar o serviço de tradução do VLibras (veja "Problemas conhecidos") |
+| "Libras trecho a trecho", uma opção da transcrição, desligada de início e sempre desligada ao abrir a página: o vídeo toca um trecho, para no fim dele, o avatar sinaliza esse trecho, e o vídeo segue sozinho quando o avatar termina. Tocar o vídeo enquanto ele espera segue sem esperar o avatar, o botão "Ver trecho atual em Libras" repete o trecho, e se o avatar falha o modo se desliga e o vídeo fica parado, com o motivo no aviso | Pronto. Testado num vídeo real com um avatar de mentira e num ciclo com o widget real (veja "O que foi verificado"). Leva bem mais tempo que o vídeo, porque o avatar é mais lento que a fala |
 | Controles de acessibilidade, cada um junto do que muda: tamanho do texto e alto contraste no cabeçalho, acompanhar o vídeo e pausar no fim do trecho na transcrição, legendas sob o vídeo | Pronto. As preferências ficam salvas no navegador |
 | Dica de uma linha e "Ajuda" recolhida, no lugar da caixa longa de instruções | Pronto |
 | Glossário em texto, um bloco recolhido no alto da coluna da transcrição, com os termos do vídeo e as definições (critério AAA 3.1.3 da WCAG e item 6 do piloto). Só aparece nos vídeos que têm glossário, e não muda o que o avatar sinaliza | Pronto para o vídeo de exemplo, com as definições tiradas da fala do vídeo. O glossário do vídeo das entrevistas está em rascunho, e uma pessoa precisa validar as definições (veja "Glossário dos vídeos") |
@@ -283,6 +284,18 @@ v2.1/
   O axe 4.10.2 rodou com essa versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a declaração aberta, a "Ajuda" aberta, o glossário aberto, a barra de avanço a 40% com o aviso "O avatar está sinalizando o trecho de 0:19", o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco (a 390 px, também com a tela rolada até a transcrição): nenhuma violação e nenhum item incompleto, com o widget do VLibras fora da medição.
   A regra `color-contrast-enhanced` (7:1, nível AAA) também rodou nas mesmas combinações e não achou nada.
   Roda de novo na versão congelada.
+- Em 30/11/2026, no Chromium, o "Libras trecho a trecho" (decisão 45) foi visto funcionando de duas formas.
+  Numa página de teste com o `index.html` e o `player-page.js` de verdade, o vídeo real e um avatar de mentira de ritmo controlável, com cliques reais, seis cenários deram o resultado esperado:
+  (1) o vídeo parou no fim de cada trecho (14,07 s, 19,58 s, 26,62 s), o avatar recebeu o texto com o vídeo parado, e o vídeo seguiu quando ele terminou, sem parar de novo no mesmo ponto;
+  (2) com o vídeo esperando, "Ver trecho atual em Libras" repetiu o trecho sem o vídeo seguir;
+  (3) tocar o vídeo seguiu sem esperar ("O vídeo seguiu sem esperar o avatar") e o trecho seguinte foi enviado uma vez só;
+  (4) desmarcar a opção no meio do trecho deixou o vídeo parado, apagou a barra, e o vídeo tocou depois sem parar nem enviar nada (isso achou um defeito, uma parada marcada pelo revezamento que continuava valendo depois de desligá-lo, já corrigido);
+  (5) escolher outro trecho na transcrição cancelou o envio antigo e o novo foi enviado uma vez, no fim dele;
+  (6) com o avatar falhando, o modo se desligou sozinho, a caixa desmarcou e o vídeo ficou parado com o motivo, e, sem a API do widget (plano B), o aviso disse que o VLibras não informou quando o avatar terminou.
+  Com o widget real (Chromium, painel de teste oculto, que distorce o tempo), um ciclo completo no trecho de 0:14 fez o vídeo parar em 19,6 s, o aviso mostrar "Preparando o avatar" por uns 16 s (partida a frio), depois "O avatar está sinalizando o trecho de 0:14. O vídeo segue quando ele terminar.", e terminar com "O avatar terminou o trecho de 0:14. O vídeo segue." e o vídeo tocando de novo (uns 60 s no total, para 6 sinais).
+  A 320 px com o texto em 150% a opção nova não gera rolagem horizontal, nem com o aviso mais longo, e ela tem 44 px de altura a 87,5%.
+  O axe 4.10.2 rodou com essa versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a opção marcada (o que abre o painel do VLibras), a "Ajuda" com o quarto passo aberta, o glossário e a declaração abertos, a barra de avanço a 40%, o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco. O aviso foi testado em duas formas, a curta ("O avatar está sinalizando o trecho de 0:14. O vídeo segue quando ele terminar.") e a mais longa, de falha por rede com o modo desligado, e a 390 px também com a tela rolada até a transcrição: nenhuma violação e nenhum item incompleto, e a regra `color-contrast-enhanced` (7:1) também não achou nada, com o widget do VLibras fora da medição.
+  Só o ciclo com o widget real e uma única parada foram vistos, então uma sessão longa, com vários trechos seguidos no widget real, ainda não foi vista.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
@@ -297,6 +310,10 @@ v2.1/
   A classe `vlibras-links` e a API `window.vlibras` (`translateAndPlay`, `status`, `countGloss`, `gloss`) vêm do código do widget (versão 7.12) e não estão no manual, e a página carrega o widget sem versão fixa.
   Sem a API, o player cai no plano B, que é selecionar o texto do trecho e clicar nele, e que também não está documentado.
   Os dois caminhos precisam ser conferidos quando o widget for atualizado.
+- **O "Libras trecho a trecho" depende do avatar terminar.**
+  Ele só segue quando a API do widget confirma que o avatar parou. Sem a API (o plano B), ou com o painel fechado, ou sem resposta da rede, o modo se desliga e o vídeo fica parado, em vez de seguir na hora errada.
+  Cada parada espera o avatar inteiro, então um vídeo de 3 minutos pode levar bem mais que isso, e a primeira parada espera a partida a frio do avatar (por isso o painel abre assim que a opção é marcada).
+  A parada é marcada na primeira atualização do vídeo dentro do trecho (umas 4 por segundo), então um trecho de menos de um quarto de segundo poderia passar sem parar. Isso não foi visto, porque o menor trecho do vídeo de exemplo dura 1,9 s (os 32 trechos têm de 1,9 s a 9,2 s, num total de 174 s de fala).
 - **Telas estreitas.**
   Abaixo de 48rem (cerca de 768 px) a página reserva espaço só para o botão do VLibras, e o painel aberto cobre parte do texto.
 
@@ -315,7 +332,8 @@ v2.1/
 - Envio de vídeo pela pessoa e transcrição na hora (a v2.0 tem isso, mas como exige uma API com custo, fica para um modo de laboratório).
 - Tratamento dos termos técnicos que o avatar só soletra (sinais ou paráfrases para eles). O glossário de hoje só explica os termos em texto, e mexer no que o avatar sinaliza exige validação de quem conhece a Libras.
 - Sincronia automática entre o avatar e o vídeo: o avatar sinaliza no ritmo dele, que não acompanha a fala (num teste, um trecho de uns 7 s levou dezenas de segundos, mas num painel de teste oculto, então a razão ainda precisa ser medida), e uma sincronia de verdade exigiria outra pilha tecnológica.
-  O widget tem uma API, então um revezamento trecho a trecho (o vídeo pausa, o avatar sinaliza e o vídeo segue) é possível e está em estudo.
+  O que existe no lugar de uma sincronia é o "Libras trecho a trecho", um revezamento opcional (o vídeo para no fim do trecho, o avatar sinaliza e o vídeo segue), que não sincroniza nada: só faz o vídeo esperar o avatar.
+  Uma versão em que o avatar começa a sinalizar junto com o trecho, sem esperar o fim dele, depende de medir a velocidade do avatar e fica para a v2.2.
 
 ## Critérios de acessibilidade
 

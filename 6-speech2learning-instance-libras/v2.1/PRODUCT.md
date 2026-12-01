@@ -21,7 +21,7 @@ Quando uma decisão visual e uma decisão de acessibilidade entram em conflito, 
 
 1. Assistir a um vídeo e ler o que está sendo dito, com o trecho atual sempre destacado.
 2. Voltar a um trecho que não entendeu, escolhendo o horário dele, e ver o trecho com calma (o vídeo pode parar no fim do trecho).
-3. Ver um trecho em Libras quando precisar, com o avatar do VLibras.
+3. Ver um trecho em Libras quando precisar, com o avatar do VLibras, ou ver o vídeo todo em Libras, trecho a trecho, com o vídeo esperando o avatar (opcional, desligado de início).
 4. Ajustar a leitura (tamanho do texto, contraste) sem perder nada do conteúdo.
 
 ## Onde roda
@@ -46,7 +46,7 @@ Mensagens de erro dizem o que aconteceu e o que a pessoa pode fazer.
 
 ## O que o player não promete
 
-- Não sincroniza o avatar com o vídeo: o avatar sinaliza no ritmo dele, que não acompanha a fala, e uma sincronia de verdade pediria outra pilha tecnológica.
+- Não sincroniza o avatar com o vídeo: o avatar sinaliza no ritmo dele, que não acompanha a fala, e uma sincronia de verdade pediria outra pilha tecnológica. O "Libras trecho a trecho" faz o vídeo esperar o avatar em cada trecho, e não muda isso.
 - Não promete que o avatar saiba sinalizar os termos técnicos. O glossário explica os termos em texto, e o que o avatar soletra continua sendo soletrado.
 - Não esconde que a transcrição é automática: mostra se ela é v0 (gerada pela máquina) ou revisada por uma pessoa.
 - Não tem legendas fixas sobre o vídeo como padrão. Elas existem como opção, desligada de início.

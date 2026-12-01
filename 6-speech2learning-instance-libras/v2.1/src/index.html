@@ -69,6 +69,7 @@
               <li>Leia a transcrição e escolha o horário de um trecho para ir até ele no vídeo.</li>
               <li>Para ver o trecho atual em Libras, use o botão "Ver trecho atual em Libras", logo abaixo do vídeo. Na primeira vez, o VLibras abre sozinho e demora para iniciar, e o aviso abaixo do botão mostra o andamento.</li>
               <li>Com o painel do VLibras aberto, também dá para clicar no texto de qualquer trecho. O avatar sinaliza o texto.</li>
+              <li>Para ver o vídeo todo em Libras, marque "Libras trecho a trecho", na transcrição, e toque o vídeo. Ele para no fim de cada trecho, o avatar sinaliza, e o vídeo segue sozinho quando o avatar termina. Isso leva bem mais tempo que o vídeo. Para seguir sem esperar o avatar, toque o vídeo, e, para ver o trecho de novo, use "Ver trecho atual em Libras".</li>
             </ol>
             <p>O avatar é um apoio para quando não há intérprete de Libras.</p>
             <p>Se o avatar só soletrar as palavras, letra por letra, e nunca fizer um sinal, a sua rede (uma VPN ou um proxy, por exemplo) pode estar bloqueando o serviço de tradução do VLibras. Desligue e recarregue a página.</p>
@@ -81,6 +82,9 @@
         <div class="opcoes-transcricao">
           <label class="vlibras-links"><input type="checkbox" id="seguir-video"> Acompanhar o vídeo na transcrição</label>
           <label class="vlibras-links"><input type="checkbox" id="pausar-trecho"> Pausar no fim do trecho</label>
+          <!-- O Libras trecho a trecho não é guardado entre visitas, porque pausa e retoma o vídeo sozinho e começa sempre desligado. A descrição só para o leitor de tela diz o que a opção faz. -->
+          <label class="vlibras-links"><input type="checkbox" id="revezamento" aria-describedby="revezamento-descricao"> Libras trecho a trecho</label>
+          <span id="revezamento-descricao" class="so-leitor">O vídeo para no fim de cada trecho, o avatar sinaliza esse trecho, e o vídeo segue sozinho quando o avatar termina. Toque o vídeo para seguir sem esperar.</span>
         </div>
         <!-- O glossário fica aqui, na primeira tela de quem lê a transcrição, porque a coluna do vídeo some atrás do vídeo fixo quando a página rola. -->
         <!-- Só aparece quando o vídeo tem um (veja renderGlossary). Explica termos em texto e não muda o que o avatar sinaliza. -->

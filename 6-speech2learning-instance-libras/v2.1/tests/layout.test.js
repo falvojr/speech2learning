@@ -189,3 +189,24 @@ test('o texto completo da declaração existe, tem o critério 1.2.6 como não c
   assert.match(declaration, /tests\/contraste\.test\.js/, 'o contraste tem um teste que o sustenta');
   assert.doesNotMatch(declaration, /—/, 'sem travessão, como no resto dos textos do projeto');
 });
+
+test('o Libras trecho a trecho é uma opção da transcrição, descrita só para o leitor de tela, fora do bloco fixo do vídeo e fora das preferências guardadas', () => {
+  const transcript = elementById('transcricao');
+  const options = /<div class="opcoes-transcricao">([\s\S]*?)<\/div>/.exec(transcript)?.[1] ?? '';
+  assert.match(options, /<label class="vlibras-links"><input type="checkbox" id="revezamento" aria-describedby="revezamento-descricao"> Libras trecho a trecho<\/label>/);
+  assert.match(options, /<span id="revezamento-descricao" class="so-leitor">[^<]*para no fim de cada trecho[^<]*segue sozinho[^<]*<\/span>/, 'a descrição existe, e o leitor de tela a lê junto do nome');
+  assert.ok(options.indexOf('id="pausar-trecho"') < options.indexOf('id="revezamento"'), 'fica depois das duas opções de reprodução que já existiam');
+  const fixed = /<div class="video-fixo">([\s\S]*?)<\/div>\s*<\/div>/.exec(html)?.[1] ?? '';
+  assert.doesNotMatch(fixed, /revezamento/, 'o bloco fixo do vídeo já é apertado, e a opção não o aumenta');
+  const preferences = readFileSync(new URL('../src/ui/preferences.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(preferences, /revezamento|relay/i, 'o revezamento começa sempre desligado, porque pausa e retoma o vídeo sozinho');
+});
+
+test('a ajuda explica o Libras trecho a trecho, e a opção começa desmarcada', () => {
+  const help = /<details class="ajuda">([\s\S]*?)<\/details>/.exec(html)?.[1] ?? '';
+  assert.match(help, /marque "Libras trecho a trecho"/);
+  assert.match(help, /o vídeo segue sozinho quando o avatar termina/);
+  assert.match(help, /Para seguir sem esperar o avatar, toque o vídeo/);
+  assert.match(help, /"Ver trecho atual em Libras"/, 'diz como repetir o trecho');
+  assert.doesNotMatch(/<input type="checkbox" id="revezamento"[^>]*>/.exec(html)?.[0] ?? '', /\bchecked\b/);
+});

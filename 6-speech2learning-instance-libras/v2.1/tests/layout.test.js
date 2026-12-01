@@ -210,3 +210,13 @@ test('a ajuda explica o Libras trecho a trecho, e a opção começa desmarcada',
   assert.match(help, /"Ver trecho atual em Libras"/, 'diz como repetir o trecho');
   assert.doesNotMatch(/<input type="checkbox" id="revezamento"[^>]*>/.exec(html)?.[0] ?? '', /\bchecked\b/);
 });
+
+test('o elemento de vídeo tem nome acessível, que é o título do vídeo, o mesmo que o código põe no título da coluna', () => {
+  const video = /<video\b[^>]*>/.exec(html)?.[0] ?? '';
+  const labelledBy = /\baria-labelledby="([^"]+)"/.exec(video)?.[1];
+  assert.ok(labelledBy, 'o <video> aponta para o elemento que o nomeia, senão o leitor de tela fala só "vídeo" (visto ao preparar o roteiro do NVDA, em 30/11/2026)');
+  assert.match(html, new RegExp(`<h2 id="${labelledBy}">`), 'o nome vem de um título que existe na página');
+  const page = readFileSync(new URL('../src/ui/player-page.js', import.meta.url), 'utf8');
+  assert.match(page, /titulo:\s*\$\('video-titulo'\)/);
+  assert.match(page, /el\.titulo\.textContent\s*=\s*opened\.title/, 'ao abrir um vídeo, o título dele passa a ser o nome do elemento');
+});

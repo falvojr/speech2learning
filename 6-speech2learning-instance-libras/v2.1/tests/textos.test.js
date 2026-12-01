@@ -21,6 +21,15 @@ test('o botão, a ajuda da página e o roteiro do vídeo falam do botão de Libr
   assert.ok(roteiro.includes(`"${SIGN_BUTTON_LABEL}"`), 'o roteiro precisa citar o botão entre aspas');
 });
 
+test('a opção "Libras trecho a trecho" tem o mesmo nome na página, na ajuda e no roteiro do vídeo', () => {
+  const nome = 'Libras trecho a trecho';
+  assert.match(html, new RegExp(`<input type="checkbox" id="revezamento"[^>]*> ${nome}</label>`), 'a opção da página tem o nome combinado');
+  const ajuda = /<details class="ajuda">[\s\S]*?<\/details>/.exec(html)?.[0] ?? '';
+  assert.ok(ajuda.includes(`"${nome}"`), 'a ajuda precisa citar a opção entre aspas');
+  const falado = roteiro.slice(roteiro.indexOf('## Texto para gravar'), roteiro.indexOf('## Notas para a equipe'));
+  assert.ok(falado.includes(`"${nome}"`), 'o texto para gravar precisa citar a opção entre aspas');
+});
+
 test('os nomes antigos do botão não sobraram em nenhum arquivo do código nem no roteiro', () => {
   const srcDir = join(projectDir, 'src');
   const files = listFiles(srcDir).map((file) => join(srcDir, file));

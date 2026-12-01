@@ -3,7 +3,7 @@
 Vídeo gravado por Venilton FalvoJr para ser o conteúdo da galeria do player.
 Ele apresenta a pesquisa e, ao mesmo tempo, recebe a pessoa que vai participar de uma entrevista.
 Explica o que vai acontecer, deixa claro que o player é que está sendo avaliado e já serve de material para explorar a transcrição e o avatar de Libras.
-O texto abaixo tem cerca de 450 palavras, o que dá entre 3 e 3,5 minutos em ritmo natural, com pausas curtas entre as frases.
+O texto abaixo tem cerca de 500 palavras, o que dá entre 3 e 4 minutos em ritmo natural, com pausas curtas entre as frases.
 
 ## Texto para gravar
 
@@ -27,6 +27,8 @@ Cada trecho da transcrição tem um horário, e ao escolher esse horário o víd
 Para ver um trecho em Libras, escolha o horário do trecho e use o botão "Ver trecho atual em Libras", logo abaixo do vídeo.
 O VLibras, o avatar de Libras, abre sozinho e pode demorar um pouco na primeira vez.
 Se preferir, com o avatar aberto é só clicar no texto do trecho. O avatar sinaliza o texto escolhido.
+Se quiser ver o vídeo todo em Libras, marque a opção "Libras trecho a trecho", na transcrição: o vídeo para no fim de cada trecho e segue quando o avatar termina de sinalizar.
+Isso leva bem mais tempo que o vídeo, por isso a opção é só para quem quiser.
 
 Na nossa conversa, vou pedir três coisas.
 Primeiro, que você explore o player do seu jeito e vá comentando em voz alta o que pensa, o que achou fácil e o que confundiu.
@@ -68,6 +70,13 @@ Estas notas não são para ler no vídeo.
   Decisão registrada em 28/11/2026: o parágrafo e a caixa ficam, porque o texto foi pensado para ser didático e as instruções visíveis fazem parte do design universal do player.
   Na Fase 2, em vez de anotar se a pessoa descobriu os recursos sozinha, anote como ela os encontrou: pela instrução (vídeo ou caixa) ou por conta própria.
   Se a equipe preferir observar a descoberta pura, tire o parágrafo e a caixa, e regrave só essa parte.
+- As duas últimas linhas do quarto parágrafo ("Se quiser ver o vídeo todo em Libras…") apresentam o "Libras trecho a trecho", a opção que pausa e retoma o vídeo sozinha.
+  Elas entraram em 01/12/2026, depois da primeira versão do texto, porque a opção passou a fazer parte do player que a pessoa vai explorar (decisão 45 do `DECISIONS.md`).
+  A opção começa sempre desligada, e a Ajuda da página repete a explicação, então vale a mesma regra da nota anterior: na Fase 2, anote se a pessoa chegou a ela pela instrução ou por conta própria.
+  As três coisas pedidas na conversa não incluem a opção, e a Fase 3 usa um trecho só.
+  Por isso a pessoa só a usa se quiser, e quem conduz a entrevista não a sugere.
+  O protocolo de entrevista do repositório não cita a opção, e a tarefa de conferir se o roteiro aprovado pelo CEP precisa citá-la continua em aberto.
+  Se a equipe preferir não apresentar a opção, tire as duas linhas e regrave só essa parte.
 - Antes de cada entrevista com o avatar, combine com quem vai participar de desligar a VPN e o proxy.
   Com uma VPN ligada, o serviço de tradução do VLibras falhou e o avatar só soletrou as palavras.
   A lista "Antes de uma sessão com o avatar", no README do player, traz o passo a passo.
@@ -87,6 +96,7 @@ De onde vem cada afirmação do texto:
 | O player reúne transcrição navegável, o horário que leva ao trecho e o VLibras sob demanda | [v2.0](../../v2/) e [README da v2.1](../README.md) |
 | Foram comparados vários serviços de reconhecimento de fala, e um foi o mais preciso | Estudo de caso 1 da [tese](../../../7-phd-thesis/) |
 | Cada pessoa explora o player comentando em voz alta, vê o VLibras em um trecho e conversa sobre acessibilidade, e pode pular perguntas ou encerrar quando quiser | Fases 1 a 4 do [protocolo de entrevista](../../interview-protocol/) |
+| Com a opção "Libras trecho a trecho", o vídeo para no fim de cada trecho e segue quando o avatar termina, e isso leva bem mais tempo que o vídeo | [README da v2.1](../README.md), decisão 45 do [DECISIONS.md](../DECISIONS.md) e a caixa "Ajuda" da página |
 | O avatar é um apoio e não substitui intérpretes | Formulário de triagem e [protocolo de entrevista](../../interview-protocol/) |
 | Acessível não é o mesmo que inclusivo | Posição do autor, registrada na live de 17/11/2026 |
 | Muitas pessoas surdas têm a Libras como primeira língua, e a Libras tem gramática própria | Contexto do projeto. Confirme a redação com a tese antes de gravar |
@@ -129,7 +139,7 @@ Imagem:
   A transcrição e a legenda ficam por conta do player.
 
 Arquivo: MP4 (H.264 com áudio AAC).
-Para ficar leve no GitHub Pages, comprima para cerca de 15 MB (o texto tem de 3 a 3,5 minutos):
+Para ficar leve no GitHub Pages, comprima para cerca de 15 a 18 MB (o texto tem de 3 a 4 minutos):
 
 ```bash
 ffmpeg -i gravacao.mp4 -vf scale=-2:720 -c:v libx264 -crf 26 -preset slow -c:a aac -b:a 96k -movflags +faststart apresentacao.mp4

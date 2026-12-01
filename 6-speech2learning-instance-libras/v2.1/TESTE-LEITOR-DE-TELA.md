@@ -107,7 +107,7 @@ Volte o texto para 100% e desmarque o alto contraste antes de seguir.
 3. Tecle Tab até "Legendas sobre o vídeo" e tecle Espaço.
 
 **Deve acontecer:** o vídeo toca e pausa pelo teclado, e "Legendas sobre o vídeo" é uma caixa de seleção que muda de estado (as legendas aparecem sobre a imagem).
-**Já se sabe:** o elemento de vídeo não tem um nome próprio na página, então o NVDA deve falar só "vídeo". Registre a fala, porque isso decide se vale dar um nome a ele.
+**Já se sabe:** o elemento de vídeo tem o título do vídeo como nome (`aria-labelledby`, apontando para o título da coluna), então o NVDA deve falar o título e o tipo ("vídeo"). Isso foi conferido no código e no HTML, e não com um leitor de tela, então registre a fala de verdade: o nome certo, sem repetir o título duas vezes de um jeito que atrapalhe, e sem cortar o tipo.
 
 ### T6. Escolher um trecho pela transcrição
 
@@ -270,9 +270,9 @@ O botão "Voltar ao trecho atual" entra entre o glossário e os horários, mas s
 **Avisos falados.** Três regiões de status: o aviso do botão de Libras, a linha "32 trechos. Transcrição gerada automaticamente (v0)." e um aviso invisível, educado (`aria-live="polite"`), que fala "Texto em NNN%.", "Vídeo carregado: …" e o limite do tamanho do texto.
 
 **Nomes.** Cada horário é um botão com o nome "0:19, ir para 19 segundos", e o texto do trecho vem logo depois, em outro elemento. O trecho atual leva `aria-current="true"`.
+O elemento de vídeo tem como nome o título do vídeo (o mesmo do título da coluna, por `aria-labelledby`), e a seção do vídeo leva o mesmo nome, então o NVDA pode falar o título duas vezes ao entrar nela e chegar ao vídeo.
 
 **Coisas conhecidas.**
 
-- O elemento de vídeo não tem nome próprio.
 - O widget do VLibras cria o botão e o painel dele fora da página, e o axe e este roteiro não os cobrem por inteiro.
 - Com o painel do avatar aberto, o widget captura o clique em qualquer texto e traduz o texto clicado. Os controles da página têm uma classe que evita isso.

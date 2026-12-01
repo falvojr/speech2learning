@@ -1,6 +1,6 @@
 # Declaração de Acessibilidade do Player v2.1
 
-Estado em 30/11/2026, na prévia da v2.1, que será congelada por volta de 08/12/2026.
+Estado em 01/12/2026, na prévia da v2.1, que será congelada por volta de 08/12/2026.
 Este texto diz o que o player cumpre, como isso foi conferido e o que ainda não foi.
 Ele é atualizado a cada resultado novo, e uma versão curta fica no rodapé da página.
 
@@ -42,7 +42,7 @@ Em vez de declarar o AAA, o texto mostra, critério a critério, o que vai além
 | --- | --- | --- |
 | Contraste dos tokens | Teste automático (`npm test`), nos três temas | Em 30/11/2026, os pares de texto passam de 7:1 (o mais baixo mede 7,1:1) e as bordas e o anel de foco passam de 3:1. Antes de a declaração ser escrita, 4 pares de texto estavam entre 5,9:1 e 6,6:1, e as cores foram ajustadas |
 | Alvos de toque | Medida no Chromium dos controles, com o texto a 87,5%, 100% e 150% | Em 30/11/2026, antes do ajuste, a 87,5% todos ficavam abaixo de 44 px (38,5 px nos botões e nos campos, 42 px no botão de Libras e 40 px nos atalhos). Depois do ajuste, os 45 controles medidos (botões, campos, resumos, atalhos e horários) têm no mínimo 44 px a 87,5%, 100%, 125% e 150%, e o menor mede 48,6 × 44 px. Só o teste do piso é automático, e a medida de pixels é manual |
-| Regras automáticas | axe-core 4.10.2 (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas), a 1280 e a 390 px, nos três temas | Em 30/11/2026, na versão com a declaração, as cores novas e o piso de 44 px: nenhuma violação e nenhum item incompleto nas seis combinações (três temas, 1280 e 390 px), com o widget do VLibras fora da medição. A regra de contraste melhorado (7:1) também não achou nada. Roda de novo na versão congelada |
+| Regras automáticas | axe-core 4.10.2 (WCAG 2.0, 2.1 e 2.2 nível AA e boas práticas), a 1280 e a 390 px, nos três temas | Em 30/11/2026, na versão com a declaração, as cores novas e o piso de 44 px: nenhuma violação e nenhum item incompleto nas seis combinações (três temas, 1280 e 390 px), com o widget do VLibras fora da medição. A regra de contraste melhorado (7:1) também não achou nada. Em 01/12/2026, com o modo "Libras trecho a trecho" e o nome acessível do vídeo, o resultado se repetiu nas mesmas seis combinações. Roda de novo na versão congelada |
 | Teclado | Percurso do Tab, do Enter e do Espaço no Chromium | Todos os controles são alcançados, o foco é visível (anel de 3 px) e a ordem segue a leitura |
 | Texto ampliado | 320 px de largura com o texto a 150% | Não há rolagem horizontal, e as colunas empilham |
 | Leitor de tela | **Ainda não feito.** O roteiro com NVDA e Narrator está pronto em [TESTE-LEITOR-DE-TELA.md](TESTE-LEITOR-DE-TELA.md) | Pendente |
@@ -55,7 +55,6 @@ O axe acha só uma parte dos problemas de acessibilidade, então "nenhuma viola�
 - **O avatar é experimental.** Ele não acompanha o ritmo do vídeo (a velocidade real ainda não foi medida numa janela visível), a primeira partida leva de uns 8 s a mais de 40 s, e a sinalização depende de a rede deixar passar o serviço de tradução do VLibras (uma VPN pode fazer o avatar só soletrar).
 - **O "Libras trecho a trecho" é experimental.** Ele pausa e retoma o vídeo sozinho, só quando a pessoa marca a opção, que começa sempre desligada. Ele depende da API do widget (sem ela, ou se o avatar falha, o modo se desliga e o vídeo fica parado), cada parada espera o avatar inteiro, e ainda não foi testado com leitor de tela nem com uma sessão longa no widget real.
 - **O widget do VLibras não foi avaliado por inteiro.** Ninguém testou ainda se o painel dele pode ser operado só pelo teclado e se o leitor de tela o descreve. O botão "Ver trecho atual em Libras" usa uma API do widget que não está no manual, e a página carrega o widget sem versão fixa.
-- **O elemento de vídeo não tem nome acessível.** O leitor de tela deve falar só "vídeo". A tarefa T5 do roteiro registra o que ele fala de verdade, e dar um nome ao vídeo é uma correção pequena.
 - **Legendas e transcrição automáticas.** Podem errar nomes próprios e termos técnicos até serem revisadas.
 - **O glossário fica no alto da transcrição.** Quem lê um trecho no meio dela precisa voltar ao alto para ver a definição.
 - **Telas estreitas.** Abaixo de uns 768 px o painel aberto do avatar cobre parte do texto.

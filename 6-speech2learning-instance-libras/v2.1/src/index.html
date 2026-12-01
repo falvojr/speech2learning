@@ -50,7 +50,8 @@
         <h2 id="video-titulo">Vídeo</h2>
         <!-- O botão de Libras fica logo abaixo do vídeo, dentro do bloco que acompanha a rolagem, para estar sempre à vista (veja startPlayerPage). -->
         <div class="video-fixo">
-          <video id="player" controls preload="metadata" crossorigin="anonymous"></video>
+          <!-- O nome do vídeo é o título dele, o mesmo do título da coluna (veja select em player-page.js), então o leitor de tela diz qual vídeo é, e não só "vídeo". -->
+          <video id="player" controls preload="metadata" crossorigin="anonymous" aria-labelledby="video-titulo"></video>
           <label class="vlibras-links opcao-video"><input type="checkbox" id="legendas"> Legendas sobre o vídeo</label>
           <div class="acao-libras">
             <button type="button" id="ver-em-libras" class="vlibras-links">Ver trecho atual em Libras</button>

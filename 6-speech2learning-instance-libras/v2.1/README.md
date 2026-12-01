@@ -296,6 +296,8 @@ v2.1/
   A 320 px com o texto em 150% a opção nova não gera rolagem horizontal, nem com o aviso mais longo, e ela tem 44 px de altura a 87,5%.
   O axe 4.10.2 rodou com essa versão, ainda em 30/11/2026, a 1280 e a 390 px, nos temas claro, escuro e de alto contraste, com a opção marcada (o que abre o painel do VLibras), a "Ajuda" com o quarto passo aberta, o glossário e a declaração abertos, a barra de avanço a 40%, o botão "Voltar ao trecho atual" visível e o atalho "Pular para o VLibras" com foco. O aviso foi testado em duas formas, a curta ("O avatar está sinalizando o trecho de 0:14. O vídeo segue quando ele terminar.") e a mais longa, de falha por rede com o modo desligado, e a 390 px também com a tela rolada até a transcrição: nenhuma violação e nenhum item incompleto, e a regra `color-contrast-enhanced` (7:1) também não achou nada, com o widget do VLibras fora da medição.
   Só o ciclo com o widget real e uma única parada foram vistos, então uma sessão longa, com vários trechos seguidos no widget real, ainda não foi vista.
+- Em 01/12/2026, o elemento de vídeo, que não tinha nome acessível (achado ao preparar o roteiro do NVDA), passou a ter o título do vídeo como nome, por `aria-labelledby` apontando para o título da coluna (decisão 46).
+  Conferi no HTML e no código que o título é trocado ao abrir cada vídeo ("Revolução das IAs Generativas" no vídeo de exemplo). A fala real do NVDA ainda não foi ouvida, porque a árvore de acessibilidade que usei não lista o `<video>`, e a tarefa T5 do roteiro registra isso.
 - Foi testado só no Chromium. Falta testar em Firefox e Safari, em celular de verdade, com leitor de tela (NVDA, VoiceOver e TalkBack) e com o VLibras sinalizando no endereço publicado.
 
 ## Problemas conhecidos
